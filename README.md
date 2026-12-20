@@ -8,6 +8,8 @@ Download [index.html](index.html) and open it in a modern browser, or serve this
 
 ## Map controls
 
+Open **App info** next to Norway for a three-step walkthrough and six expandable topics. The color legend reflects your saved punctuality thresholds.
+
 - **Punctuality** colors vehicles by schedule deviation. Select a color to filter, or change the thresholds in minutes. Gray means no usable delay was reported.
 - **Follow route** loads planned paths for selected vehicles and nearby vehicles when zoomed in. Use **Show full route** for the entire journey.
 - **Movement** offers direct updates, short transitions and continuous playback. Continuous playback defaults to **Auto** with a 20-second minimum. Each vehicle adapts to the age and arrival times of its own GPS fixes. Auto can target up to 30 seconds beyond the selected minimum. Turn it off for a fixed playback delay. Select a vehicle to see its current playback delay or the age of the last fix during a gap.

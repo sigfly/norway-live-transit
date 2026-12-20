@@ -704,10 +704,60 @@ dialog{border:0;border-radius:18px;width:min(370px,93vw);padding:20px;color:#142
 .leaflet-popup-content{max-height:min(56dvh,465px);overflow-y:auto;line-height:1.42}
 @media(max-width:720px){.leaflet-popup-content{font-size:13px;margin:15px 22px 12px 14px}.leaflet-popup-content strong{margin:4px 0}}
 #delayline #autolabel{display:flex;gap:4px;align-items:center;cursor:pointer;font-weight:600}#adaptive{width:16px;height:16px;flex:none;margin:0;accent-color:#007569}#delayline{flex-wrap:wrap}#delayline #buffer{min-width:50px}#playtime{font-variant-numeric:tabular-nums}
+aside header{gap:8px;padding-inline:14px}aside header>div{flex:1;min-width:0}#subtitle{display:block;line-height:1.35}#infoBtn{border-radius:10px;background:#edf4fb;color:#164a7c;font-weight:650;font-size:13px;white-space:nowrap;padding:10px 11px}#infoBtn:hover,#closeGuide:hover{background:#dbeafa}#toggle{margin-left:0}
+#guide{width:min(560px,94vw);max-height:88dvh;padding:0;overflow:hidden;box-shadow:0 12px 55px #112f5144}
+#guide[open]{display:flex;flex-direction:column}#guide::backdrop{background:#0a203a8f}
+.guideHead{display:flex;align-items:center;justify-content:space-between;padding:17px 22px;border-bottom:1px solid #dde6ee}
+.guideHead h2{font-size:23px;letter-spacing:-.5px;margin:3px 0 0}#closeGuide{background:#edf4fb;color:#164a7c;padding:10px 15px;font-weight:650}
+.guideBody{overflow:auto;overscroll-behavior:contain;padding:0 22px 14px;line-height:1.55;font-size:15px;color:#344d64;scrollbar-gutter:stable}
+.guideBody:focus-visible{outline-offset:-3px}.guideBody b,.guideBody h3,.guideBody summary{color:#142840}
+.guideBody section{padding:15px 17px;border-radius:14px;background:#eaf7f3;margin:16px 0}
+.guideBody h3{font-size:15px;margin:0 0 7px}.guideBody ol{padding-left:21px;margin:0}.guideBody li{padding-left:3px;margin-top:5px}.guideBody li::marker{color:#056650;font-weight:700}
+.guideBody details{border-top:1px solid #dce6ed}.guideBody summary{list-style:none;font-weight:650;display:flex;align-items:center;gap:12px;justify-content:space-between;cursor:pointer;padding:14px 0}
+.guideBody summary::-webkit-details-marker{display:none}.guideBody summary:after{content:'+';color:#126c68;font-size:21px;line-height:1}.guideBody details[open] summary:after{content:'−'}
+.guideBody p{margin:0 0 13px}.guideBody a{color:#155698}#guideLegend{margin-bottom:14px}#guideLegend div{display:flex;align-items:center;gap:9px;padding:4px 0;font-size:14px}#guideLegend div:before{content:'';display:block;background:var(--dot);border-radius:50%;width:12px;height:12px;flex:none}
+@media(max-width:480px){.guideBody{padding-inline:15px;scrollbar-gutter:auto}.guideHead{padding:13px 15px}.guideBody section{padding:12px}#guide{max-height:91dvh}aside header{padding-inline:10px;gap:6px}#infoBtn{padding-inline:9px}}
 </style>
+<dialog id="guide" aria-labelledby="guideTitle">
+<div class="guideHead"><div><small>Norway Live Transit · Revision 11</small><h2 id="guideTitle">App info</h2></div><button id="closeGuide" autofocus>Close</button></div>
+<div class="guideBody" tabindex="0" aria-label="Using the map">
+<section><h3>Find a vehicle in three steps</h3>
+<ol><li>Pick a source such as <b>AKT</b>, or search for a line, operator, known stop or vehicle ID.</li>
+<li>Tap a numbered circle to zoom in. Tap a line marker or a list entry to open the vehicle details.</li>
+<li>Choose <b>Show full route</b> when available. Use <b>Back to vehicle</b> to return.</li></ol></section>
+<details><summary>Map, search and filters</summary>
+<p>Drag to pan. Pinch, scroll or use + and − to zoom. Tap the chevron beside Norway to hide the list. The controls stay available when you reopen it.</p>
+<p>Combine a source, transport mode and search terms to narrow the list. Try <b>Vy</b> with <b>Train</b>. Search uses the stop names available for each vehicle, including endpoints already loaded. It does not search every stop along a route.</p>
+<p>The count covers all matching vehicles, even those outside the view. <b>Fit vehicles</b> brings them into view. Clear the search and return the menus to <b>All sources</b> and <b>All modes</b> to broaden your results. If a punctuality filter is active, tap it again to clear it.</p>
+<p>By default, colors identify transport modes. The arrow shows the direction of travel when known. A numbered circle groups nearby vehicles. Zoom in to see individual lines.</p></details>
+<details><summary>Reading the vehicle details</summary>
+<p><b>Towards</b> is the reported direction. <b>From</b> and <b>To</b> show the first and last scheduled stops when available. The app uses reported names while it looks them up. A loop service can end where it started.</p>
+<p><b>Reported stop</b> identifies the stop mentioned in the latest report. <b>At</b> means the feed places the vehicle there. The card also shows the source, vehicle ID and GPS time in Norway.</p>
+<p>The map shows three kinds of timing information. <b>Updated</b> is the last successful feed refresh. The age beside a vehicle tells you how old its position is. The <b>map delay</b> tells you how far playback runs behind real time.</p></details>
+<details><summary>Punctuality and color codes</summary>
+<p>Turn on <b>Punctuality</b> to color vehicles by how early or late they are. Tap a color to filter the map and list. Colored rings show the mix of vehicles in each group.</p>
+<h3>Your current thresholds</h3><div id="guideLegend"></div>
+<p>Choose <b>Thresholds</b> to change the limits in minutes, then <b>Save</b>. To restore the original limits, choose <b>Defaults</b> and save.</p>
+<p><b>Example</b> · With the default limits, a bus running 3 minutes late appears yellow. Changing the playback buffer never changes its reported delay.</p></details>
+<details><summary>Movement and the GPS buffer</summary>
+<p><b>Direct</b> jumps to each new position. <b>Smooth</b> glides briefly to it. <b>Continuous</b> plays back recent positions using GPS timestamps, so the marker can keep moving between updates.</p>
+<p><b>Try Continuous with Auto and 20 seconds.</b> With Auto on, the slider sets a minimum of 15–60 seconds. Auto can target up to 30 seconds more per vehicle when reports arrive late. Turn Auto off for a fixed delay.</p>
+<p>For example, if a position arrives 8 seconds old, a fixed 20-second buffer leaves 12 seconds of movement before the marker catches up. The next refresh may take 15 seconds.</p>
+<p><b>Buffering</b> means playback is building up history. <b>Waiting for GPS</b> means it has reached the last known position. The marker waits there until fresh data arrives. Movement between reports is estimated.</p></details>
+<details><summary>Following the planned route</summary>
+<p>Turn on <b>Follow route</b> and select a vehicle to see its planned path in blue. Zooming in also loads routes for nearby vehicles. The app reuses these paths while the map is open.</p>
+<p>With Smooth or Continuous movement, the marker follows the path when two GPS reports match it. On a detour or when the path is missing, the marker moves directly between reports. Direct mode always shows the reported positions.</p>
+<p>Turn off <b>Follow route</b> to hide the line. You can still look up the selected vehicle’s endpoints.</p></details>
+<details><summary>Coverage, missing vehicles and data</summary>
+<p>The app needs internet access. It checks Entur’s SIRI VM and GTFS Realtime feeds every 15 seconds while visible, combines matching reports and removes positions at least two minutes old. Each feed can update independently.</p>
+<p>Coverage depends on the operator. For example, Ruter local buses in Oslo and Akershus, including Eidsvoll, have no positions in these feeds. A zero count does not mean there is no scheduled service.</p>
+<p>Check your filters if a vehicle disappears. If a feed is unavailable, the app retries automatically. Your motion, route and punctuality preferences are saved in this browser when storage is available.</p>
+<p><a href="https://developer.entur.no/open-data/realtime" target="_blank" rel="noopener">Entur live data</a> · <a href="https://developer.entur.no/docs/open-services/journey-planner" target="_blank" rel="noopener">Journey Planner</a> · <a href="https://www.kartverket.no/" target="_blank" rel="noopener">Kartverket</a></p>
+<p>Leaflet displays the map. Kartverket provides tiles and boundary data. OpenStreetMap contributors supply the fallback map.</p></details>
+</div></dialog>
 <div id="map" aria-label="Live transit map"></div>
 <button id="backroute" hidden>Back to vehicle</button><button id="fit"><svg width="19" height="19" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/><circle cx="12" cy="12" r="3"/></svg>Fit vehicles</button>
-<aside><header><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="2" width="16" height="18" rx="4"/><path d="M4 6h16M4 13h16M7 16.5h2m6 0h2M7 20v3m10-3v3"/></svg><div><h1>Norway</h1><small id="subtitle">Live transit</small></div><button id="toggle" aria-label="Toggle vehicle list" aria-expanded="true"><svg width="19" height="19" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="2"><path d="m4 13 6-6 6 6"/></svg></button></header>
+<aside><header><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="2" width="16" height="18" rx="4"/><path d="M4 6h16M4 13h16M7 16.5h2m6 0h2M7 20v3m10-3v3"/></svg><div><h1>Norway</h1><small id="subtitle">Live transit</small></div><button id="infoBtn" aria-haspopup="dialog" aria-controls="guide">App info</button><button id="toggle" aria-label="Toggle vehicle list" aria-expanded="true"><svg width="19" height="19" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="2"><path d="m4 13 6-6 6 6"/></svg></button></header>
 <div id="body"><div id="stats" role="status"><span id="count" class="warn">Connecting</span><span id="stamp">Every 15 s</span></div>
 <label><svg width="17" height="17" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="2"><circle cx="8" cy="8" r="6"/><path d="m13 13 6 6"/></svg><input type="search" id="search" placeholder="Line, operator, stop or ID" aria-label="Filter vehicles"></label>
 <div id="filters"><select id="provider" aria-label="Data source"><option value="">All sources</option></select><select id="mode" aria-label="Transport mode"><option value="">All modes</option></select></div><div id="timing">
@@ -1474,6 +1524,35 @@ function poll(){
  }
  pollTimer=setTimeout(poll,Math.ceil(nextRequest-performance.now()))
 }
+const guide=$('guide');
+$('infoBtn').onclick=()=>{
+ const [early,green,yellow,orange]=cuts;
+ const labels=[
+  'Blue · More than '+early+' min early',
+  'Green · From '+early+' min early to '+green+' min late',
+  'Yellow · Over '+green+' and up to '+yellow+' min late',
+  'Orange · Over '+yellow+' and up to '+orange+' min late',
+  'Red · More than '+orange+' min late',
+  'Gray · Delay unknown or out of service'
+ ];
+ $('guideLegend').replaceChildren(...labels.map((text,i)=>{
+  const row=document.createElement('div');
+  row.style.setProperty('--dot',palette[i]);row.textContent=text;return row
+ }));
+ guide.showModal();
+ guide.querySelector('.guideBody').scrollTop=0
+};
+$('closeGuide').onclick=()=>guide.close();
+guide.addEventListener('click',e=>{
+ if(e.target!==guide)return;
+ const box=guide.getBoundingClientRect();
+ if(e.clientX<box.left||e.clientX>box.right||e.clientY<box.top||e.clientY>box.bottom)guide.close()
+});
+guide.addEventListener('close',()=>{
+ guide.querySelectorAll('details').forEach(d=>d.open=false);
+ $('infoBtn').focus({preventScroll:true})
+});
+
 fit();poll();
 setInterval(()=>{if(document.hidden)return;if(selected)routeStatus();if($('playtime')&&selected&&markers.has(selected))$('playtime').textContent=timing(markers.get(selected).item);if(fleet.some(b=>!fresh(b,Date.now())))render();else list.querySelectorAll('small').forEach((el,i)=>el.textContent=age(shown[i]))},1000);
 document.addEventListener('visibilitychange',()=>{render();poll()})
