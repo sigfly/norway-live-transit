@@ -4,6 +4,7 @@ Revisions appear newest first. Each entry corresponds to a Git commit.
 
 | Revision | Changes |
 | --- | --- |
+| 14 | Distinguish previous and current stops using Entur’s Norwegian SIRI profile |
 | 13 | Estimate speed in vehicle details and optional map labels, default to Direct and explain reported stops |
 | 12 | Move App info to the map toolbar and show the version on the button |
 | 11 | Add an in-app guide with a walkthrough, six topics and a personalized delay legend |

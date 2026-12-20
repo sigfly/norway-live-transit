@@ -17,6 +17,8 @@ Open **App info** at the top of the map for a three-step walkthrough and seven e
 
 ## Data and limitations
 
+The [Norwegian SIRI-VM profile](https://entur.atlassian.net/wiki/spaces/PUBLIC/pages/637370425/) defines MonitoredCall as the previous or current stop. The popup reads StopPointName and VehicleAtStop from that record. If the flag is absent, the label stays neutral. These fields do not indicate passenger stop requests.
+
 The map requests [Entur’s SIRI VM and GTFS Realtime feeds](https://developer.entur.no/open-data/realtime) every 15 seconds while visible. Positions older than two minutes expire. Coverage varies by operator. Ruter local bus positions are absent from these feeds, including the Eidsvoll area.
 
 [Entur Journey Planner](https://developer.entur.no/docs/open-services/journey-planner) supplies planned geometry and stop names. Positions between GPS reports are estimates. The map falls back to straight-line interpolation when route matching fails. A vehicle can stop moving on screen while awaiting another report.
