@@ -8,7 +8,7 @@ Download [index.html](index.html) and open it in a modern browser, or serve this
 
 ## Map controls
 
-Open **App info** next to Norway for a three-step walkthrough and six expandable topics. The color legend reflects your saved punctuality thresholds.
+Open **App info** at the top of the map for a three-step walkthrough and six expandable topics. The color legend reflects your saved punctuality thresholds.
 
 - **Punctuality** colors vehicles by schedule deviation. Select a color to filter, or change the thresholds in minutes. Gray means no usable delay was reported.
 - **Follow route** loads planned paths for selected vehicles and nearby vehicles when zoomed in. Use **Show full route** for the entire journey.

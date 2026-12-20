@@ -4,6 +4,7 @@ Revisions appear newest first. Each entry corresponds to a Git commit.
 
 | Revision | Changes |
 | --- | --- |
+| 12 | Move App info to the map toolbar and show the version on the button |
 | 11 | Add an in-app guide with a walkthrough, six topics and a personalized delay legend |
 | 10 | Process each feed on arrival and adapt playback to GPS latency per vehicle |
 | 9 | English interface, usage guide and revision history |
