@@ -703,6 +703,7 @@ dialog{border:0;border-radius:18px;width:min(370px,93vw);padding:20px;color:#142
 #stations span{color:#456484;font-weight:500}#stations b{font-weight:650}
 .leaflet-popup-content{max-height:min(56dvh,465px);overflow-y:auto;line-height:1.42}
 @media(max-width:720px){.leaflet-popup-content{font-size:13px;margin:15px 22px 12px 14px}.leaflet-popup-content strong{margin:4px 0}}
+#delayline #autolabel{display:flex;gap:4px;align-items:center;cursor:pointer;font-weight:600}#adaptive{width:16px;height:16px;flex:none;margin:0;accent-color:#007569}#delayline{flex-wrap:wrap}#delayline #buffer{min-width:50px}#playtime{font-variant-numeric:tabular-nums}
 </style>
 <div id="map" aria-label="Live transit map"></div>
 <button id="backroute" hidden>Back to vehicle</button><button id="fit"><svg width="19" height="19" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/><circle cx="12" cy="12" r="3"/></svg>Fit vehicles</button>
@@ -722,7 +723,7 @@ dialog{border:0;border-radius:18px;width:min(370px,93vw);padding:20px;color:#142
 <p id="validation" role="alert"></p><button id="reset" type="button">Defaults</button><button type="button" id="dismiss">Cancel</button><button type="submit">Save</button></form></dialog>
 <p id="message"></p><div id="list"></div>
 <footer><label id="routeControl">Follow route<input id="useRoute" type="checkbox" role="switch" checked></label><label id="motion">Movement<select id="playback"><option value="direct">Direct</option><option value="soft">Smooth</option><option value="continuous">Continuous</option></select></label>
-<div id="delayline"><label for="buffer">Time buffer</label><input id="buffer" type="range" min="15" max="60" step="1" value="20"><output for="buffer" id="seconds">20 s</output></div>Every 15 s · GPS &lt; 2 min · <a href="https://developer.entur.no/open-data/realtime" target="_blank" rel="noopener">Entur</a> · SIRI + GTFS</footer></div></aside>
+<div id="delayline"><label id="autolabel" title="Add up to 30 seconds for late GPS reports"><input id="adaptive" type="checkbox" checked>Auto</label><label for="buffer" id="buflabel">Min. buffer</label><input id="buffer" type="range" min="15" max="60" step="1" value="20"><output for="buffer" id="seconds">20 s</output></div>Every 15 s · GPS &lt; 2 min · <a href="https://developer.entur.no/open-data/realtime" target="_blank" rel="noopener">Entur</a> · SIRI + GTFS</footer></div></aside>
 <script>/*BSD 2-Clause License
 
 Copyright (c) 2010-2023, Volodymyr Agafonkin
@@ -816,10 +817,11 @@ const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll
 const clock=t=>new Date(t).toLocaleTimeString('en-GB',{timeZone:'Europe/Oslo'});
 const badge=b=>'<span class="badge" style="color:'+b.ink+';--c:'+b.color+'">'+esc(b.line)+'</span>';
 function icon(b){return L.divIcon({className:'bus',iconSize:[0,0],html:'<div class="pin '+(selected===b.id?'chosen':'')+'" style="color:'+b.ink+';--c:'+b.color+'">'+esc(b.line)+(true?'<i class="arrow" style="transform:rotate('+(b.bearing||0)+'deg)"></i>':'')+'</div>'})}
-const playback=$('playback'),buffer=$('buffer'),tracks=new Map();
+const adaptive=$('adaptive'),playback=$('playback'),buffer=$('buffer'),tracks=new Map();
 let styleMode=matchMedia('(prefers-reduced-motion: reduce)').matches?'direct':'continuous',lag=20000;
 try{
  const prefs=JSON.parse(localStorage.getItem('no.motion')||'{}');
+ adaptive.checked=prefs.adaptive!==false;
  if(['direct','soft','continuous'].includes(prefs.mode))styleMode=prefs.mode;
  else if(localStorage.getItem('akt.smooth')==='false')styleMode='direct';
  if(Number.isInteger(prefs.seconds)&&prefs.seconds>=15&&prefs.seconds<=60)lag=prefs.seconds*1000
@@ -827,15 +829,49 @@ try{
 playback.value=styleMode;buffer.value=lag/1000;
 function controls(){
  $('delayline').hidden=styleMode!=='continuous';
+ $('buflabel').textContent=adaptive.checked?'Min. buffer':'Time buffer';
  $('seconds').textContent=buffer.value+' s'
 }
 controls();buffer.oninput=controls;
-playback.onchange=buffer.onchange=()=>{
+adaptive.onchange=playback.onchange=buffer.onchange=()=>{
  styleMode=playback.value;lag=Number(buffer.value)*1000;controls();
- try{localStorage.setItem('no.motion',JSON.stringify({mode:styleMode,seconds:lag/1000}))}catch{}
+ try{localStorage.setItem('no.motion',JSON.stringify({mode:styleMode,seconds:lag/1000,adaptive:adaptive.checked}))}catch{}
+ for(const h of tracks.values())resetClock(h,Date.now());
  for(const m of markers.values()){m.soft=null;m.lastSample=null}
  render()
 };
+// GPS timestamps describe recording time. The next usable report also has
+// to reach Entur, be polled, and arrive in this tab before playback reaches it.
+function targetDelay(h){
+ return adaptive.checked?Math.max(lag,Math.min(lag+30000,h.reserve||0)):lag
+}
+function resetClock(h,now){
+ h.anchor=now;
+ h.target=targetDelay(h);
+ h.head=now-h.target;
+ h.rate=1
+}
+function playTime(h,now){
+ if(!adaptive.checked||!h||h.anchor===undefined)return now-lag;
+ const running=h.head+Math.max(0,now-h.anchor)*h.rate;
+ const goal=now-h.target;
+ return Math.min(now-lag,h.rate<1?Math.max(goal,running):Math.min(goal,running))
+}
+function advanceClock(h,prev,b,now){
+ // Only a newer GPS timestamp counts. Repeated snapshots cannot refill the buffer.
+ const age=Math.max(0,now-b.time);
+ const observed=prev?now-prev.time:0;
+ h.reserve=Math.max(age+refreshMs+3500,observed+3000,(h.reserve||0)-1000);
+ if(!prev||!adaptive.checked||h.anchor===undefined){resetClock(h,now);return}
+ // Continue from the last displayed instant, including after a real gap.
+ // Slew toward the new delay without running backwards or extrapolating.
+ const head=Math.min(prev.time,playTime(h,now));
+ h.anchor=now;
+ h.target=targetDelay(h);
+ h.head=head;
+ const drift=now-h.target-head;
+ h.rate=Math.min(1.15,Math.max(.65,1+drift/20000))
+}
 function remember(items,now){
  for(const [id,h] of tracks)if(h[h.length-1].time<now-125000)tracks.delete(id);
  for(const b of items){
@@ -844,8 +880,9 @@ function remember(items,now){
   const span=prev?(b.time-prev.time)/1000:0;
   if(prev&&(span>75||L.latLng(prev.pos).distanceTo(b.pos)>span*110+80||
    (prev.journey&&b.journey&&prev.journey!==b.journey)))h=[];
+  advanceClock(h,h.length?prev:null,b,now);
   h.push({time:b.time,pos:b.pos,bearing:b.bearing,journey:b.journey});
-  while(h.length>2&&h[1].time<now-80000)h.shift();
+  while(h.length>2&&h[1].time<now-120000)h.shift();
   tracks.set(b.id,h)
  }
 }
@@ -857,7 +894,7 @@ function blend(a,b,u){
 }
 function sample(b,now){
  if(styleMode==='direct')return b;if(styleMode==='soft'){const history=tracks.get(b.id);return history?.length?endpoint(b,history,false):b}
- const h=tracks.get(b.id),at=now-lag;
+ const h=tracks.get(b.id),at=playTime(h,now);
  if(!h?.length)return b;
  if(at<=h[0].time)return endpoint(b,h,true);
  for(let i=1;i<h.length;i++){
@@ -905,7 +942,7 @@ function frame(ms){
  for(const m of markers.values()){
   if(styleMode==='continuous'){
    const h=tracks.get(m.item.id);
-   if(h?.length>1&&now-lag<h[h.length-1].time){active=true;paint(m,sample(m.item,now))}
+   if(h?.length>1&&playTime(h,now)<h[h.length-1].time){active=true;paint(m,sample(m.item,now))}
    else if(h?.length)paint(m,endpoint(m.item,h,false))
   }else if(m.soft){
    const u=Math.max(0,Math.min(1,(ms-m.soft.start)/m.soft.duration));
@@ -917,8 +954,12 @@ function frame(ms){
 }
 function timing(b){
  if(styleMode!=='continuous')return '';
- const h=tracks.get(b.id),t=Date.now()-lag;
- return !h?.length||t<h[0].time?'Buffering':t>h[h.length-1].time?'Waiting for position':'Map delayed by '+lag/1000+' s'
+ const h=tracks.get(b.id),now=Date.now(),t=playTime(h,now);
+ if(!h?.length)return 'Buffering';
+ const last=h[h.length-1].time;
+ if(t<h[0].time)return 'Buffering · '+Math.ceil((h[0].time-t)/1000)+' s left';
+ if(t>=last)return 'Waiting for GPS · last fix '+Math.max(0,Math.floor((now-last)/1000))+' s ago';
+ return (adaptive.checked?'Auto delay · ':'Map delay · ')+Math.round((now-t)/1000)+' s'
 }
 const punctual=$('punctual'),bands=$('bands'),palette=['#195cc0','#087744','#facc31','#e66b09','#bd2134','#667482'];
 const defaults=[1,2,5,10];
@@ -1307,7 +1348,7 @@ function details(b){
  const card=document.createElement('div');card.innerHTML=badge(b)+' <b>'+esc(modeName(b.mode))+'</b><strong>'+(b.mode==='Bus'&&b.endName?'Towards · ':'')+esc(b.dest)+'</strong><div class="deviation" style="--dot:'+palette[b.band]+'">'+deviation(b.delay)+'</div>'+esc(b.code)+' · '+esc(operators(b.code))+'<br>'+(b.stop?(b.at?'At ':'Reported stop · ')+esc(b.stop)+'<br>':'')+'<div id="stations"></div><small>Vehicle '+esc(b.ref)+'<br>'+esc(b.feed)+' · GPS '+clock(b.time)+'<br><span id="playtime">'+timing(b)+'</span><span id="routeStatus"></span></small><button id="fullroute" hidden>Show full route</button>';popup.setLatLng(point).setContent(card);
  if(!map.hasLayer(popup))popup.openOn(map);routeStatus()
 }
-function choose(id){overview(false);
+function choose(id){first=false;overview(false);
  const b=shown.find(x=>x.id===id);if(!b)return;
  if(mobile())collapse(true);
  selected=id;
@@ -1389,7 +1430,7 @@ function statusText(){
  const last=Math.max(...sources.map(s=>s.last||0)),failed=sources.filter(s=>s.error),partial=sources.some(s=>s.partial);
  const status=last?shown.length.toLocaleString('en')+(shown.length===1?' vehicle':' vehicles'):failed.length===2?'Reconnecting':'Connecting';
  $('count').textContent=status;$('count').classList.toggle('warn',!!failed.length||!last||partial);
- $('subtitle').textContent=panel.classList.contains('closed')?status+(styleMode==='continuous'?' · '+lag/1000+' s buffer':''):'Live · '+new Set(fleet.map(b=>b.code)).size+' active sources';
+ $('subtitle').textContent=panel.classList.contains('closed')?status+(styleMode==='continuous'?' · '+lag/1000+(adaptive.checked?' s min. buffer':' s buffer'):''):'Live · '+new Set(fleet.map(b=>b.code)).size+' active sources';
  $('stamp').textContent=last?(failed.length===2?'Last sync ':'Updated ')+clock(last):'Every 15 s';
  $('message').textContent=(provider.value==='RUT'||$('search').value.trim().toLowerCase()==='ruter')&&!fleet.some(b=>b.code==='RUT')?'Entur does not provide live Ruter positions for Oslo and Akershus, including local buses in Eidsvoll.':failed.length?failed.map(s=>s.name+' unavailable'+s.error).join(' · ')+'. Retrying.':partial?'Partial SIRI coverage.':!last||shown.length?'':fleet.length?'No vehicles match the filters.':'No recent positions in Norway.'
 }
@@ -1413,8 +1454,14 @@ async function fetchSource(source){
  finally{clearTimeout(timer)}
 }
 async function sync(){
- await Promise.all(sources.map(fetchSource));render();
- if(first&&fleet.length){first=false;fit()}
+ // Paint each feed as soon as it is available. Fit only after the first pair.
+ await Promise.all(sources.map(async source=>{
+  if(source.pending)return;
+  source.pending=true;
+  try{await fetchSource(source)}finally{source.pending=false}
+  if(!document.hidden)render()
+ }));
+ if(first&&fleet.length&&!selected&&!document.hidden){first=false;fit()}
 }
 const refreshMs=15000;
 let nextRequest=0,pollTimer;

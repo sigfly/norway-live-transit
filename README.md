@@ -10,7 +10,7 @@ Download [index.html](index.html) and open it in a modern browser, or serve this
 
 - **Punctuality** colors vehicles by schedule deviation. Select a color to filter, or change the thresholds in minutes. Gray means no usable delay was reported.
 - **Follow route** loads planned paths for selected vehicles and nearby vehicles when zoomed in. Use **Show full route** for the entire journey.
-- **Movement** offers direct updates, short transitions and continuous playback. Continuous playback defaults to a 20-second buffer. Increase the buffer if reports arrive irregularly.
+- **Movement** offers direct updates, short transitions and continuous playback. Continuous playback defaults to **Auto** with a 20-second minimum. Each vehicle adapts to the age and arrival times of its own GPS fixes. Auto can target up to 30 seconds beyond the selected minimum. Turn it off for a fixed playback delay. Select a vehicle to see its current playback delay or the age of the last fix during a gap.
 
 ## Data and limitations
 
@@ -22,6 +22,6 @@ Map tiles and the simplified Norwegian mainland coverage boundary come from [Kar
 
 ## Revision history
 
-The first eight commits preserve successive standalone HTML snapshots under the common filename `index.html`. Their order reflects feature development. Commit dates record the import. The latest revision translates the interface into English and keeps operator and place names as provided by Entur.
+The first eight commits preserve successive standalone HTML snapshots under the common filename `index.html`. Their order reflects feature development. Commit dates record the import. Revision 9 translates the interface into English and keeps operator and place names as provided by Entur. Revision 10 processes feeds independently and adds adaptive playback. Run `node test-playback.cjs` to check simulated delivery delays, repeated timestamps and outages.
 
 See [CHANGELOG.md](CHANGELOG.md) for the feature history.
