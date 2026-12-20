@@ -699,12 +699,16 @@ dialog{border:0;border-radius:18px;width:min(370px,93vw);padding:20px;color:#142
 #fullroute{color:#154da1;font-size:13px;font-weight:650;padding:6px 0 0}#stations{font-size:13px;font-weight:600;line-height:1.3;margin:4px 0}#stations:empty{display:none}
 #backroute{position:fixed;left:50%;transform:translateX(-50%);top:16px;z-index:1005;padding:12px 16px;border-radius:12px;box-shadow:0 2px 10px #14284040;font-weight:bold;white-space:nowrap}
 .routeOnly .leaflet-popup-pane,.routeOnly #fit,.routeOnly .leaflet-control-zoom{display:none}
+#stations:not(:empty){display:grid;grid-template-columns:auto 1fr;gap:4px 9px;padding:8px 10px;margin:7px 0;border-radius:8px;background:#edf4fb;line-height:1.3}
+#stations span{color:#456484;font-weight:500}#stations b{font-weight:650}
+.leaflet-popup-content{max-height:min(56dvh,465px);overflow-y:auto;line-height:1.42}
+@media(max-width:720px){.leaflet-popup-content{font-size:13px;margin:15px 22px 12px 14px}.leaflet-popup-content strong{margin:4px 0}}
 </style>
 <div id="map" aria-label="Kollektivtrafikk map"></div>
 <button id="backroute" hidden>Tilbake til kjøretøy</button><button id="fit"><svg width="19" height="19" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/><circle cx="12" cy="12" r="3"/></svg>Vis alle treff</button>
 <aside><header><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="2" width="16" height="18" rx="4"/><path d="M4 6h16M4 13h16M7 16.5h2m6 0h2M7 20v3m10-3v3"/></svg><div><h1>Norge</h1><small id="subtitle">Kollektivtrafikk</small></div><button id="toggle" aria-label="Vis eller skjul kjøretøyliste" aria-expanded="true"><svg width="19" height="19" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="2"><path d="m4 13 6-6 6 6"/></svg></button></header>
 <div id="body"><div id="stats" role="status"><span id="count" class="warn">Kobler til</span><span id="stamp">Hvert 15. sek</span></div>
-<label><svg width="17" height="17" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="2"><circle cx="8" cy="8" r="6"/><path d="m13 13 6 6"/></svg><input type="search" id="search" placeholder="Linje, operatør, reisemål eller ID" aria-label="Filtrer kjøretøy"></label>
+<label><svg width="17" height="17" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="2"><circle cx="8" cy="8" r="6"/><path d="m13 13 6 6"/></svg><input type="search" id="search" placeholder="Linje, operatør, holdeplass eller ID" aria-label="Filtrer kjøretøy"></label>
 <div id="filters"><select id="provider" aria-label="Datakilde"><option value="">Alle kilder</option></select><select id="mode" aria-label="Transportmiddel"><option value="">Alle typer</option></select></div><div id="timing">
 <label id="timelabel">Rutemessighet<input id="punctual" role="switch" type="checkbox"></label>
 <div id="bands" hidden><div id="keys" aria-label="Filtrer etter ruteavvik i minutter"></div>
@@ -1076,6 +1080,32 @@ function endpoint(b,h,first){
  return along(b,h[j-1],h[j],first?0:1)
 }
 function eligible(b){return !!b&&/^[A-Za-z0-9]+:(?:Dated)?ServiceJourney:.+/.test(b.journey)&&b.journey.length<450}
+function endpoints(b){
+ if(!b||b.journey?.includes(':DeadRun:'))return null;
+ const stops=cache.get(b.journey)?.stops;
+ if(stops)return stops;
+ if(b.origin||b.endName)return {from:b.origin,to:b.endName,reported:true};
+ return null
+}
+function updateStops(b,el){
+ if(!el)return;
+ const ends=endpoints(b);
+ const key=JSON.stringify([b.id,ends]);
+ if(el.dataset.key===key)return;
+ el.dataset.key=key;el.replaceChildren();
+ if(!ends)return;
+ if(!ends.reported&&ends.from&&ends.from===ends.to){
+  const ring=document.createElement('span');ring.textContent='Rundtur';ring.style.gridColumn='1 / -1';el.append(ring)
+ }
+ for(const [tag,name] of [['Fra',ends.from],['Til',ends.to]]){
+  if(!name)continue;
+  const label=document.createElement('span'),place=document.createElement('b');
+  label.textContent=tag;place.textContent=name;el.append(label,place)
+ }
+ if(ends.reported)el.title='Oppgitt i sanntidsmeldingen';
+ else el.title='Første og siste holdeplass i rutetabellen'
+ if(map.hasLayer(popup))popup.update()
+}
 function routeStatus(){
  const b=markers.get(selected)?.item,r=available(b),entry=b&&cache.get(b.journey);
  const key=r?b.journey+'/'+r.revision:'';
@@ -1103,7 +1133,7 @@ function routeStatus(){
  if(r&&!candidates(r,b).length)text='GPS utenfor planlagt trasé';
  if(el.textContent!==text)el.textContent=text;
  const st=$('stations'),full=$('fullroute');
- if(st)st.textContent=r?.stations||'';
+ updateStops(b,st);
  if(full){
   full.hidden=!r;
   full.onclick=()=>{if(r){if(mobile())collapse(true);overview(true);fit(r.points);draw()}}
@@ -1114,11 +1144,11 @@ function wanted(){
  function add(b){
   if(!eligible(b))return;
   const entry=cache.get(b.journey);
-  if(entry?.until>Date.now()){entry.used=Date.now();return}
+  if(entry?.until>Date.now()&&(!useRoute.checked||entry.withShape)){entry.used=Date.now();return}
   ids.add(b.journey)
  }
  add(markers.get(selected)?.item);
- if(map.getZoom()>=12){
+ if(useRoute.checked&&map.getZoom()>=12){
   for(const m of markers.values())if(bounds.contains(m.getLatLng()))add(m.item);
   if(map.getZoom()<13)for(const b of shown)if(bounds.contains(b.pos))add(b)
  }
@@ -1126,33 +1156,34 @@ function wanted(){
 }
 function scheduleRoutes(wait=300){
  routeStatus();clearTimeout(routeTimer);
- if(document.hidden||busy||!useRoute.checked)return;
+ if(document.hidden||busy||(!useRoute.checked&&!selected))return;
  routeTimer=setTimeout(loadRoutes,Math.max(wait,after-Date.now()))
 }
 async function loadRoutes(){
- if(document.hidden||busy||!useRoute.checked)return;
+ if(document.hidden||busy||(!useRoute.checked&&!selected))return;
  const ids=wanted();if(!ids.length)return;
  busy=true;
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),11000);
+ const withShape=useRoute.checked;
  const query='query MapRoutes {'+ids.map((id,i)=>{
-  const rail=/^(VYG|NSB|GOA|FLT|SJN):/.test(id);
-  const fields='{id pointsOnLink{points}'+(rail?' quays{name}':'')+'}';
+  const fields='{id quays{name}'+(withShape?' pointsOnLink{points}':'')+'}';
   return 'j'+i+':'+(id.includes(':DatedServiceJourney:')?'datedServiceJourney(id:'+JSON.stringify(id)+'){id serviceJourney'+fields+'}':'serviceJourney(id:'+JSON.stringify(id)+')'+fields)
  }).join(' ')+'}';
- const put=(id,route,ttl)=>cache.set(id,{route,used:Date.now(),until:Date.now()+ttl});
+ const put=(id,route,ttl,stops=null)=>cache.set(id,{route,stops:stops||cache.get(id)?.stops,withShape,used:Date.now(),until:Date.now()+ttl});
  try{
   const res=await fetch('https://api.entur.io/journey-planner/v3/graphql',{method:'POST',headers:{'Content-Type':'application/json','ET-Client-Name':'norway-transitmap'},body:JSON.stringify({query}),signal:controller.signal});
   if(res.status===429)after=Date.now()+Math.max(60,Number(res.headers.get('Retry-After'))||0)*1000;
   if(!res.ok)throw Error('HTTP '+res.status);
   const data=(await res.json()).data;if(!data)throw Error('Ingen data');
   ids.forEach((id,i)=>{
-   const item=data['j'+i],trip=item?.serviceJourney||item;let route=null;
+   const item=data['j'+i],trip=item?.serviceJourney||item;let route=null,stops=null;
    try{if(item?.id===id){
-    route=decodeRoute(trip.pointsOnLink?.points);
-    if(route&&trip.quays?.length>1)route.stations=[trip.quays[0].name,trip.quays[trip.quays.length-1].name].filter(Boolean).join(' → ')
+    const qs=trip.quays||[];
+    if(qs.length>1&&qs[0]?.name&&qs[qs.length-1]?.name)stops={from:qs[0].name,to:qs[qs.length-1].name};
+    if(withShape)route=decodeRoute(trip.pointsOnLink?.points)
    }}catch{}
-   put(id,route,route?3600000:300000);
-   if(route&&trip.id!==id)put(trip.id,route,3600000)
+   put(id,route,route||(!withShape&&stops)?3600000:300000,stops);
+   if(route&&trip.id!==id)put(trip.id,route,3600000,stops)
   })
  }catch{
   ids.forEach(id=>put(id,null,60000));after=Math.max(after,Date.now()+8000)
@@ -1191,7 +1222,7 @@ function siri(xml){
   const lineRef=v('LineRef'),journey=v('DatedVehicleJourneyRef')||v('VehicleJourneyRef');
   const code=v('DataSource')||lineRef.split(':')[0]||journey.split(':')[0]||'SIRI';
   const pos=[+get(p,'Latitude'),+get(p,'Longitude')];
-  rows.push({code,ref:v('VehicleRef')||v('ItemIdentifier')||journey||pos.join(','),journey,lineRef,pos,time:Date.parse(v('RecordedAtTime')),mode:v('VehicleMode'),line:v('PublishedLineName'),dest:v('DestinationName')||v('DestinationDisplay'),bearing:parseFloat(v('Bearing')),until:Date.parse(v('ValidUntilTime')),stop:v('StopPointName'),at:v('VehicleAtStop')==='true',delay:parseDelay(v('Delay')),feed:'SIRI VM'})
+  rows.push({code,ref:v('VehicleRef')||v('ItemIdentifier')||journey||pos.join(','),journey,lineRef,pos,time:Date.parse(v('RecordedAtTime')),mode:v('VehicleMode'),line:v('PublishedLineName'),origin:v('OriginName'),endName:v('DestinationName'),dest:v('DestinationName')||v('DestinationDisplay'),bearing:parseFloat(v('Bearing')),until:Date.parse(v('ValidUntilTime')),stop:v('StopPointName'),at:v('VehicleAtStop')==='true',delay:parseDelay(v('Delay')),feed:'SIRI VM'})
  }
  return {rows,partial:get(doc,'MoreData')==='true'}
 }
@@ -1231,7 +1262,7 @@ function merge(now){
   else {
    const sameTrain=old.journey?.includes(':DatedServiceJourney:')&&b.journey?.includes(':ServiceJourney:')&&old.lineRef===b.lineRef&&old.journey.split(':').pop().split(/[_-]/)[0]===b.journey.split(':').pop().split(/[_-]/)[0];
    if(!old.journey&&b.journey)old.journey=b.journey;
-   if(b.time>old.time){if(!sameTrain){if(b.journey&&old.journey&&b.journey!==old.journey)old.delay=null;if(b.journey)old.journey=b.journey;}old.pos=b.pos;old.time=b.time;old.bearing=b.bearing??old.bearing}
+   if(b.time>old.time){if(!sameTrain){if(b.journey&&old.journey&&b.journey!==old.journey){old.delay=null;old.origin=old.endName=old.dest=old.stop=''}if(b.journey)old.journey=b.journey;}old.pos=b.pos;old.time=b.time;old.bearing=b.bearing??old.bearing}
    old.feed='SIRI VM + GTFS-RT'
   }
  }
@@ -1246,7 +1277,7 @@ function merge(now){
   if(dead)b.delay=null;
   b.band=band(b.delay);b.ink=punctual.checked&&[2,3].includes(b.band)?'#142840':'white';
   b.color=punctual.checked?palette[b.band]:dead?'#56657b':colors[b.mode]||colors.Other;
-  b.search=[b.line,b.lineRef,b.dest,b.ref,b.code,operators(b.code),b.mode,modeName(b.mode),b.journey,b.stop].join(' ').toLowerCase();
+  const stops=endpoints(b);b.search=[stops?.from,stops?.to,b.origin,b.line,b.lineRef,b.dest,b.ref,b.code,operators(b.code),b.mode,modeName(b.mode),b.journey,b.stop].join(' ').toLowerCase();
   result.push(b)
  }
  return result.sort((a,b)=>(a.line==='—')-(b.line==='—')||collator.compare(a.line,b.line)||collator.compare(a.dest,b.dest)||collator.compare(a.id,b.id))
@@ -1273,14 +1304,14 @@ function updateFilters(){
 }
 function details(b){
  const point=markers.get(b.id)?.getLatLng()||b.pos;
- popup.setLatLng(point).setContent(badge(b)+' <b>'+esc(modeName(b.mode))+'</b><strong>'+esc(b.dest)+'</strong><div class="deviation" style="--dot:'+palette[b.band]+'">'+deviation(b.delay)+'</div>'+esc(b.code)+' · '+esc(operators(b.code))+'<br>'+(b.stop?(b.at?'Ved ':'Meldt stopp · ')+esc(b.stop)+'<br>':'')+'<div id="stations"></div><small>Kjøretøy '+esc(b.ref)+'<br>'+esc(b.feed)+' · GPS '+clock(b.time)+'<br><span id="playtime">'+timing(b)+'</span><span id="routeStatus"></span></small><button id="fullroute" hidden>Vis hele traséen</button>');
+ const card=document.createElement('div');card.innerHTML=badge(b)+' <b>'+esc(modeName(b.mode))+'</b><strong>'+(b.mode==='Bus'&&b.endName?'Retning · ':'')+esc(b.dest)+'</strong><div class="deviation" style="--dot:'+palette[b.band]+'">'+deviation(b.delay)+'</div>'+esc(b.code)+' · '+esc(operators(b.code))+'<br>'+(b.stop?(b.at?'Ved ':'Meldt stopp · ')+esc(b.stop)+'<br>':'')+'<div id="stations"></div><small>Kjøretøy '+esc(b.ref)+'<br>'+esc(b.feed)+' · GPS '+clock(b.time)+'<br><span id="playtime">'+timing(b)+'</span><span id="routeStatus"></span></small><button id="fullroute" hidden>Vis hele traséen</button>';popup.setLatLng(point).setContent(card);
  if(!map.hasLayer(popup))popup.openOn(map);routeStatus()
 }
 function choose(id){overview(false);
  const b=shown.find(x=>x.id===id);if(!b)return;
  if(mobile())collapse(true);
  selected=id;
- const z=Math.max(map.getZoom(),15),point=map.project(displayed(b),z).subtract([mobile()||panel.classList.contains('closed')?0:165,mobile()?70:100]);
+ const z=Math.max(map.getZoom(),15),point=map.project(displayed(b),z).subtract([mobile()||panel.classList.contains('closed')?0:165,mobile()?Math.min(110,innerHeight*.14):110]);
  map.setView(map.unproject(point,z),z,{animate:false});
  draw();rows();details(b)
 }
