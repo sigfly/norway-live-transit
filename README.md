@@ -8,11 +8,12 @@ Download [index.html](index.html) and open it in a modern browser, or serve this
 
 ## Map controls
 
-Open **App info** at the top of the map for a three-step walkthrough and six expandable topics. The color legend reflects your saved punctuality thresholds.
+Open **App info** at the top of the map for a three-step walkthrough and seven expandable topics. The color legend reflects your saved punctuality thresholds.
 
 - **Punctuality** colors vehicles by schedule deviation. Select a color to filter, or change the thresholds in minutes. Gray means no usable delay was reported.
 - **Follow route** loads planned paths for selected vehicles and nearby vehicles when zoomed in. Use **Show full route** for the entire journey.
-- **Movement** offers direct updates, short transitions and continuous playback. Continuous playback defaults to **Auto** with a 20-second minimum. Each vehicle adapts to the age and arrival times of its own GPS fixes. Auto can target up to 30 seconds beyond the selected minimum. Turn it off for a fixed playback delay. Select a vehicle to see its current playback delay or the age of the last fix during a gap.
+- **Estimated speed** appears in the vehicle popup. Enable **Map speed** to add labels to individual markers. Estimates use matched route distance or straight-line GPS distance over 2–60 seconds. Movement under 7 metres counts as zero. Direct and Smooth use the latest pair until the last fix is 45 seconds old. Continuous uses the displayed segment and hides speed while waiting.
+- **Movement** defaults to Direct and remembers your selection. Smooth adds short transitions. Continuous playback defaults to **Auto** with a 20-second minimum. Each vehicle adapts to the age and arrival times of its own GPS fixes. Auto can target up to 30 seconds beyond the selected minimum. Turn it off for a fixed playback delay. Select a vehicle to see its current playback delay or the age of the last fix during a gap.
 
 ## Data and limitations
 
@@ -24,6 +25,6 @@ Map tiles and the simplified Norwegian mainland coverage boundary come from [Kar
 
 ## Revision history
 
-The first eight commits preserve successive standalone HTML snapshots under the common filename `index.html`. Their order reflects feature development. Commit dates record the import. Revision 9 translates the interface into English and keeps operator and place names as provided by Entur. Revision 10 processes feeds independently and adds adaptive playback. Run `node test-playback.cjs` to check simulated delivery delays, repeated timestamps and outages.
+The first eight commits preserve successive standalone HTML snapshots under the common filename `index.html`. Their order reflects feature development. Commit dates record the import. Revision 9 translates the interface into English and keeps operator and place names as provided by Entur. Revision 10 processes feeds independently and adds adaptive playback. Run `node test-playback.cjs` to check simulated delivery delays, repeated timestamps and outages. Run `node test-speed.cjs` to check speed estimates and route matching.
 
 See [CHANGELOG.md](CHANGELOG.md) for the feature history.
