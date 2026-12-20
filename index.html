@@ -689,6 +689,9 @@ dialog{border:0;border-radius:18px;width:min(370px,93vw);padding:20px;color:#142
 #list .description span{font-size:11.5px}.deviation{font-weight:650;margin:6px 0}.deviation:before{content:'';display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--dot);margin-right:6px}
 @media(max-width:720px){aside:has(#punctual:checked){max-height:61dvh}#timing{padding:0 14px 4px}#keys button{padding:6px 0}#list{min-height:60px}}
 @media(max-height:650px){aside:has(#punctual:checked){max-height:calc(100dvh - 44px)}}
+#motion select{flex:none;padding:5px 8px}#delayline:not([hidden]){display:flex;gap:8px;align-items:center;margin-bottom:6px}#delayline label{border:0;padding:0;margin:0;background:none;font-size:13px}#buffer{accent-color:#007569;cursor:pointer;margin:0}#seconds{font-weight:700;width:34px;text-align:right}#motion{padding-bottom:5px}
+@media(max-width:720px){aside{max-height:58dvh}aside:has(#punctual:checked){max-height:64dvh}}
+@media(max-height:650px){aside,aside:has(#punctual:checked){max-height:calc(100dvh - 44px)}}
 </style>
 <div id="map" aria-label="Kollektivtrafikk map"></div>
 <button id="fit"><svg width="19" height="19" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/><circle cx="12" cy="12" r="3"/></svg>Vis alle treff</button>
@@ -707,7 +710,8 @@ dialog{border:0;border-radius:18px;width:min(370px,93vw);padding:20px;color:#142
 <label>Oransje til og med<input id="cut3" type="number" required min="0" max="180"></label>
 <p id="validation" role="alert"></p><button id="reset" type="button">Standard</button><button type="button" id="dismiss">Avbryt</button><button type="submit">Lagre</button></form></dialog>
 <p id="message"></p><div id="list"></div>
-<footer><label id="motion">Myk bevegelse<input type="checkbox" role="switch" id="smooth"></label>Hvert 15. sek · GPS &lt; 2 min · <a href="https://developer.entur.no/open-data/realtime" target="_blank" rel="noopener">Entur</a> · SIRI + GTFS</footer></div></aside>
+<footer><label id="motion">Bevegelse<select id="playback"><option value="direct">Direkte</option><option value="soft">Myk</option><option value="continuous">Kontinuerlig</option></select></label>
+<div id="delayline"><label for="buffer">Tidsbuffer</label><input id="buffer" type="range" min="15" max="60" step="1" value="20"><output for="buffer" id="seconds">20 s</output></div>Hvert 15. sek · GPS &lt; 2 min · <a href="https://developer.entur.no/open-data/realtime" target="_blank" rel="noopener">Entur</a> · SIRI + GTFS</footer></div></aside>
 <script>/*BSD 2-Clause License
 
 Copyright (c) 2010-2023, Volodymyr Agafonkin
@@ -800,43 +804,110 @@ const markers=new Map(),popup=L.popup({autoPan:false,offset:[0,-14],maxWidth:240
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 const clock=t=>new Date(t).toLocaleTimeString('en-GB',{timeZone:'Europe/Oslo'});
 const badge=b=>'<span class="badge" style="color:'+b.ink+';--c:'+b.color+'">'+esc(b.line)+'</span>';
-function icon(b){return L.divIcon({className:'bus',iconSize:[0,0],html:'<div class="pin '+(selected===b.id?'chosen':'')+'" style="color:'+b.ink+';--c:'+b.color+'">'+esc(b.line)+(isFinite(b.bearing)?'<i class="arrow" style="transform:rotate('+b.bearing+'deg)"></i>':'')+'</div>'})}
-const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
-const smooth=$('smooth');
-smooth.checked=!reducedMotion.matches;
+function icon(b){return L.divIcon({className:'bus',iconSize:[0,0],html:'<div class="pin '+(selected===b.id?'chosen':'')+'" style="color:'+b.ink+';--c:'+b.color+'">'+esc(b.line)+(true?'<i class="arrow" style="transform:rotate('+(b.bearing||0)+'deg)"></i>':'')+'</div>'})}
+const playback=$('playback'),buffer=$('buffer'),tracks=new Map();
+let styleMode=matchMedia('(prefers-reduced-motion: reduce)').matches?'direct':'continuous',lag=20000;
 try{
- const saved=localStorage.getItem('akt.smooth');
- if(saved!==null)smooth.checked=saved==='true'
+ const prefs=JSON.parse(localStorage.getItem('no.motion')||'{}');
+ if(['direct','soft','continuous'].includes(prefs.mode))styleMode=prefs.mode;
+ else if(localStorage.getItem('akt.smooth')==='false')styleMode='direct';
+ if(Number.isInteger(prefs.seconds)&&prefs.seconds>=15&&prefs.seconds<=60)lag=prefs.seconds*1000
 }catch{}
-smooth.onchange=()=>{
- try{localStorage.setItem('akt.smooth',String(smooth.checked))}catch{}
- if(!smooth.checked){
-   for(const b of shown){
-     const m=markers.get(b.id);if(!m)continue;
-     cancelAnimationFrame(m.frame);
-     m.setLatLng(b.pos);
-     if(selected===b.id)popup.setLatLng(b.pos)
-   }
- }
+playback.value=styleMode;buffer.value=lag/1000;
+function controls(){
+ $('delayline').hidden=styleMode!=='continuous';
+ $('seconds').textContent=buffer.value+' s'
+}
+controls();buffer.oninput=controls;
+playback.onchange=buffer.onchange=()=>{
+ styleMode=playback.value;lag=Number(buffer.value)*1000;controls();
+ try{localStorage.setItem('no.motion',JSON.stringify({mode:styleMode,seconds:lag/1000}))}catch{}
+ for(const m of markers.values()){m.soft=null;m.lastSample=null}
+ render()
 };
-function moveBus(m,b){
- const target=L.latLng(b.pos);
- if(m.destination?.equals(target))return;
- cancelAnimationFrame(m.frame);
- m.destination=target;
- const start=m.getLatLng(),distance=start.distanceTo(target);
- if(!smooth.checked||document.hidden||distance<2||distance>1800){
-   m.setLatLng(target);return
+function remember(items,now){
+ for(const [id,h] of tracks)if(h[h.length-1].time<now-125000)tracks.delete(id);
+ for(const b of items){
+  let h=tracks.get(b.id)||[],prev=h[h.length-1];
+  if(prev&&prev.time>=b.time)continue;
+  const span=prev?(b.time-prev.time)/1000:0;
+  if(prev&&(span>75||L.latLng(prev.pos).distanceTo(b.pos)>span*110+80||
+   (prev.journey&&b.journey&&prev.journey!==b.journey)))h=[];
+  h.push({time:b.time,pos:b.pos,bearing:b.bearing,journey:b.journey});
+  while(h.length>2&&h[1].time<now-80000)h.shift();
+  tracks.set(b.id,h)
  }
- const began=performance.now(),duration=Math.min(2400,700+distance*9);
- function advance(now){
-   const t=Math.min(1,Math.max(0,(now-began)/duration)),u=t*t*(3-2*t);
-   const point=t===1?target:L.latLng(start.lat+(target.lat-start.lat)*u,start.lng+(target.lng-start.lng)*u);
-   m.setLatLng(point);
-   if(selected===b.id&&map.hasLayer(popup))popup.setLatLng(point);
-   if(t<1)m.frame=requestAnimationFrame(advance)
+}
+function blend(a,b,u){
+ const pos=[a.pos[0]+(b.pos[0]-a.pos[0])*u,a.pos[1]+(b.pos[1]-a.pos[1])*u];
+ const bearing=Number.isFinite(a.bearing)&&Number.isFinite(b.bearing)?
+  a.bearing+((b.bearing-a.bearing+540)%360-180)*u:Number.isFinite(b.bearing)?b.bearing:a.bearing;
+ return {pos,bearing}
+}
+function sample(b,now){
+ if(styleMode!=='continuous')return b;
+ const h=tracks.get(b.id),at=now-lag;
+ if(!h?.length)return b;
+ if(at<=h[0].time)return h[0];
+ for(let i=1;i<h.length;i++){
+  const a=h[i-1],end=h[i];
+  if(at<=end.time)return blend(a,end,(at-a.time)/(end.time-a.time))
  }
- m.frame=requestAnimationFrame(advance)
+ return h[h.length-1]
+}
+function displayed(b){return sample(b,Date.now()).pos}
+function paint(m,s){
+ const ll=L.latLng(s.pos),moved=!m.getLatLng().equals(ll,1e-11);
+ if(moved){
+  m.setLatLng(ll);
+  if(m.item.id===selected&&map.hasLayer(popup))popup.setLatLng(ll)
+ }
+ if(moved||m.rebuilt){
+  const p=map.project(ll);
+  m.pin.style.transform='translate(-50%,-50%) translate('+(p.x-Math.round(p.x))+'px,'+(p.y-Math.round(p.y))+'px)';
+  m.rebuilt=false
+ }
+ m.angle=s.bearing;
+ if(m.arrow){
+  m.arrow.hidden=!Number.isFinite(s.bearing);
+  if(!m.arrow.hidden)m.arrow.style.transform='rotate('+s.bearing+'deg)'
+ }
+}
+function bindMarker(m,b){
+ m.item=b;m.pin=m.getElement().querySelector('.pin');m.arrow=m.pin.querySelector('.arrow');m.rebuilt=true;
+ if(styleMode==='soft'&&m.lastSample!==b.time){
+  const start=m.getLatLng(),distance=start.distanceTo(b.pos);
+  m.soft=m.lastSample&&distance>=2&&distance<1800?{from:{pos:[start.lat,start.lng],bearing:m.angle},start:performance.now(),duration:Math.min(2400,700+distance*9)}:null
+ }
+ m.lastSample=b.time;
+ if(!m.soft)paint(m,sample(b,Date.now()));
+ animate()
+}
+let raf=0;
+function animate(){
+ if(!raf&&!document.hidden&&styleMode!=='direct'&&markers.size)raf=requestAnimationFrame(frame)
+}
+function frame(ms){
+ raf=0;
+ if(document.hidden||styleMode==='direct')return;
+ const now=Date.now();let active=false;
+ for(const m of markers.values()){
+  if(styleMode==='continuous'){
+   const h=tracks.get(m.item.id);
+   if(h?.length>1&&now-lag<h[h.length-1].time){active=true;paint(m,sample(m.item,now))}
+   else if(h?.length)paint(m,h[h.length-1])
+  }else if(m.soft){
+   const u=Math.max(0,Math.min(1,(ms-m.soft.start)/m.soft.duration));
+   paint(m,blend(m.soft.from,m.item,u*u*(3-2*u)));
+   if(u===1)m.soft=null;else active=true
+  }
+ }
+ if(active)animate()
+}
+function timing(b){
+ if(styleMode!=='continuous')return '';
+ const h=tracks.get(b.id),t=Date.now()-lag;
+ return !h?.length||t<h[0].time?'Fyller buffer':t>h[h.length-1].time?'Venter på ny posisjon':'Kartet ligger '+lag/1000+' s etter'
 }
 const punctual=$('punctual'),bands=$('bands'),palette=['#195cc0','#087744','#facc31','#e66b09','#bd2134','#667482'];
 const defaults=[1,2,5,10];
@@ -996,19 +1067,19 @@ function updateFilters(){
 }
 function details(b){
  const point=markers.get(b.id)?.getLatLng()||b.pos;
- popup.setLatLng(point).setContent(badge(b)+' <b>'+esc(modeName(b.mode))+'</b><strong>'+esc(b.dest)+'</strong><div class="deviation" style="--dot:'+palette[b.band]+'">'+deviation(b.delay)+'</div>'+esc(b.code)+' · '+esc(operators(b.code))+'<br>'+(b.stop?(b.at?'Ved ':'Meldt stopp · ')+esc(b.stop)+'<br>':'')+'<small>Kjøretøy '+esc(b.ref)+'<br>'+esc(b.feed)+' · '+clock(b.time)+'</small>');
+ popup.setLatLng(point).setContent(badge(b)+' <b>'+esc(modeName(b.mode))+'</b><strong>'+esc(b.dest)+'</strong><div class="deviation" style="--dot:'+palette[b.band]+'">'+deviation(b.delay)+'</div>'+esc(b.code)+' · '+esc(operators(b.code))+'<br>'+(b.stop?(b.at?'Ved ':'Meldt stopp · ')+esc(b.stop)+'<br>':'')+'<small>Kjøretøy '+esc(b.ref)+'<br>'+esc(b.feed)+' · GPS '+clock(b.time)+'<br><span id="playtime">'+timing(b)+'</span></small>');
  if(!map.hasLayer(popup))popup.openOn(map)
 }
 function choose(id){
  const b=shown.find(x=>x.id===id);if(!b)return;
  if(mobile())collapse(true);
  selected=id;
- const z=Math.max(map.getZoom(),15),point=map.project(b.pos,z).subtract([mobile()||panel.classList.contains('closed')?0:165,mobile()?38:80]);
+ const z=Math.max(map.getZoom(),15),point=map.project(displayed(b),z).subtract([mobile()||panel.classList.contains('closed')?0:165,mobile()?38:80]);
  map.setView(map.unproject(point,z),z,{animate:false});
  draw();rows();details(b)
 }
 map.on('popupclose',()=>{selected=null;queueMicrotask(()=>{draw();rows()})});
-function fit(points=shown.map(b=>b.pos),maxZoom=15){
+function fit(points=shown.map(displayed),maxZoom=15){
  const collapsed=panel.classList.contains('closed'),bottom=mobile()?Math.min(panel.offsetHeight+50,innerHeight*.73):54;
  map.fitBounds(points.length?points:[[57.9,4.5],[71.3,31.3]],{paddingTopLeft:[mobile()||collapsed?32:376,78],paddingBottomRight:[52,bottom],maxZoom,animate:false})
 }
@@ -1027,9 +1098,9 @@ function draw(){
  const z=map.getZoom(),cells=new Map(),visible=[],bounds=map.getBounds().pad(.35);
  for(const b of shown){
   if(b.id===selected){visible.push(b);continue}
-  if(!bounds.contains(b.pos))continue;
+  if(!bounds.contains(displayed(b)))continue;
   if(z>=13){visible.push(b);continue}
-  const p=map.project(b.pos),x=Math.floor(p.x/58),y=Math.floor(p.y/58);
+  const p=map.project(displayed(b)),x=Math.floor(p.x/58),y=Math.floor(p.y/58);
   let nearest=null,dist=58;
   for(let i=x-1;i<=x+1;i++)for(let j=y-1;j<=y+1;j++){
    for(const group of cells.get(i+','+j)||[]){
@@ -1046,20 +1117,20 @@ function draw(){
  }
  for(const bucket of cells.values())for(const {cell,center} of bucket){
   if(cell.length===1){visible.push(cell[0]);continue}
-  const points=cell.map(b=>b.pos),size=cell.length>=100?44:36;
+  const points=cell.map(displayed),size=cell.length>=100?44:36;
   const cluster=L.marker(map.unproject(center),{title:cell.length+' kjøretøy · Zoom inn',icon:L.divIcon({className:'cluster',iconSize:[size,size],html:String(cell.length)})}).addTo(groups).on('click',()=>{
    if(mobile())collapse(true);
    fit(points,Math.min(15,z+4))
   });if(punctual.checked)cluster.getElement().style.cssText+=';'+ring(cell)
  }
  const ids=new Set(visible.map(b=>b.id));
- for(const [id,m] of markers)if(!ids.has(id)){cancelAnimationFrame(m.frame);m.remove();markers.delete(id)}
+ for(const [id,m] of markers)if(!ids.has(id)){m.remove();markers.delete(id)}
  for(const b of visible){
   let m=markers.get(b.id);
   const title=b.code+' · '+b.line+' · '+b.dest+' · '+deviation(b.delay);
-  if(!m){m=L.marker(b.pos,{icon:icon(b),title,riseOnHover:true}).on('click',()=>choose(b.id)).addTo(map);markers.set(b.id,m)}
-  else {moveBus(m,b);m.setIcon(icon(b));m.getElement().title=title}
-  m.setZIndexOffset(selected===b.id?2000:0)
+  if(!m){m=L.marker(displayed(b),{icon:icon(b),title,riseOnHover:true}).on('click',()=>choose(b.id)).addTo(map);markers.set(b.id,m)}
+  else {m.setIcon(icon(b));m.getElement().title=title}
+  bindMarker(m,b);m.setZIndexOffset(selected===b.id?2000:0)
  }
 }
 map.on('moveend',draw);
@@ -1080,12 +1151,12 @@ function statusText(){
  const last=Math.max(...sources.map(s=>s.last||0)),failed=sources.filter(s=>s.error),partial=sources.some(s=>s.partial);
  const status=last?shown.length.toLocaleString('en')+(' kjøretøy'):failed.length===2?'Kobler til igjen':'Kobler til';
  $('count').textContent=status;$('count').classList.toggle('warn',!!failed.length||!last||partial);
- $('subtitle').textContent=panel.classList.contains('closed')?status:'Sanntid · '+new Set(fleet.map(b=>b.code)).size+' aktive kilder';
+ $('subtitle').textContent=panel.classList.contains('closed')?status+(styleMode==='continuous'?' · '+lag/1000+' s buffer':''):'Sanntid · '+new Set(fleet.map(b=>b.code)).size+' aktive kilder';
  $('stamp').textContent=last?(failed.length===2?'Sist hentet ':'Oppdatert ')+clock(last):'Hvert 15. sek';
  $('message').textContent=failed.length?failed.map(s=>s.name+' utilgjengelig'+s.error).join(' · ')+'. Prøver igjen.':partial?'Delvis SIRI-dekning.':!last||shown.length?'':fleet.length?'Ingen kjøretøy passer filtrene.':'Ingen ferske posisjoner i Norge.'
 }
 function render(){
- fleet=merge(Date.now());updateFilters();
+ fleet=merge(Date.now());remember(fleet,Date.now());updateFilters();
  const q=$('search').value.toLowerCase().trim().split(/\s+/);
  const pool=fleet.filter(b=>(!provider.value||provider.value===b.code)&&(!mode.value||mode.value===b.mode)&&q.every(t=>b.search.includes(t)));
  legend(pool);shown=filter===''?pool:pool.filter(b=>String(b.band)===filter);
@@ -1119,7 +1190,7 @@ function poll(){
  pollTimer=setTimeout(poll,Math.ceil(nextRequest-performance.now()))
 }
 fit();poll();
-setInterval(()=>{if(document.hidden)return;if(fleet.some(b=>!fresh(b,Date.now())))render();else list.querySelectorAll('small').forEach((el,i)=>el.textContent=age(shown[i]))},1000);
+setInterval(()=>{if(document.hidden)return;if($('playtime')&&selected&&markers.has(selected))$('playtime').textContent=timing(markers.get(selected).item);if(fleet.some(b=>!fresh(b,Date.now())))render();else list.querySelectorAll('small').forEach((el,i)=>el.textContent=age(shown[i]))},1000);
 document.addEventListener('visibilitychange',()=>{render();poll()})
 
 </script></html>
