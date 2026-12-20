@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Norway · Live transport</title>
+<!doctype html><html lang="nb"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Norge · Kollektivtrafikk</title>
 <style>/* required styles */
 
 .leaflet-pane,
@@ -670,9 +670,9 @@ label{display:flex;align-items:center;border:1px solid #dbe2eb;border-radius:11p
 footer{padding:12px 17px;border-top:1px solid #e7edf3}a{color:inherit}#fit,.leaflet-touch .leaflet-control-zoom{position:fixed;top:20px;right:20px;margin:0;border:none;border-radius:13px;overflow:hidden}#fit{z-index:999;padding:12px;display:flex;align-items:center;gap:8px;font-weight:650}.leaflet-touch .leaflet-control-zoom{top:76px}.leaflet-touch .leaflet-control-zoom a{width:43px;height:42px;line-height:42px}.leaflet-popup-content{font:14px/1.55 system-ui;margin:18px 24px 17px 18px;min-width:175px}.leaflet-popup-content strong{display:block;font-size:16px;margin:6px 0}.leaflet-control-attribution{font-size:10px}
 @media(max-width:720px){aside{top:auto;bottom:25px;left:10px;width:calc(100% - 20px);max-height:42dvh}header{padding:10px 14px}header>svg{width:38px;height:38px}h1{font-size:17px}#stats,label{margin:0 14px 8px}label{padding:7px 10px}input{font-size:16px}footer{padding:7px 14px;font-size:11px}#fit,.leaflet-touch .leaflet-control-zoom{right:12px}#fit{top:12px}}
 #motion{display:flex;justify-content:space-between;align-items:center;padding:4px 0 10px;margin:0;background:none;border:none;color:#142840;font-weight:600;font-size:13px;cursor:pointer}
-#smooth{appearance:none;flex:none;cursor:pointer;width:36px;height:21px;background:#8492a3;border-radius:12px;margin:0;padding:3px}
-#smooth:checked{background:#007569}#smooth:before{content:"";display:block;width:15px;height:15px;border-radius:50%;background:white}
-#smooth:checked:before{transform:translateX(15px)}#smooth:focus-visible{outline:2px solid #1256bf;outline-offset:2px}
+:is(#smooth,#punctual){appearance:none;flex:none;cursor:pointer;width:36px;height:21px;background:#8492a3;border-radius:12px;margin:0;padding:3px}
+:is(#smooth,#punctual):checked{background:#007569}:is(#smooth,#punctual):before{content:"";display:block;width:15px;height:15px;border-radius:50%;background:white}
+:is(#smooth,#punctual):checked:before{transform:translateX(15px)}:is(#smooth,#punctual):focus-visible{outline:2px solid #1256bf;outline-offset:2px}
 @media(max-height:600px){aside{max-height:calc(100dvh - 40px)}}
 #filters{display:flex;gap:8px;padding:0 17px 11px}select{min-width:0;border:1px solid #dbe2eb;background:white;border-radius:9px;padding:8px;color:#173451;font:600 13px system-ui;flex:1}#provider{flex:1.6}
 #list .description{min-width:0;flex:1}#list .description b,#list .description span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#list .description span{font-size:12px;color:#52677e;margin-top:3px;font-weight:400}
@@ -680,14 +680,34 @@ footer{padding:12px 17px;border-top:1px solid #e7edf3}a{color:inherit}#fit,.leaf
 .leaflet-popup-content{overflow-wrap:anywhere}.leaflet-popup-content .badge{display:inline-block}#message{font-size:12px;padding-bottom:8px}#message:empty{padding:0}#body{overflow:auto}#list{flex:1 1 auto;min-height:85px}#motion{padding:0 0 6px}footer{padding-block:9px}
 @media(max-width:720px){aside{max-height:52dvh}#filters{padding:0 14px 8px}#filters select{padding:7px 5px}#list{min-height:68px}footer{padding-block:6px}#list button{padding-block:7px}#stats{margin-bottom:6px}#message{padding-inline:14px}}
 @media(max-height:580px){aside{max-height:calc(100dvh - 40px);width:min(310px,70vw)}}
+#timing{padding:0 16px 8px}#timelabel{border:0;background:none;margin:0;padding:1px 0 4px;justify-content:space-between;font-weight:650;color:#142840;cursor:pointer}
+#keys{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:4px 0}#keys button{padding:7px 0;border-radius:6px;font-size:11px;background:#eff3f8;font-weight:600;white-space:nowrap}
+#keys button:before{content:'';display:inline-block;width:9px;height:9px;margin-right:4px;border-radius:50%;background:var(--dot)}
+#keys button[aria-pressed=true]{background:#18334e;color:white}
+#limitsrow{display:flex;justify-content:space-between}#limitsrow button{color:#135693;font-size:12px;padding:3px 0}#range:disabled{color:#566779;background:white;cursor:default}
+dialog{border:0;border-radius:18px;width:min(370px,93vw);padding:20px;color:#142840}dialog::backdrop{background:#14284066}dialog h2{margin:0}dialog label{margin:8px 0;padding:8px}dialog input{width:65px;flex:none;margin-left:auto;border:1px solid #ced8de;border-radius:5px;background:white;padding:5px}dialog button{padding:10px;border-radius:9px}dialog button[type=submit]{float:right;background:#153e65;color:white}#validation{color:#9b231d}
+#list .description span{font-size:11.5px}.deviation{font-weight:650;margin:6px 0}.deviation:before{content:'';display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--dot);margin-right:6px}
+@media(max-width:720px){aside:has(#punctual:checked){max-height:61dvh}#timing{padding:0 14px 4px}#keys button{padding:6px 0}#list{min-height:60px}}
+@media(max-height:650px){aside:has(#punctual:checked){max-height:calc(100dvh - 44px)}}
 </style>
-<div id="map" aria-label="Live transport map"></div>
-<button id="fit"><svg width="19" height="19" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/><circle cx="12" cy="12" r="3"/></svg>Fit vehicles</button>
-<aside><header><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="2" width="16" height="18" rx="4"/><path d="M4 6h16M4 13h16M7 16.5h2m6 0h2M7 20v3m10-3v3"/></svg><div><h1>Norway</h1><small id="subtitle">Live transport</small></div><button id="toggle" aria-label="Toggle vehicle list" aria-expanded="true"><svg width="19" height="19" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="2"><path d="m4 13 6-6 6 6"/></svg></button></header>
-<div id="body"><div id="stats" role="status"><span id="count" class="warn">Connecting</span><span id="stamp">Every 15 s</span></div>
-<label><svg width="17" height="17" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="2"><circle cx="8" cy="8" r="6"/><path d="m13 13 6 6"/></svg><input type="search" id="search" placeholder="Line, operator, destination or ID" aria-label="Filter vehicles"></label>
-<div id="filters"><select id="provider" aria-label="Data source"><option value="">All sources</option></select><select id="mode" aria-label="Mode of transport"><option value="">All modes</option></select></div><p id="message"></p><div id="list"></div>
-<footer><label id="motion">Smooth movement<input type="checkbox" role="switch" id="smooth"></label>15 s refresh · GPS &lt; 2 min · <a href="https://developer.entur.no/open-data/realtime" target="_blank" rel="noopener">Entur</a> · SIRI + GTFS</footer></div></aside>
+<div id="map" aria-label="Kollektivtrafikk map"></div>
+<button id="fit"><svg width="19" height="19" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/><circle cx="12" cy="12" r="3"/></svg>Vis alle treff</button>
+<aside><header><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="2" width="16" height="18" rx="4"/><path d="M4 6h16M4 13h16M7 16.5h2m6 0h2M7 20v3m10-3v3"/></svg><div><h1>Norge</h1><small id="subtitle">Kollektivtrafikk</small></div><button id="toggle" aria-label="Vis eller skjul kjøretøyliste" aria-expanded="true"><svg width="19" height="19" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="2"><path d="m4 13 6-6 6 6"/></svg></button></header>
+<div id="body"><div id="stats" role="status"><span id="count" class="warn">Kobler til</span><span id="stamp">Hvert 15. sek</span></div>
+<label><svg width="17" height="17" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="2"><circle cx="8" cy="8" r="6"/><path d="m13 13 6 6"/></svg><input type="search" id="search" placeholder="Linje, operatør, reisemål eller ID" aria-label="Filtrer kjøretøy"></label>
+<div id="filters"><select id="provider" aria-label="Datakilde"><option value="">Alle kilder</option></select><select id="mode" aria-label="Transportmiddel"><option value="">Alle typer</option></select></div><div id="timing">
+<label id="timelabel">Rutemessighet<input id="punctual" role="switch" type="checkbox"></label>
+<div id="bands" hidden><div id="keys" aria-label="Filtrer etter ruteavvik i minutter"></div>
+<div id="limitsrow"><button id="range"></button><button id="adjust">Grenser i min</button></div></div></div>
+<dialog id="limits"><form id="settings"><h2>Grenser i minutter</h2>
+<p>«I rute» inkluderer begge grensene. Forsinkelsene over denne grensen deles i tre grupper.</p>
+<label>Foran rute til og med<input id="cut0" type="number" required min="0" max="180"></label>
+<label>Forsinket til og med<input id="cut1" type="number" required min="0" max="180"></label>
+<label>Gul til og med<input id="cut2" type="number" required min="0" max="180"></label>
+<label>Oransje til og med<input id="cut3" type="number" required min="0" max="180"></label>
+<p id="validation" role="alert"></p><button id="reset" type="button">Standard</button><button type="button" id="dismiss">Avbryt</button><button type="submit">Lagre</button></form></dialog>
+<p id="message"></p><div id="list"></div>
+<footer><label id="motion">Myk bevegelse<input type="checkbox" role="switch" id="smooth"></label>Hvert 15. sek · GPS &lt; 2 min · <a href="https://developer.entur.no/open-data/realtime" target="_blank" rel="noopener">Entur</a> · SIRI + GTFS</footer></div></aside>
 <script>/*BSD 2-Clause License
 
 Copyright (c) 2010-2023, Volodymyr Agafonkin
@@ -726,7 +746,7 @@ const area=[[[[9.299467,58.387682],[9.11297,58.277432],[8.942471,58.175814],[8.9
 const $=id=>document.getElementById(id),panel=document.querySelector('aside'),mobile=()=>innerWidth<=720;
 const map=L.map('map',{zoomControl:false,minZoom:3,maxZoom:18,zoomSnap:.25}).setView([64,14],5);
 map.attributionControl.setPrefix(false);
-map.attributionControl.addAttribution('Map & boundary © <a href="https://www.kartverket.no/">Kartverket</a>');
+map.attributionControl.addAttribution('Kart og grenser © <a href="https://www.kartverket.no/">Kartverket</a>');
 L.control.zoom({position:'topright'}).addTo(map);
 const tiles=L.tileLayer('https://cache.kartverket.no/v1/wmts/1.0.0/topo/default/webmercator/{z}/{y}/{x}.png',{maxZoom:18 ,maxNativeZoom:17}).addTo(map);
 let errors=0;
@@ -779,8 +799,8 @@ function gtfs(bytes){
 const markers=new Map(),popup=L.popup({autoPan:false,offset:[0,-14],maxWidth:240});
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 const clock=t=>new Date(t).toLocaleTimeString('en-GB',{timeZone:'Europe/Oslo'});
-const badge=b=>'<span class="badge" style="--c:'+b.color+'">'+esc(b.line)+'</span>';
-function icon(b){return L.divIcon({className:'bus',iconSize:[0,0],html:'<div class="pin '+(selected===b.id?'chosen':'')+'" style="--c:'+b.color+'">'+esc(b.line)+(isFinite(b.bearing)?'<i class="arrow" style="transform:rotate('+b.bearing+'deg)"></i>':'')+'</div>'})}
+const badge=b=>'<span class="badge" style="color:'+b.ink+';--c:'+b.color+'">'+esc(b.line)+'</span>';
+function icon(b){return L.divIcon({className:'bus',iconSize:[0,0],html:'<div class="pin '+(selected===b.id?'chosen':'')+'" style="color:'+b.ink+';--c:'+b.color+'">'+esc(b.line)+(isFinite(b.bearing)?'<i class="arrow" style="transform:rotate('+b.bearing+'deg)"></i>':'')+'</div>'})}
 const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
 const smooth=$('smooth');
 smooth.checked=!reducedMotion.matches;
@@ -818,9 +838,71 @@ function moveBus(m,b){
  }
  m.frame=requestAnimationFrame(advance)
 }
+const punctual=$('punctual'),bands=$('bands'),palette=['#195cc0','#087744','#facc31','#e66b09','#bd2134','#667482'];
+const defaults=[1,2,5,10];
+let cuts=defaults.slice(),filter='';
+function valid(a){return Array.isArray(a)&&a.length===4&&a.every(x=>Number.isInteger(x)&&x>=0&&x<=180)&&a[1]<a[2]&&a[2]<a[3]}
+try{
+ const saved=JSON.parse(localStorage.getItem('norway.delay')||'{}');
+ if(valid(saved.cuts))cuts=saved.cuts;
+ punctual.checked=!!saved.on
+}catch{}
+function save(){try{localStorage.setItem('norway.delay',JSON.stringify({on:punctual.checked,cuts}))}catch{}}
+function parseDelay(s){
+ const m=/^([+-]?)P(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+(?:\.\d+)?)S)?)?$/.exec(s||'');
+ if(!m||!m.slice(2).some(Boolean))return null;
+ return (m[1]==='-'?-1:1)*Math.round((+m[2]||0)*86400+(+m[3]||0)*3600+(+m[4]||0)*60+(+m[5]||0))
+}
+function band(d){
+ if(!Number.isFinite(d))return 5;
+ return d< -cuts[0]*60?0:d<=cuts[1]*60?1:d<=cuts[2]*60?2:d<=cuts[3]*60?3:4
+}
+function deviation(d){
+ if(!Number.isFinite(d))return 'Avvik ukjent';
+ if(!d)return 'I rute · 0 sek';
+ const n=Math.abs(d);
+ return (n>=60?Math.floor(n/60)+' min ':'')+(n%60||n<60?n%60+' sek ':'')+(d<0?'foran rute':'forsinket')
+}
+function legend(pool){
+ bands.hidden=!punctual.checked;
+ if(bands.hidden)return;
+ const [a,b,c,d]=cuts,labels=['Foran > '+a,'I rute','+'+b+'–'+c,'+'+c+'–'+d,'Over '+d,'Ukjent'];
+ const counts=labels.map(()=>0);pool.forEach(v=>counts[v.band]++);
+ $('keys').replaceChildren(...labels.map((label,i)=>{
+  const btn=document.createElement('button');
+  btn.style.setProperty('--dot',palette[i]);btn.setAttribute('aria-pressed',filter===String(i));
+  btn.textContent=label+' ('+counts[i]+')';
+  btn.onclick=()=>{filter=filter===String(i)?'':String(i);change()};
+  return btn
+ }));
+ $('range').textContent=filter===''?'I rute fra −'+a+' til +'+b+' min':'Vis alle avvik ×';
+ $('range').disabled=filter==='';
+}
+$('range').onclick=()=>{filter='';change()};
+punctual.onchange=()=>{filter='';save();render()};
+function loadLimits(){cuts.forEach((x,i)=>$('cut'+i).value=x)}
+$('adjust').onclick=()=>{loadLimits();$('validation').textContent='';$('limits').showModal()};
+$('reset').onclick=()=>defaults.forEach((x,i)=>$('cut'+i).value=x);
+$('dismiss').onclick=()=>$('limits').close();
+$('settings').onsubmit=e=>{
+ e.preventDefault();
+ const vals=defaults.map((_,i)=>$('cut'+i).valueAsNumber);
+ if(!valid(vals)){$('validation').textContent='Grensene for forsinkelse må være stigende.';return}
+ cuts=vals;save();$('limits').close();change()
+};
+function ring(cell){
+ if(!punctual.checked)return '';
+ let n=0;const parts=[];
+ palette.forEach((color,i)=>{
+  const count=cell.filter(b=>b.band===i).length;
+  if(count){parts.push(color+' '+100*n/cell.length+'% '+100*(n+count)/cell.length+'%');n+=count}
+ });
+ return 'background:radial-gradient(circle closest-side,#153e65 75%,transparent 78%),conic-gradient('+parts.join(',')+')'
+}
 const names={AKT:'Agder · AKT',ATB:'Trøndelag · AtB',BRA:'Buskerud · Brakar',FIN:'Finnmark · Snelandia',FLT:'Flytoget',GOA:'Go-Ahead',INN:'Innlandstrafikk',KOL:'Rogaland · Kolumbus',MOR:'Møre og Romsdal · FRAM',NBU:'Connect Bus Flybuss',NOR:'Nordland',NSB:'Vy',OST:'Østfold',SKY:'Vestland · Skyss',TEL:'Telemark · Farte',TRO:'Troms',VKT:'Vestfold · VKT',VOT:'Vestfold og Telemark',VYB:'Vy Buss (SE)',VYG:'Vy Group (rail)',VYX:'Vy Buss (NO)'};
 const operators=c=>names[c]||c;
 const colors={Bus:'#007569',Rail:'#154fb2',Ferry:'#087398',Tram:'#883fa3',Metro:'#ab460e',Other:'#485b76'};
+function modeName(m){return ({Rail:'Tog',Bus:'Buss',Tram:'Trikk',Metro:'T-bane',Ferry:'Båt',Other:'Annet'})[m]||m}
 function modeOf(b){
  const m=b.mode?.toLowerCase();
  return ({rail:'Rail',train:'Rail',bus:'Bus',coach:'Bus',tram:'Tram',ferry:'Ferry',water:'Ferry',metro:'Metro',underground:'Metro',lightRail:'Tram',lightrail:'Tram'})[m]||
@@ -835,7 +917,7 @@ function siri(xml){
   const lineRef=v('LineRef'),journey=v('DatedVehicleJourneyRef')||v('VehicleJourneyRef');
   const code=v('DataSource')||lineRef.split(':')[0]||journey.split(':')[0]||'SIRI';
   const pos=[+get(p,'Latitude'),+get(p,'Longitude')];
-  rows.push({code,ref:v('VehicleRef')||v('ItemIdentifier')||journey||pos.join(','),journey,lineRef,pos,time:Date.parse(v('RecordedAtTime')),mode:v('VehicleMode'),line:v('PublishedLineName'),dest:v('DestinationName')||v('DestinationDisplay'),bearing:parseFloat(v('Bearing')),until:Date.parse(v('ValidUntilTime')),stop:v('StopPointName'),at:v('VehicleAtStop')==='true',feed:'SIRI VM'})
+  rows.push({code,ref:v('VehicleRef')||v('ItemIdentifier')||journey||pos.join(','),journey,lineRef,pos,time:Date.parse(v('RecordedAtTime')),mode:v('VehicleMode'),line:v('PublishedLineName'),dest:v('DestinationName')||v('DestinationDisplay'),bearing:parseFloat(v('Bearing')),until:Date.parse(v('ValidUntilTime')),stop:v('StopPointName'),at:v('VehicleAtStop')==='true',delay:parseDelay(v('Delay')),feed:'SIRI VM'})
  }
  return {rows,partial:get(doc,'MoreData')==='true'}
 }
@@ -873,7 +955,7 @@ function merge(now){
   if(!old)vehicles.set(id,{...b,id});
   else if(old.feed===b.feed){if(b.time>old.time)vehicles.set(id,{...b,id})}
   else {
-   if(b.time>old.time){old.pos=b.pos;old.time=b.time;old.bearing=b.bearing??old.bearing}
+   if(b.time>old.time){if(b.journey&&old.journey&&b.journey!==old.journey)old.delay=null;old.pos=b.pos;old.time=b.time;old.bearing=b.bearing??old.bearing}
    old.feed='SIRI VM + GTFS-RT'
   }
  }
@@ -883,9 +965,11 @@ function merge(now){
   b.mode=modeOf(b);
   const dead=b.journey.includes(':DeadRun:'),short=b.lineRef.split(':').pop();
   b.line=dead?'—':b.line||(short.length<=9&&short)||b.code;
-  b.dest=dead?'Out of service':b.dest||operators(b.code);
-  b.color=dead?'#56657b':colors[b.mode]||colors.Other;
-  b.search=[b.line,b.lineRef,b.dest,b.ref,b.code,operators(b.code),b.mode,b.journey,b.stop].join(' ').toLowerCase();
+  b.dest=dead?'Tomkjøring':b.dest||operators(b.code);
+  if(dead)b.delay=null;
+  b.band=band(b.delay);b.ink=punctual.checked&&[2,3].includes(b.band)?'#142840':'white';
+  b.color=punctual.checked?palette[b.band]:dead?'#56657b':colors[b.mode]||colors.Other;
+  b.search=[b.line,b.lineRef,b.dest,b.ref,b.code,operators(b.code),b.mode,modeName(b.mode),b.journey,b.stop].join(' ').toLowerCase();
   result.push(b)
  }
  return result.sort((a,b)=>(a.line==='—')-(b.line==='—')||collator.compare(a.line,b.line)||collator.compare(a.dest,b.dest)||collator.compare(a.id,b.id))
@@ -907,12 +991,12 @@ function updateFilters(){
   counts.set(b.code,(counts.get(b.code)||0)+1);
   if(!provider.value||provider.value===b.code)modes.set(b.mode,(modes.get(b.mode)||0)+1)
  }
- options(provider,counts,'All sources',k=>names[k]?k+' · '+names[k].replace(' · '+k,''):k);
- options(mode,modes,'All modes',k=>k)
+ options(provider,counts,'Alle kilder',k=>names[k]?k+' · '+names[k].replace(' · '+k,''):k);
+ options(mode,modes,'Alle typer',modeName)
 }
 function details(b){
  const point=markers.get(b.id)?.getLatLng()||b.pos;
- popup.setLatLng(point).setContent(badge(b)+' <b>'+esc(b.mode)+'</b><strong>'+esc(b.dest)+'</strong>'+esc(b.code)+' · '+esc(operators(b.code))+'<br>'+(b.stop?(b.at?'At ':'Reported stop · ')+esc(b.stop)+'<br>':'')+'<small>Vehicle '+esc(b.ref)+'<br>'+esc(b.feed)+' · '+clock(b.time)+'</small>');
+ popup.setLatLng(point).setContent(badge(b)+' <b>'+esc(modeName(b.mode))+'</b><strong>'+esc(b.dest)+'</strong><div class="deviation" style="--dot:'+palette[b.band]+'">'+deviation(b.delay)+'</div>'+esc(b.code)+' · '+esc(operators(b.code))+'<br>'+(b.stop?(b.at?'Ved ':'Meldt stopp · ')+esc(b.stop)+'<br>':'')+'<small>Kjøretøy '+esc(b.ref)+'<br>'+esc(b.feed)+' · '+clock(b.time)+'</small>');
  if(!map.hasLayer(popup))popup.openOn(map)
 }
 function choose(id){
@@ -925,7 +1009,7 @@ function choose(id){
 }
 map.on('popupclose',()=>{selected=null;queueMicrotask(()=>{draw();rows()})});
 function fit(points=shown.map(b=>b.pos),maxZoom=15){
- const collapsed=panel.classList.contains('closed'),bottom=mobile()?Math.min(panel.offsetHeight+50,innerHeight*.61):54;
+ const collapsed=panel.classList.contains('closed'),bottom=mobile()?Math.min(panel.offsetHeight+50,innerHeight*.73):54;
  map.fitBounds(points.length?points:[[57.9,4.5],[71.3,31.3]],{paddingTopLeft:[mobile()||collapsed?32:376,78],paddingBottomRight:[52,bottom],maxZoom,animate:false})
 }
 function collapse(flag){
@@ -963,47 +1047,48 @@ function draw(){
  for(const bucket of cells.values())for(const {cell,center} of bucket){
   if(cell.length===1){visible.push(cell[0]);continue}
   const points=cell.map(b=>b.pos),size=cell.length>=100?44:36;
-  L.marker(map.unproject(center),{title:cell.length+' vehicles · Zoom in',icon:L.divIcon({className:'cluster',iconSize:[size,size],html:String(cell.length)})}).addTo(groups).on('click',()=>{
+  const cluster=L.marker(map.unproject(center),{title:cell.length+' kjøretøy · Zoom inn',icon:L.divIcon({className:'cluster',iconSize:[size,size],html:String(cell.length)})}).addTo(groups).on('click',()=>{
    if(mobile())collapse(true);
    fit(points,Math.min(15,z+4))
-  })
+  });if(punctual.checked)cluster.getElement().style.cssText+=';'+ring(cell)
  }
  const ids=new Set(visible.map(b=>b.id));
  for(const [id,m] of markers)if(!ids.has(id)){cancelAnimationFrame(m.frame);m.remove();markers.delete(id)}
  for(const b of visible){
   let m=markers.get(b.id);
-  const title=b.code+' · '+b.line+' · '+b.dest;
+  const title=b.code+' · '+b.line+' · '+b.dest+' · '+deviation(b.delay);
   if(!m){m=L.marker(b.pos,{icon:icon(b),title,riseOnHover:true}).on('click',()=>choose(b.id)).addTo(map);markers.set(b.id,m)}
   else {moveBus(m,b);m.setIcon(icon(b));m.getElement().title=title}
   m.setZIndexOffset(selected===b.id?2000:0)
  }
 }
 map.on('moveend',draw);
-function age(b){return Math.max(0,Math.floor((Date.now()-b.time)/1000))+'s ago'}
+function age(b){return Math.max(0,Math.floor((Date.now()-b.time)/1000))+' s siden'}
 function rows(){
  const scroll=list.scrollTop,frag=document.createDocumentFragment();
  for(const b of shown.slice(0,limit)){
-  const row=document.createElement('button');row.innerHTML=badge(b)+'<div class="description"><b>'+esc(b.dest)+'</b><span>'+esc(b.code)+' · '+esc(b.mode)+' · '+esc(b.ref)+'</span></div><small>'+age(b)+'</small>';
+  const row=document.createElement('button');row.innerHTML=badge(b)+'<div class="description"><b>'+esc(b.dest)+'</b><span>'+esc(b.code)+' · '+esc(modeName(b.mode))+' · '+(punctual.checked?deviation(b.delay):esc(b.ref))+'</span></div><small>'+age(b)+'</small>';
   row.onclick=()=>choose(b.id);if(selected===b.id)row.className='active';
   frag.append(row)
  }
  if(shown.length>limit){
-  const more=document.createElement('button');more.textContent='Show more vehicles ('+(shown.length-limit)+')';more.onclick=()=>{limit+=80;rows()};frag.append(more)
+  const more=document.createElement('button');more.textContent='Vis flere kjøretøy ('+(shown.length-limit)+')';more.onclick=()=>{limit+=80;rows()};frag.append(more)
  }
  list.replaceChildren(frag);list.scrollTop=scroll
 }
 function statusText(){
  const last=Math.max(...sources.map(s=>s.last||0)),failed=sources.filter(s=>s.error),partial=sources.some(s=>s.partial);
- const status=last?shown.length.toLocaleString('en')+(shown.length===1?' vehicle':' vehicles'):failed.length===2?'Reconnecting':'Connecting';
+ const status=last?shown.length.toLocaleString('en')+(' kjøretøy'):failed.length===2?'Kobler til igjen':'Kobler til';
  $('count').textContent=status;$('count').classList.toggle('warn',!!failed.length||!last||partial);
- $('subtitle').textContent=panel.classList.contains('closed')?status:'Live transport · '+new Set(fleet.map(b=>b.code)).size+' active sources';
- $('stamp').textContent=last?(failed.length===2?'Last sync ':'Updated ')+clock(last):'Every 15 s';
- $('message').textContent=failed.length?failed.map(s=>s.name+' unavailable'+s.error).join(' · ')+'. Retrying.':partial?'Partial SIRI coverage.':!last||shown.length?'':fleet.length?'No live vehicles match these filters.':'No recent positions in Norway.'
+ $('subtitle').textContent=panel.classList.contains('closed')?status:'Sanntid · '+new Set(fleet.map(b=>b.code)).size+' aktive kilder';
+ $('stamp').textContent=last?(failed.length===2?'Sist hentet ':'Oppdatert ')+clock(last):'Hvert 15. sek';
+ $('message').textContent=failed.length?failed.map(s=>s.name+' utilgjengelig'+s.error).join(' · ')+'. Prøver igjen.':partial?'Delvis SIRI-dekning.':!last||shown.length?'':fleet.length?'Ingen kjøretøy passer filtrene.':'Ingen ferske posisjoner i Norge.'
 }
 function render(){
  fleet=merge(Date.now());updateFilters();
  const q=$('search').value.toLowerCase().trim().split(/\s+/);
- shown=fleet.filter(b=>(!provider.value||provider.value===b.code)&&(!mode.value||mode.value===b.mode)&&q.every(t=>b.search.includes(t)));
+ const pool=fleet.filter(b=>(!provider.value||provider.value===b.code)&&(!mode.value||mode.value===b.mode)&&q.every(t=>b.search.includes(t)));
+ legend(pool);shown=filter===''?pool:pool.filter(b=>String(b.band)===filter);
  const chosen=shown.find(b=>b.id===selected);
  if(selected&&!chosen)map.closePopup();
  statusText();rows();draw();if(chosen)details(chosen)
