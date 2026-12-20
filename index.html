@@ -670,9 +670,9 @@ label{display:flex;align-items:center;border:1px solid #dbe2eb;border-radius:11p
 footer{padding:12px 17px;border-top:1px solid #e7edf3}a{color:inherit}#fit,.leaflet-touch .leaflet-control-zoom{position:fixed;top:20px;right:20px;margin:0;border:none;border-radius:13px;overflow:hidden}#fit{z-index:999;padding:12px;display:flex;align-items:center;gap:8px;font-weight:650}.leaflet-touch .leaflet-control-zoom{top:76px}.leaflet-touch .leaflet-control-zoom a{width:43px;height:42px;line-height:42px}.leaflet-popup-content{font:14px/1.55 system-ui;margin:18px 24px 17px 18px;min-width:175px}.leaflet-popup-content strong{display:block;font-size:16px;margin:6px 0}.leaflet-control-attribution{font-size:10px}
 @media(max-width:720px){aside{top:auto;bottom:25px;left:10px;width:calc(100% - 20px);max-height:42dvh}header{padding:10px 14px}header>svg{width:38px;height:38px}h1{font-size:17px}#stats,label{margin:0 14px 8px}label{padding:7px 10px}input{font-size:16px}footer{padding:7px 14px;font-size:11px}#fit,.leaflet-touch .leaflet-control-zoom{right:12px}#fit{top:12px}}
 #motion{display:flex;justify-content:space-between;align-items:center;padding:4px 0 10px;margin:0;background:none;border:none;color:#142840;font-weight:600;font-size:13px;cursor:pointer}
-:is(#smooth,#punctual){appearance:none;flex:none;cursor:pointer;width:36px;height:21px;background:#8492a3;border-radius:12px;margin:0;padding:3px}
-:is(#smooth,#punctual):checked{background:#007569}:is(#smooth,#punctual):before{content:"";display:block;width:15px;height:15px;border-radius:50%;background:white}
-:is(#smooth,#punctual):checked:before{transform:translateX(15px)}:is(#smooth,#punctual):focus-visible{outline:2px solid #1256bf;outline-offset:2px}
+:is(#smooth,#punctual,#useRoute){appearance:none;flex:none;cursor:pointer;width:36px;height:21px;background:#8492a3;border-radius:12px;margin:0;padding:3px}
+:is(#smooth,#punctual,#useRoute):checked{background:#007569}:is(#smooth,#punctual,#useRoute):before{content:"";display:block;width:15px;height:15px;border-radius:50%;background:white}
+:is(#smooth,#punctual,#useRoute):checked:before{transform:translateX(15px)}:is(#smooth,#punctual,#useRoute):focus-visible{outline:2px solid #1256bf;outline-offset:2px}
 @media(max-height:600px){aside{max-height:calc(100dvh - 40px)}}
 #filters{display:flex;gap:8px;padding:0 17px 11px}select{min-width:0;border:1px solid #dbe2eb;background:white;border-radius:9px;padding:8px;color:#173451;font:600 13px system-ui;flex:1}#provider{flex:1.6}
 #list .description{min-width:0;flex:1}#list .description b,#list .description span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#list .description span{font-size:12px;color:#52677e;margin-top:3px;font-weight:400}
@@ -692,6 +692,10 @@ dialog{border:0;border-radius:18px;width:min(370px,93vw);padding:20px;color:#142
 #motion select{flex:none;padding:5px 8px}#delayline:not([hidden]){display:flex;gap:8px;align-items:center;margin-bottom:6px}#delayline label{border:0;padding:0;margin:0;background:none;font-size:13px}#buffer{accent-color:#007569;cursor:pointer;margin:0}#seconds{font-weight:700;width:34px;text-align:right}#motion{padding-bottom:5px}
 @media(max-width:720px){aside{max-height:58dvh}aside:has(#punctual:checked){max-height:64dvh}}
 @media(max-height:650px){aside,aside:has(#punctual:checked){max-height:calc(100dvh - 44px)}}
+#routeControl{display:flex;align-items:center;justify-content:space-between;border:0;margin:0;background:none;font-size:13px;font-weight:650;color:#142840;cursor:pointer;padding:0 0 5px}
+#routeStatus{display:block;color:#21499d;font-size:12px;font-weight:600;margin-top:3px}#playtime:empty{display:none}
+@media(max-width:720px){aside{max-height:62dvh}aside:has(#punctual:checked){max-height:66dvh}}
+@media(max-height:650px){aside,aside:has(#punctual:checked){max-height:calc(100dvh - 44px)}}
 </style>
 <div id="map" aria-label="Kollektivtrafikk map"></div>
 <button id="fit"><svg width="19" height="19" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/><circle cx="12" cy="12" r="3"/></svg>Vis alle treff</button>
@@ -710,7 +714,7 @@ dialog{border:0;border-radius:18px;width:min(370px,93vw);padding:20px;color:#142
 <label>Oransje til og med<input id="cut3" type="number" required min="0" max="180"></label>
 <p id="validation" role="alert"></p><button id="reset" type="button">Standard</button><button type="button" id="dismiss">Avbryt</button><button type="submit">Lagre</button></form></dialog>
 <p id="message"></p><div id="list"></div>
-<footer><label id="motion">Bevegelse<select id="playback"><option value="direct">Direkte</option><option value="soft">Myk</option><option value="continuous">Kontinuerlig</option></select></label>
+<footer><label id="routeControl">Følg rutetrasé<input id="useRoute" type="checkbox" role="switch" checked></label><label id="motion">Bevegelse<select id="playback"><option value="direct">Direkte</option><option value="soft">Myk</option><option value="continuous">Kontinuerlig</option></select></label>
 <div id="delayline"><label for="buffer">Tidsbuffer</label><input id="buffer" type="range" min="15" max="60" step="1" value="20"><output for="buffer" id="seconds">20 s</output></div>Hvert 15. sek · GPS &lt; 2 min · <a href="https://developer.entur.no/open-data/realtime" target="_blank" rel="noopener">Entur</a> · SIRI + GTFS</footer></div></aside>
 <script>/*BSD 2-Clause License
 
@@ -845,15 +849,15 @@ function blend(a,b,u){
  return {pos,bearing}
 }
 function sample(b,now){
- if(styleMode!=='continuous')return b;
+ if(styleMode==='direct')return b;if(styleMode==='soft'){const history=tracks.get(b.id);return history?.length?endpoint(b,history,false):b}
  const h=tracks.get(b.id),at=now-lag;
  if(!h?.length)return b;
- if(at<=h[0].time)return h[0];
+ if(at<=h[0].time)return endpoint(b,h,true);
  for(let i=1;i<h.length;i++){
   const a=h[i-1],end=h[i];
-  if(at<=end.time)return blend(a,end,(at-a.time)/(end.time-a.time))
+  if(at<=end.time)return along(b,a,end,(at-a.time)/(end.time-a.time))
  }
- return h[h.length-1]
+ return endpoint(b,h,false)
 }
 function displayed(b){return sample(b,Date.now()).pos}
 function paint(m,s){
@@ -877,9 +881,9 @@ function bindMarker(m,b){
  m.item=b;m.pin=m.getElement().querySelector('.pin');m.arrow=m.pin.querySelector('.arrow');m.rebuilt=true;
  if(styleMode==='soft'&&m.lastSample!==b.time){
   const start=m.getLatLng(),distance=start.distanceTo(b.pos);
-  m.soft=m.lastSample&&distance>=2&&distance<1800?{from:{pos:[start.lat,start.lng],bearing:m.angle},start:performance.now(),duration:Math.min(2400,700+distance*9)}:null
+  m.soft=m.lastSample&&distance>=2&&distance<1800?{from:{pos:[start.lat,start.lng],bearing:m.angle,time:m.lastSample,journey:m.lastJourney},start:performance.now(),duration:Math.min(2400,700+distance*9)}:null
  }
- m.lastSample=b.time;
+ m.lastSample=b.time;m.lastJourney=b.journey;
  if(!m.soft)paint(m,sample(b,Date.now()));
  animate()
 }
@@ -895,10 +899,10 @@ function frame(ms){
   if(styleMode==='continuous'){
    const h=tracks.get(m.item.id);
    if(h?.length>1&&now-lag<h[h.length-1].time){active=true;paint(m,sample(m.item,now))}
-   else if(h?.length)paint(m,h[h.length-1])
+   else if(h?.length)paint(m,endpoint(m.item,h,false))
   }else if(m.soft){
    const u=Math.max(0,Math.min(1,(ms-m.soft.start)/m.soft.duration));
-   paint(m,blend(m.soft.from,m.item,u*u*(3-2*u)));
+   paint(m,along(m.item,m.soft.from,m.item,u*u*(3-2*u)));
    if(u===1)m.soft=null;else active=true
   }
  }
@@ -970,6 +974,180 @@ function ring(cell){
  });
  return 'background:radial-gradient(circle closest-side,#153e65 75%,transparent 78%),conic-gradient('+parts.join(',')+')'
 }
+const useRoute=$('useRoute'),cache=new Map(),pairs=new WeakMap(),matches=new WeakMap();
+let routeTimer=0,busy=false,after=0,pathLayer=null,pathKey='',geometryRevision=0;
+try{useRoute.checked=localStorage.getItem('no.route')!=='off'}catch{}
+function decodeRoute(encoded){
+ if(typeof encoded!=='string'||encoded.length>2000000)return null;
+ let i=0,y=0,x=0,total=0;
+ const points=[],dist=[];
+ function delta(){
+  let n=0,c,s=0;
+  do{
+   if(i>=encoded.length||s>30)throw Error('Ugyldig trasé');
+   c=encoded.charCodeAt(i++)-63;if(c<0||c>63)throw Error('Ugyldig punkt');
+   n+=(c&31)*2**s;s+=5
+  }while(c>=32);
+  return n&1?-(n+1)/2:n/2
+ }
+ while(i<encoded.length){
+  y+=delta();x+=delta();
+  const p=[y/1e5,x/1e5];
+  if(Math.abs(p[0])>90||Math.abs(p[1])>180)return null;
+  if(points.length){
+   const d=L.latLng(points[points.length-1]).distanceTo(p);
+   if(d<.1)continue;total+=d
+  }
+  points.push(p);dist.push(total)
+ }
+ return points.length>1?{points,dist,total,revision:++geometryRevision}:null
+}
+function routePoint(r,s){
+ s=Math.min(r.total,Math.max(0,s));
+ let lo=0,hi=r.points.length-1;
+ while(hi-lo>1){const mid=(lo+hi)>>1;if(r.dist[mid]<=s)lo=mid;else hi=mid}
+ const a=r.points[lo],b=r.points[hi],t=(s-r.dist[lo])/(r.dist[hi]-r.dist[lo]);
+ return [a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]
+}
+function candidates(r,p){
+ const old=matches.get(p);if(old?.rev===r.revision)return old.list;
+ const [y,x]=p.pos,lat=111195,lon=lat*Math.cos(y*Math.PI/180),out=[];
+ for(let i=1;i<r.points.length;i++){
+  const a=r.points[i-1],b=r.points[i];
+  if(y<Math.min(a[0],b[0])-.00045||y>Math.max(a[0],b[0])+.00045||x<Math.min(a[1],b[1])-.0015||x>Math.max(a[1],b[1])+.0015)continue;
+  const u=(a[1]-x)*lon,v=(a[0]-y)*lat,dx=(b[1]-a[1])*lon,dy=(b[0]-a[0])*lat;
+  const t=Math.max(0,Math.min(1,-(u*dx+v*dy)/(dx*dx+dy*dy)));
+  const error=Math.hypot(u+dx*t,v+dy*t);
+  if(error<=40){
+   const s=r.dist[i-1]+t*(r.dist[i]-r.dist[i-1]),angle=Math.atan2(dx,dy)*180/Math.PI;
+   const penalty=Number.isFinite(p.bearing)?5*(1-Math.cos((p.bearing-angle)*Math.PI/180)):0;
+   out.push({s,error,cost:error+penalty})
+  }
+ }
+ out.sort((a,b)=>a.cost-b.cost);
+ const list=[];
+ for(const v of out){if(list.every(q=>Math.abs(v.s-q.s)>15))list.push(v);if(list.length>=7)break}
+ matches.set(p,{rev:r.revision,list});return list
+}
+function pair(r,a,b,mode){
+ const prev=pairs.get(b);
+ if(prev?.rev===r.revision&&prev.startTime===a.time&&prev.startPos===a.pos)return prev.result;
+ const raw=L.latLng(a.pos).distanceTo(b.pos),dt=(b.time-a.time)/1000;
+ let best=Infinity,result=null;
+ const speed=mode==='Rail'?105:mode==='Ferry'?42:52;
+ if(dt>0&&dt<=75&&raw>1.5){
+  const starts=candidates(r,a),ends=candidates(r,b);
+  for(const from of starts)for(const to of ends){
+   const len=to.s-from.s;
+   if(len<1||len>dt*speed+42||len>raw*3.5+85||len<raw*.45||len<raw-65)continue;
+   const cost=from.cost+to.cost+.045*Math.abs(len-raw);
+   if(cost<best){best=cost;result={start:from.s,len}}
+  }
+ }
+ pairs.set(b,{rev:r.revision,startTime:a.time,startPos:a.pos,result});return result
+}
+function available(b){
+ return useRoute.checked&&b?.journey&&(b.id===selected||map.getZoom()>=12)?cache.get(b.journey)?.route:null
+}
+function along(b,a,end,u){
+ const r=available(b);
+ if(!r||a.journey!==end.journey||end.journey!==b.journey)return blend(a,end,u);
+ const matched=pair(r,a,end,b.mode);
+ if(!matched)return blend(a,end,u);
+ const s=matched.start+matched.len*u,pos=routePoint(r,s);
+ const before=routePoint(r,s-7),next=routePoint(r,s+7);
+ const bearing=Math.atan2((next[1]-before[1])*Math.cos(pos[0]*Math.PI/180),next[0]-before[0])*180/Math.PI;
+ return {pos,bearing,routed:true}
+}
+function endpoint(b,h,first){
+ const i=first?0:h.length-1;
+ if(h.length<2||!available(b))return h[i];
+ const j=first?1:i;
+ return along(b,h[j-1],h[j],first?0:1)
+}
+function eligible(b){return !!b&&/^[A-Za-z0-9]+:ServiceJourney:.+/.test(b.journey)&&b.journey.length<450}
+function routeStatus(){
+ const b=markers.get(selected)?.item,r=available(b),entry=b&&cache.get(b.journey);
+ const key=r?b.journey+'/'+r.revision:'';
+ if(pathKey!==key){
+  if(pathLayer)pathLayer.remove();
+  pathLayer=null;pathKey=key;
+  if(r){
+   const base={interactive:false,smoothFactor:.35,lineCap:'round'};
+   pathLayer=L.layerGroup([L.polyline(r.points,{...base,color:'white',weight:7,opacity:.9}),L.polyline(r.points,{...base,color:'#2756bd',weight:4,opacity:.87})]).addTo(map)
+  }
+ }
+ const el=$('routeStatus');
+ if(!el||!b)return;
+ let text='GPS · ingen tur-ID';
+ if(!useRoute.checked)text='GPS · trasé av';
+ else if(eligible(b)){
+  if(!r)text=entry?.until>Date.now()?'GPS · trasé utilgjengelig':'GPS · henter trasé';
+  else if(styleMode==='direct')text='GPS · planlagt trasé i blått';
+  else {
+   const h=tracks.get(b.id);
+   const match=styleMode==='continuous'?sample(b,Date.now()).routed:h?.length>1&&pair(r,h[h.length-2],h[h.length-1],b.mode);
+   text=match?'Følger planlagt trasé':h?.length<2?'Trasé klar · venter på GPS':'GPS · planlagt trasé i blått'
+  }
+ }
+ if(el.textContent!==text)el.textContent=text
+}
+function wanted(){
+ const ids=new Set(),bounds=map.getBounds();
+ function add(b){
+  if(!eligible(b))return;
+  const entry=cache.get(b.journey);
+  if(entry?.until>Date.now()){entry.used=Date.now();return}
+  ids.add(b.journey)
+ }
+ add(markers.get(selected)?.item);
+ if(map.getZoom()>=12){
+  for(const m of markers.values())if(bounds.contains(m.getLatLng()))add(m.item);
+  if(map.getZoom()<13)for(const b of shown)if(bounds.contains(b.pos))add(b)
+ }
+ return [...ids].slice(0,6)
+}
+function scheduleRoutes(wait=300){
+ routeStatus();clearTimeout(routeTimer);
+ if(document.hidden||busy||!useRoute.checked)return;
+ routeTimer=setTimeout(loadRoutes,Math.max(wait,after-Date.now()))
+}
+async function loadRoutes(){
+ if(document.hidden||busy||!useRoute.checked)return;
+ const ids=wanted();if(!ids.length)return;
+ busy=true;
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),11000);
+ const query='query MapRoutes {'+ids.map((id,i)=>'j'+i+':serviceJourney(id:'+JSON.stringify(id)+'){id pointsOnLink{points}}').join(' ')+'}';
+ const put=(id,route,ttl)=>cache.set(id,{route,used:Date.now(),until:Date.now()+ttl});
+ try{
+  const res=await fetch('https://api.entur.io/journey-planner/v3/graphql',{method:'POST',headers:{'Content-Type':'application/json','ET-Client-Name':'norway-transitmap'},body:JSON.stringify({query}),signal:controller.signal});
+  if(res.status===429)after=Date.now()+Math.max(60,Number(res.headers.get('Retry-After'))||0)*1000;
+  if(!res.ok)throw Error('HTTP '+res.status);
+  const data=(await res.json()).data;if(!data)throw Error('Ingen data');
+  ids.forEach((id,i)=>{
+   const trip=data['j'+i];let route=null;
+   try{if(trip?.id===id)route=decodeRoute(trip.pointsOnLink?.points)}catch{}
+   put(id,route,route?3600000:300000)
+  })
+ }catch{
+  ids.forEach(id=>put(id,null,60000));after=Math.max(after,Date.now()+8000)
+ }finally{
+  clearTimeout(timer);busy=false;
+  if(cache.size>240){
+   const sorted=[...cache].sort((a,b)=>a[1].used-b[1].used);
+   for(const [id] of sorted){if(cache.size<=210)break;if(id!==markers.get(selected)?.item.journey)cache.delete(id)}
+  }
+  if(!document.hidden&&useRoute.checked){
+   for(const m of markers.values())if(ids.includes(m.item.journey)&&!m.soft)paint(m,sample(m.item,Date.now()));
+   animate()
+  }
+  scheduleRoutes(800)
+ }
+}
+useRoute.onchange=()=>{
+ try{localStorage.setItem('no.route',useRoute.checked?'on':'off')}catch{}
+ draw();scheduleRoutes(0)
+};
 const names={AKT:'Agder · AKT',ATB:'Trøndelag · AtB',BRA:'Buskerud · Brakar',FIN:'Finnmark · Snelandia',FLT:'Flytoget',GOA:'Go-Ahead',INN:'Innlandstrafikk',KOL:'Rogaland · Kolumbus',MOR:'Møre og Romsdal · FRAM',NBU:'Connect Bus Flybuss',NOR:'Nordland',NSB:'Vy',OST:'Østfold',SKY:'Vestland · Skyss',TEL:'Telemark · Farte',TRO:'Troms',VKT:'Vestfold · VKT',VOT:'Vestfold og Telemark',VYB:'Vy Buss (SE)',VYG:'Vy Group (rail)',VYX:'Vy Buss (NO)'};
 const operators=c=>names[c]||c;
 const colors={Bus:'#007569',Rail:'#154fb2',Ferry:'#087398',Tram:'#883fa3',Metro:'#ab460e',Other:'#485b76'};
@@ -1026,7 +1204,8 @@ function merge(now){
   if(!old)vehicles.set(id,{...b,id});
   else if(old.feed===b.feed){if(b.time>old.time)vehicles.set(id,{...b,id})}
   else {
-   if(b.time>old.time){if(b.journey&&old.journey&&b.journey!==old.journey)old.delay=null;old.pos=b.pos;old.time=b.time;old.bearing=b.bearing??old.bearing}
+   if(!old.journey&&b.journey)old.journey=b.journey;
+   if(b.time>old.time){if(b.journey&&old.journey&&b.journey!==old.journey)old.delay=null;if(b.journey)old.journey=b.journey;old.pos=b.pos;old.time=b.time;old.bearing=b.bearing??old.bearing}
    old.feed='SIRI VM + GTFS-RT'
   }
  }
@@ -1067,14 +1246,14 @@ function updateFilters(){
 }
 function details(b){
  const point=markers.get(b.id)?.getLatLng()||b.pos;
- popup.setLatLng(point).setContent(badge(b)+' <b>'+esc(modeName(b.mode))+'</b><strong>'+esc(b.dest)+'</strong><div class="deviation" style="--dot:'+palette[b.band]+'">'+deviation(b.delay)+'</div>'+esc(b.code)+' · '+esc(operators(b.code))+'<br>'+(b.stop?(b.at?'Ved ':'Meldt stopp · ')+esc(b.stop)+'<br>':'')+'<small>Kjøretøy '+esc(b.ref)+'<br>'+esc(b.feed)+' · GPS '+clock(b.time)+'<br><span id="playtime">'+timing(b)+'</span></small>');
- if(!map.hasLayer(popup))popup.openOn(map)
+ popup.setLatLng(point).setContent(badge(b)+' <b>'+esc(modeName(b.mode))+'</b><strong>'+esc(b.dest)+'</strong><div class="deviation" style="--dot:'+palette[b.band]+'">'+deviation(b.delay)+'</div>'+esc(b.code)+' · '+esc(operators(b.code))+'<br>'+(b.stop?(b.at?'Ved ':'Meldt stopp · ')+esc(b.stop)+'<br>':'')+'<small>Kjøretøy '+esc(b.ref)+'<br>'+esc(b.feed)+' · GPS '+clock(b.time)+'<br><span id="playtime">'+timing(b)+'</span><span id="routeStatus"></span></small>');
+ if(!map.hasLayer(popup))popup.openOn(map);routeStatus()
 }
 function choose(id){
  const b=shown.find(x=>x.id===id);if(!b)return;
  if(mobile())collapse(true);
  selected=id;
- const z=Math.max(map.getZoom(),15),point=map.project(displayed(b),z).subtract([mobile()||panel.classList.contains('closed')?0:165,mobile()?38:80]);
+ const z=Math.max(map.getZoom(),15),point=map.project(displayed(b),z).subtract([mobile()||panel.classList.contains('closed')?0:165,mobile()?70:100]);
  map.setView(map.unproject(point,z),z,{animate:false});
  draw();rows();details(b)
 }
@@ -1132,6 +1311,7 @@ function draw(){
   else {m.setIcon(icon(b));m.getElement().title=title}
   bindMarker(m,b);m.setZIndexOffset(selected===b.id?2000:0)
  }
+ scheduleRoutes()
 }
 map.on('moveend',draw);
 function age(b){return Math.max(0,Math.floor((Date.now()-b.time)/1000))+' s siden'}
@@ -1190,7 +1370,7 @@ function poll(){
  pollTimer=setTimeout(poll,Math.ceil(nextRequest-performance.now()))
 }
 fit();poll();
-setInterval(()=>{if(document.hidden)return;if($('playtime')&&selected&&markers.has(selected))$('playtime').textContent=timing(markers.get(selected).item);if(fleet.some(b=>!fresh(b,Date.now())))render();else list.querySelectorAll('small').forEach((el,i)=>el.textContent=age(shown[i]))},1000);
+setInterval(()=>{if(document.hidden)return;if(selected)routeStatus();if($('playtime')&&selected&&markers.has(selected))$('playtime').textContent=timing(markers.get(selected).item);if(fleet.some(b=>!fresh(b,Date.now())))render();else list.querySelectorAll('small').forEach((el,i)=>el.textContent=age(shown[i]))},1000);
 document.addEventListener('visibilitychange',()=>{render();poll()})
 
 </script></html>
