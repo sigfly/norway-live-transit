@@ -4,6 +4,7 @@ Revisions appear newest first. Each entry corresponds to a Git commit.
 
 | Revision | Changes |
 | --- | --- |
+| 15 | Show previous, current and next scheduled stops when the live report matches the journey |
 | 14 | Distinguish previous and current stops using Entur’s Norwegian SIRI profile |
 | 13 | Estimate speed in vehicle details and optional map labels, default to Direct and explain reported stops |
 | 12 | Move App info to the map toolbar and show the version on the button |

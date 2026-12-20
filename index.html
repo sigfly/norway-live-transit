@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Norway Live Transit · v14</title>
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Norway Live Transit · v15</title>
 <style>/* required styles */
 
 .leaflet-pane,
@@ -703,10 +703,10 @@ dialog{border:0;border-radius:18px;width:min(370px,93vw);padding:20px;color:#142
 #fullroute{color:#154da1;font-size:13px;font-weight:650;padding:6px 0 0}#stations{font-size:13px;font-weight:600;line-height:1.3;margin:4px 0}#stations:empty{display:none}
 #backroute{position:fixed;left:50%;transform:translateX(-50%);top:16px;z-index:1005;padding:12px 16px;border-radius:12px;box-shadow:0 2px 10px #14284040;font-weight:bold;white-space:nowrap}
 .routeOnly .leaflet-popup-pane,.routeOnly #fit,.routeOnly .leaflet-control-zoom{display:none}
-#stations:not(:empty){display:grid;grid-template-columns:auto 1fr;gap:4px 9px;padding:8px 10px;margin:7px 0;border-radius:8px;background:#edf4fb;line-height:1.3}
+#stations:not(:empty){display:grid;grid-template-columns:minmax(0,max-content) minmax(46%,1fr);gap:4px 9px;padding:8px 10px;margin:7px 0;border-radius:8px;background:#edf4fb;line-height:1.3}
 #stations span{color:#456484;font-weight:500}#stations b{font-weight:650}
-.leaflet-popup-content{max-height:min(56dvh,465px);overflow-y:auto;line-height:1.42}
-@media(max-width:720px){.leaflet-popup-content{font-size:13px;margin:15px 22px 12px 14px}.leaflet-popup-content strong{margin:4px 0}}
+.leaflet-popup-content{max-height:min(56dvh,465px,calc(50dvh + 25px));overflow-y:auto;line-height:1.42}
+@media(max-width:720px){.leaflet-popup-content{max-height:min(56dvh,465px,calc(64dvh - 141px));font-size:13px;margin:15px 22px 12px 14px}.leaflet-popup-content strong{margin:4px 0}}
 #delayline #autolabel{display:flex;gap:4px;align-items:center;cursor:pointer;font-weight:600}#adaptive{width:16px;height:16px;flex:none;margin:0;accent-color:#007569}#delayline{flex-wrap:wrap}#delayline #buffer{min-width:50px}#playtime{font-variant-numeric:tabular-nums}
 aside header{gap:8px;padding-inline:14px}aside header>div{flex:1;min-width:0}#subtitle{display:block;line-height:1.35}#infoBtn{border-radius:10px;background:#edf4fb;color:#164a7c;font-weight:650;font-size:13px;white-space:nowrap;padding:10px 11px}#infoBtn:hover,#closeGuide:hover{background:#dbeafa}#toggle{margin-left:0}
 #guide{width:min(560px,94vw);max-height:88dvh;padding:0;overflow:hidden;box-shadow:0 12px 55px #112f5144}
@@ -729,7 +729,7 @@ aside header{gap:8px;padding-inline:14px}aside header>div{flex:1;min-width:0}#su
 @media(max-height:580px){aside,aside:has(#punctual:checked){max-height:calc(100dvh - 92px)}}
 </style>
 <dialog id="guide" aria-labelledby="guideTitle">
-<div class="guideHead"><div><small>Norway Live Transit · Revision 14</small><h2 id="guideTitle">App info</h2></div><button id="closeGuide" autofocus>Close</button></div>
+<div class="guideHead"><div><small>Norway Live Transit · Revision 15</small><h2 id="guideTitle">App info</h2></div><button id="closeGuide" autofocus>Close</button></div>
 <div class="guideBody" tabindex="0" aria-label="Using the map">
 <section><h3>Find a vehicle in three steps</h3>
 <ol><li>Pick a source such as <b>AKT</b>, or search for a line, operator, known stop or vehicle ID.</li>
@@ -742,7 +742,7 @@ aside header{gap:8px;padding-inline:14px}aside header>div{flex:1;min-width:0}#su
 <p>By default, colors identify transport modes. The arrow shows the direction of travel when known. A numbered circle groups nearby vehicles. Zoom in to see individual lines.</p></details>
 <details><summary>Reading the vehicle details</summary>
 <p><b>Towards</b> is the reported direction. <b>From</b> and <b>To</b> show the first and last scheduled stops when available. The app uses reported names while it looks them up. A loop service can end where it started.</p>
-<p><b>Previous stop</b> is the last stop reported while travelling. <b>At</b> means the vehicle was there when it reported. If Entur omits the at-stop flag, you’ll see <b>Reported stop</b>. The name tells you neither the next stop nor whether anyone pressed the stop button. The report can be newer than the position in buffered playback. The card also shows the source, vehicle ID and GPS time in Norway.</p>
+<p><b>Previous stop</b> is the last stop reported while travelling. <b>At</b> means the vehicle was there when it reported. If Entur omits the at-stop flag, you’ll see <b>Reported stop</b>. <b>Next scheduled</b> is the following stop on the planned journey. It can be skipped and does not indicate a passenger stop request. The app matches the live report to the stop list and omits uncertain neighbours. At the start or end of a trip only one neighbour may exist. The report can be newer than the position in buffered playback. The card also shows the source, vehicle ID and GPS time in Norway.</p>
 <p>The map shows three kinds of timing information. <b>Updated</b> is the last successful feed refresh. The age beside a vehicle tells you how old its position is. The <b>map delay</b> tells you how far playback runs behind real time.</p></details>
 <details><summary>Punctuality and color codes</summary>
 <p>Turn on <b>Punctuality</b> to color vehicles by how early or late they are. Tap a color to filter the map and list. Colored rings show the mix of vehicles in each group.</p>
@@ -761,7 +761,7 @@ aside header{gap:8px;padding-inline:14px}aside header>div{flex:1;min-width:0}#su
 <details><summary>Following the planned route</summary>
 <p>Turn on <b>Follow route</b> and select a vehicle to see its planned path in blue. Zooming in also loads routes for nearby vehicles. The app reuses these paths while the map is open.</p>
 <p>With Smooth or Continuous movement, the marker follows the path when two GPS reports match it. On a detour or when the path is missing, the marker moves directly between reports. Direct mode always shows the reported positions.</p>
-<p>Turn off <b>Follow route</b> to hide the line. You can still look up the selected vehicle’s endpoints.</p></details>
+<p>Turn off <b>Follow route</b> to hide the line. The selected vehicle’s stops are still available.</p></details>
 <details><summary>Coverage, missing vehicles and data</summary>
 <p>The app needs internet access. It checks Entur’s SIRI VM and GTFS Realtime feeds every 15 seconds while visible, combines matching reports and removes positions at least two minutes old. Each feed can update independently.</p>
 <p>Coverage depends on the operator. For example, Ruter local buses in Oslo and Akershus, including Eidsvoll, have no positions in these feeds. A zero count does not mean there is no scheduled service.</p>
@@ -770,7 +770,7 @@ aside header{gap:8px;padding-inline:14px}aside header>div{flex:1;min-width:0}#su
 <p>Leaflet displays the map. Kartverket provides tiles and boundary data. OpenStreetMap contributors supply the fallback map.</p></details>
 </div></dialog>
 <div id="map" aria-label="Live transit map"></div>
-<button id="infoBtn" aria-haspopup="dialog" aria-controls="guide"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10" cy="10" r="8.3"/><path d="M10 9v5m0-9v2"/></svg>App info <span aria-hidden="true">v14</span></button><button id="backroute" hidden>Back to vehicle</button><button id="fit"><svg width="19" height="19" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/><circle cx="12" cy="12" r="3"/></svg>Fit vehicles</button>
+<button id="infoBtn" aria-haspopup="dialog" aria-controls="guide"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10" cy="10" r="8.3"/><path d="M10 9v5m0-9v2"/></svg>App info <span aria-hidden="true">v15</span></button><button id="backroute" hidden>Back to vehicle</button><button id="fit"><svg width="19" height="19" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/><circle cx="12" cy="12" r="3"/></svg>Fit vehicles</button>
 <aside><header><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="2" width="16" height="18" rx="4"/><path d="M4 6h16M4 13h16M7 16.5h2m6 0h2M7 20v3m10-3v3"/></svg><div><h1>Norway</h1><small id="subtitle">Live transit</small></div><button id="toggle" aria-label="Toggle vehicle list" aria-expanded="true"><svg width="19" height="19" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="2"><path d="m4 13 6-6 6 6"/></svg></button></header>
 <div id="body"><div id="stats" role="status"><span id="count" class="warn">Connecting</span><span id="stamp">Every 15 s</span></div>
 <label><svg width="17" height="17" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="2"><circle cx="8" cy="8" r="6"/><path d="m13 13 6 6"/></svg><input type="search" id="search" placeholder="Line, operator, stop or ID" aria-label="Filter vehicles"></label>
@@ -871,12 +871,12 @@ function gtfs(bytes){
   const p=fields(v[2]),trip=v[1]?fields(v[1]):{},vehicle=v[8]?fields(v[8]):{};
   const lineRef=str(trip[5]),journey=str(trip[1]),ref=str(vehicle[1]),eid=str(entity[1]);
   const code=[lineRef,journey,ref,eid].map(x=>x.match(/^([A-Z0-9]{2,6}):/)?.[1]).find(Boolean)||'GTFS';
-  rows.push({code,ref:ref||eid,journey,lineRef,pos:[p[1],p[2]],feedTime:!v[5],time:(v[5]||stamp)*1000,bearing:p[3],feed:'GTFS-RT'})
+  rows.push({code,ref:ref||eid,journey,lineRef,pos:[p[1],p[2]],gtStop:v[3]!=null&&v[7]?{id:str(v[7]),status:v[4]??2}:null,feedTime:!v[5],time:(v[5]||stamp)*1000,bearing:p[3],feed:'GTFS-RT'})
  });
  if(!stamp&&!rows.length)throw Error('No GTFS header');
  return rows
 }
-const markers=new Map(),popup=L.popup({autoPan:false,offset:[0,-14],maxWidth:240});
+const markers=new Map(),popup=L.popup({autoPan:false,offset:[0,-14],minWidth:214,maxWidth:250});
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 const clock=t=>new Date(t).toLocaleTimeString('en-GB',{timeZone:'Europe/Oslo'});
 const badge=b=>'<span class="badge" style="color:'+b.ink+';--c:'+b.color+'">'+esc(b.line)+'</span>';
@@ -1232,23 +1232,52 @@ function endpoints(b){
  if(b.origin||b.endName)return {from:b.origin,to:b.endName,reported:true};
  return null
 }
+// Stop positions refer to the latest report, independent of animation delay.
+function stopRows(b,qs=[]){
+ const rows=[];
+ const add=(label,name)=>{if(name)rows.push([label,name])};
+ const unique=matches=>{
+  const i=qs.findIndex(matches);
+  return i>=0&&!qs.some((q,j)=>j!==i&&matches(q))?i:-1
+ };
+ const normalize=name=>name?.trim().toLowerCase();
+ let i=b.stopRef?unique(q=>q?.id===b.stopRef):-1;
+ if(i<0&&b.stop?.trim()&&!b.stopRef?.startsWith('NSR:Quay:'))
+  i=unique(q=>normalize(q?.name)===normalize(b.stop));
+ const reported=b.stop||qs[i]?.name;
+ const gt=b.gtStop;
+ let role=b.at===true?'at':b.at===false?'previous':'unknown';
+ if((i<0||role==='unknown')&&gt?.id&&[0,1,2].includes(gt.status)){
+  const j=unique(q=>q?.id===gt.id);
+  if(j>=0){i=j;role=gt.status===1?'at':'next'}
+ }
+ if(i<0||role==='unknown'){
+  add(role==='at'?'At':role==='previous'?'Previous stop':'Reported stop',reported);
+  return rows
+ }
+ const previous=role==='previous'?i:i-1,next=role==='next'?i:i+1;
+ add('Previous stop',qs[previous]?.name||(role==='previous'?reported:''));
+ if(role==='at')add('At',qs[i]?.name||reported);
+ add('Next scheduled',qs[next]?.name);
+ return rows
+}
 function updateStops(b,el){
  if(!el)return;
  const ends=endpoints(b);
- const key=JSON.stringify([b.id,ends]);
+ const nearby=stopRows(b,ends?.quays);
+ const key=JSON.stringify([b.id,nearby,ends?.from,ends?.to,ends?.reported]);
  if(el.dataset.key===key)return;
  el.dataset.key=key;el.replaceChildren();
- if(!ends)return;
- if(!ends.reported&&ends.from&&ends.from===ends.to){
+ if(!ends&&!nearby.length)return;
+ if(ends&&!ends.reported&&ends.from&&ends.from===ends.to){
   const ring=document.createElement('span');ring.textContent='Loop service';ring.style.gridColumn='1 / -1';el.append(ring)
  }
- for(const [tag,name] of [['From',ends.from],['To',ends.to]]){
+ for(const [tag,name] of [...nearby,['From',ends?.from],['To',ends?.to]]){
   if(!name)continue;
   const label=document.createElement('span'),place=document.createElement('b');
   label.textContent=tag;place.textContent=name;el.append(label,place)
  }
- if(ends.reported)el.title='Reported in the live feed';
- else el.title='First and last scheduled stops'
+ el.title='Stop information from live reports and the planned journey';
  if(map.hasLayer(popup))popup.update()
 }
 function routeStatus(){
@@ -1311,7 +1340,7 @@ async function loadRoutes(){
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),11000);
  const withShape=useRoute.checked;
  const query='query MapRoutes {'+ids.map((id,i)=>{
-  const fields='{id quays{name}'+(withShape?' pointsOnLink{points}':'')+'}';
+  const fields='{id quays{id name}'+(withShape?' pointsOnLink{points}':'')+'}';
   return 'j'+i+':'+(id.includes(':DatedServiceJourney:')?'datedServiceJourney(id:'+JSON.stringify(id)+'){id serviceJourney'+fields+'}':'serviceJourney(id:'+JSON.stringify(id)+')'+fields)
  }).join(' ')+'}';
  const put=(id,route,ttl,stops=null)=>cache.set(id,{route,stops:stops||cache.get(id)?.stops,withShape,used:Date.now(),until:Date.now()+ttl});
@@ -1324,7 +1353,7 @@ async function loadRoutes(){
    const item=data['j'+i],trip=item?.serviceJourney||item;let route=null,stops=null;
    try{if(item?.id===id){
     const qs=trip.quays||[];
-    if(qs.length>1&&qs[0]?.name&&qs[qs.length-1]?.name)stops={from:qs[0].name,to:qs[qs.length-1].name};
+    if(qs.length>1)stops={from:qs[0]?.name,to:qs[qs.length-1]?.name,quays:qs};
     if(withShape)route=decodeRoute(trip.pointsOnLink?.points)
    }}catch{}
    put(id,route,route||(!withShape&&stops)?3600000:300000,stops);
@@ -1367,7 +1396,7 @@ function siri(xml){
   const lineRef=v('LineRef'),journey=v('DatedVehicleJourneyRef')||v('VehicleJourneyRef');
   const code=v('DataSource')||lineRef.split(':')[0]||journey.split(':')[0]||'SIRI';
   const pos=[+get(p,'Latitude'),+get(p,'Longitude')];
-  rows.push({code,ref:v('VehicleRef')||v('ItemIdentifier')||journey||pos.join(','),journey,lineRef,pos,time:Date.parse(v('RecordedAtTime')),mode:v('VehicleMode'),line:v('PublishedLineName'),origin:v('OriginName'),endName:v('DestinationName'),dest:v('DestinationName')||v('DestinationDisplay'),bearing:parseFloat(v('Bearing')),until:Date.parse(v('ValidUntilTime')),stop:call?get(call,'StopPointName'):'',at:call?({true:true,false:false,1:true,0:false})[get(call,'VehicleAtStop')]:undefined,delay:parseDelay(v('Delay')),feed:'SIRI VM'})
+  rows.push({code,ref:v('VehicleRef')||v('ItemIdentifier')||journey||pos.join(','),journey,lineRef,pos,time:Date.parse(v('RecordedAtTime')),mode:v('VehicleMode'),line:v('PublishedLineName'),origin:v('OriginName'),endName:v('DestinationName'),dest:v('DestinationName')||v('DestinationDisplay'),bearing:parseFloat(v('Bearing')),until:Date.parse(v('ValidUntilTime')),stopRef:call?get(call,'StopPointRef'):'',stop:call?get(call,'StopPointName'):'',at:call?({true:true,false:false,1:true,0:false})[get(call,'VehicleAtStop')]:undefined,delay:parseDelay(v('Delay')),feed:'SIRI VM'})
  }
  return {rows,partial:get(doc,'MoreData')==='true'}
 }
@@ -1407,7 +1436,8 @@ function merge(now){
   else {
    const sameTrain=old.journey?.includes(':DatedServiceJourney:')&&b.journey?.includes(':ServiceJourney:')&&old.lineRef===b.lineRef&&old.journey.split(':').pop().split(/[_-]/)[0]===b.journey.split(':').pop().split(/[_-]/)[0];
    if(!old.journey&&b.journey)old.journey=b.journey;
-   if(b.time>old.time){if(!sameTrain){if(b.journey&&old.journey&&b.journey!==old.journey){old.delay=null;old.origin=old.endName=old.dest=old.stop=''}if(b.journey)old.journey=b.journey;}old.pos=b.pos;old.time=b.time;old.feedTime=b.feedTime;old.bearing=b.bearing??old.bearing}
+   if(sameTrain||old.journey===b.journey||b.time>old.time)old.gtStop=b.gtStop;
+   if(b.time>old.time){if(!sameTrain){if(b.journey&&old.journey&&b.journey!==old.journey){old.delay=null;old.at=undefined;old.origin=old.endName=old.dest=old.stopRef=old.stop=''}if(b.journey)old.journey=b.journey;}old.pos=b.pos;old.time=b.time;old.feedTime=b.feedTime;old.bearing=b.bearing??old.bearing}
    old.feed='SIRI VM + GTFS-RT'
   }
  }
@@ -1449,7 +1479,7 @@ function updateFilters(){
 }
 function details(b){
  const point=markers.get(b.id)?.getLatLng()||b.pos;
- const card=document.createElement('div');card.innerHTML=badge(b)+' <b>'+esc(modeName(b.mode))+'</b><strong>'+(b.mode==='Bus'&&b.endName?'Towards · ':'')+esc(b.dest)+'</strong><div class="deviation" style="--dot:'+palette[b.band]+'">'+deviation(b.delay)+'</div><div id="estimatedSpeed">'+speedDetail(estimateSpeed(b,Date.now()))+'</div>'+esc(b.code)+' · '+esc(operators(b.code))+'<br>'+(b.stop?(b.at?'At ':b.at===false?'Previous stop · ':'Reported stop · ')+esc(b.stop)+'<br>':'')+'<div id="stations"></div><small>Vehicle '+esc(b.ref)+'<br>'+esc(b.feed)+' · GPS '+clock(b.time)+'<br><span id="playtime">'+timing(b)+'</span><span id="routeStatus"></span></small><button id="fullroute" hidden>Show full route</button>';popup.setLatLng(point).setContent(card);
+ const card=document.createElement('div');card.innerHTML=badge(b)+' <b>'+esc(modeName(b.mode))+'</b><strong>'+(b.mode==='Bus'&&b.endName?'Towards · ':'')+esc(b.dest)+'</strong><div class="deviation" style="--dot:'+palette[b.band]+'">'+deviation(b.delay)+'</div><div id="estimatedSpeed">'+speedDetail(estimateSpeed(b,Date.now()))+'</div>'+esc(b.code)+' · '+esc(operators(b.code))+'<div id="stations"></div><small>Vehicle '+esc(b.ref)+'<br>'+esc(b.feed)+' · GPS '+clock(b.time)+'<br><span id="playtime">'+timing(b)+'</span><span id="routeStatus"></span></small><button id="fullroute" hidden>Show full route</button>';popup.setLatLng(point).setContent(card);
  if(!map.hasLayer(popup))popup.openOn(map);routeStatus()
 }
 function choose(id){first=false;overview(false);
