@@ -669,14 +669,19 @@ label{display:flex;align-items:center;border:1px solid #dbe2eb;border-radius:11p
 .badge,.pin{display:inline-grid;place-items:center;background:var(--c);color:white;font:bold 13px system-ui;border-radius:8px;min-width:44px;padding:5px 6px;flex-shrink:0}.pin{position:absolute;transform:translate(-50%,-50%);border:2px solid white;min-width:37px;padding:4px 6px;border-radius:11px;box-shadow:0 2px 5px #12243d66}.chosen{outline:3px solid #132945}.arrow{position:absolute;inset:-2px;pointer-events:none}.arrow:before{content:"";position:absolute;left:calc(50% - 5px);top:-9px;border:5px solid transparent;border-bottom:8px solid var(--c);border-top:0;filter:drop-shadow(0 0 1px #fff)}
 footer{padding:12px 17px;border-top:1px solid #e7edf3}a{color:inherit}#fit,.leaflet-touch .leaflet-control-zoom{position:fixed;top:20px;right:20px;margin:0;border:none;border-radius:13px;overflow:hidden}#fit{z-index:999;padding:12px;display:flex;align-items:center;gap:8px;font-weight:650}.leaflet-touch .leaflet-control-zoom{top:76px}.leaflet-touch .leaflet-control-zoom a{width:43px;height:42px;line-height:42px}.leaflet-popup-content{font:14px/1.55 system-ui;margin:18px 24px 17px 18px;min-width:175px}.leaflet-popup-content strong{display:block;font-size:16px;margin:6px 0}.leaflet-control-attribution{font-size:10px}
 @media(max-width:720px){aside{top:auto;bottom:25px;left:10px;width:calc(100% - 20px);max-height:42dvh}header{padding:10px 14px}header>svg{width:38px;height:38px}h1{font-size:17px}#stats,label{margin:0 14px 8px}label{padding:7px 10px}input{font-size:16px}footer{padding:7px 14px;font-size:11px}#fit,.leaflet-touch .leaflet-control-zoom{right:12px}#fit{top:12px}}
+#motion{display:flex;justify-content:space-between;align-items:center;padding:4px 0 10px;margin:0;background:none;border:none;color:#142840;font-weight:600;font-size:13px;cursor:pointer}
+#smooth{appearance:none;flex:none;cursor:pointer;width:36px;height:21px;background:#8492a3;border-radius:12px;margin:0;padding:3px}
+#smooth:checked{background:#007569}#smooth:before{content:"";display:block;width:15px;height:15px;border-radius:50%;background:white}
+#smooth:checked:before{transform:translateX(15px)}#smooth:focus-visible{outline:2px solid #1256bf;outline-offset:2px}
+@media(max-height:600px){aside{max-height:calc(100dvh - 40px)}}
 </style>
 <div id="map" aria-label="Bus map"></div>
 <button id="fit"><svg width="19" height="19" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/><circle cx="12" cy="12" r="3"/></svg>Fit buses</button>
 <aside><header><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="2" width="16" height="18" rx="4"/><path d="M4 6h16M4 13h16M7 16.5h2m6 0h2M7 20v3m10-3v3"/></svg><div><h1>Kristiansand</h1><small id="subtitle">AKT · Live bus map</small></div><button id="toggle" aria-label="Toggle bus list" aria-expanded="true"><svg width="19" height="19" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="2"><path d="m4 13 6-6 6 6"/></svg></button></header>
-<div id="body"><div id="stats" role="status"><span id="count" class="warn">Connecting</span><span id="stamp">Every 20 s</span></div>
+<div id="body"><div id="stats" role="status"><span id="count" class="warn">Connecting</span><span id="stamp">Every 15 s</span></div>
 <label><svg width="17" height="17" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="2"><circle cx="8" cy="8" r="6"/><path d="m13 13 6 6"/></svg><input type="search" id="search" placeholder="Line, destination or bus ID" aria-label="Filter buses"></label>
 <p id="message"></p><div id="list"></div>
-<footer>Positions under 2 min · <a href="https://developer.entur.no/open-data/realtime" target="_blank" rel="noopener">Entur SIRI VM</a> · AKT</footer></div></aside>
+<footer><label id="motion">Smooth movement<input type="checkbox" role="switch" id="smooth"></label>15 s refresh · GPS &lt; 2 min · <a href="https://developer.entur.no/open-data/realtime" target="_blank" rel="noopener">Entur SIRI VM</a> · AKT</footer></div></aside>
 <script>/*BSD 2-Clause License
 
 Copyright (c) 2010-2023, Volodymyr Agafonkin
@@ -748,8 +753,45 @@ const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll
 const clock=t=>new Date(t).toLocaleTimeString('en-GB',{timeZone:'Europe/Oslo'});
 const badge=b=>'<span class="badge" style="--c:'+b.color+'">'+esc(b.line)+'</span>';
 function icon(b){return L.divIcon({className:'bus',iconSize:[0,0],html:'<div class="pin '+(selected===b.id?'chosen':'')+'" style="--c:'+b.color+'">'+esc(b.line)+(isFinite(b.bearing)?'<i class="arrow" style="transform:rotate('+b.bearing+'deg)"></i>':'')+'</div>'})}
+const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
+const smooth=$('smooth');
+smooth.checked=!reducedMotion.matches;
+try{
+ const saved=localStorage.getItem('akt.smooth');
+ if(saved!==null)smooth.checked=saved==='true'
+}catch{}
+smooth.onchange=()=>{
+ try{localStorage.setItem('akt.smooth',String(smooth.checked))}catch{}
+ if(!smooth.checked){
+   for(const b of shown){
+     const m=markers.get(b.id);
+     cancelAnimationFrame(m.frame);
+     m.setLatLng(b.pos);
+     if(selected===b.id)popup.setLatLng(b.pos)
+   }
+ }
+};
+function moveBus(m,b){
+ const target=L.latLng(b.pos);
+ if(m.destination?.equals(target))return;
+ cancelAnimationFrame(m.frame);
+ m.destination=target;
+ const start=m.getLatLng(),distance=start.distanceTo(target);
+ if(!smooth.checked||document.hidden||distance<2||distance>750){
+   m.setLatLng(target);return
+ }
+ const began=performance.now(),duration=Math.min(2400,700+distance*9);
+ function advance(now){
+   const t=Math.min(1,Math.max(0,(now-began)/duration)),u=t*t*(3-2*t);
+   const point=t===1?target:L.latLng(start.lat+(target.lat-start.lat)*u,start.lng+(target.lng-start.lng)*u);
+   m.setLatLng(point);
+   if(selected===b.id&&map.hasLayer(popup))popup.setLatLng(point);
+   if(t<1)m.frame=requestAnimationFrame(advance)
+ }
+ m.frame=requestAnimationFrame(advance)
+}
 function details(b){
- popup.setLatLng(b.pos).setContent(badge(b)+'<strong>'+esc(b.dest)+'</strong>'+(b.stop?(b.at?'At ':'Reported stop · ')+esc(b.stop)+'<br>':'')+'<small>Bus '+esc(b.id)+'<br>Position at '+clock(b.time)+'</small>').openOn(map)
+ popup.setLatLng(markers.get(b.id).getLatLng()).setContent(badge(b)+'<strong>'+esc(b.dest)+'</strong>'+(b.stop?(b.at?'At ':'Reported stop · ')+esc(b.stop)+'<br>':'')+'<small>Bus '+esc(b.id)+'<br>Position at '+clock(b.time)+'</small>').openOn(map)
 }
 function choose(id){
  const b=shown.find(x=>x.id===id);if(!b)return;
@@ -773,16 +815,16 @@ function render(){
  const status= failure?'Reconnecting':!last?'Connecting':(q?shown.length+' of ':'')+buses.length+(buses.length===1?' bus':' buses');
  $('count').textContent=status;$('count').classList.toggle('warn',!!failure||!last);
  $('subtitle').textContent='AKT · '+(panel.classList.contains('closed')?status:'Live bus map');
- $('stamp').textContent=last?(failure?'Last sync ':'Updated ')+clock(last):'Every 20 s';
- $('message').textContent=failure||(!last?'':!buses.length?'No fresh positions in Kristiansand. Checking every 20 seconds.':!shown.length?'No matching buses.':'');
+ $('stamp').textContent=last?(failure?'Last sync ':'Updated ')+clock(last):'Every 15 s';
+ $('message').textContent=failure||(!last?'':!buses.length?'No fresh positions in Kristiansand. Checking every 15 seconds.':!shown.length?'No matching buses.':'');
  const ids=new Set(shown.map(b=>b.id));
- for(const [id,m] of markers)if(!ids.has(id)){m.remove();markers.delete(id)}
+ for(const [id,m] of markers)if(!ids.has(id)){cancelAnimationFrame(m.frame);m.remove();markers.delete(id)}
  if(selected&&!ids.has(selected))map.closePopup();
  const list=$('list'),scroll=list.scrollTop,frag=document.createDocumentFragment();
  for(const b of shown){
  let m=markers.get(b.id);
  if(!m){m=L.marker(b.pos,{icon:icon(b),title:b.line+' · '+b.dest,riseOnHover:true}).on('click',()=>choose(b.id)).addTo(map);markers.set(b.id,m)}
- else {m.setLatLng(b.pos).setIcon(icon(b));m.getElement().title=b.line+' · '+b.dest}
+ else {moveBus(m,b);m.setIcon(icon(b));m.getElement().title=b.line+' · '+b.dest}
  m.setZIndexOffset(selected===b.id?2000:0);
  const row=document.createElement('button');row.innerHTML=badge(b)+'<span>'+esc(b.dest)+'</span><small>'+Math.max(0,Math.floor((now-b.time)/1000))+'s ago</small>';row.onclick=()=>choose(b.id);
  if(selected===b.id){row.className='active';details(b)}
@@ -799,7 +841,18 @@ async function sync(){
  finally{clearTimeout(timer)}
  render();if(first&&shown.length){fit();first=false}
 }
-fit();sync();setInterval(()=>{if(!document.hidden)sync()},20000);
+const refreshMs=15000;
+let nextRequest=0,pollTimer;
+function poll(){
+ clearTimeout(pollTimer);
+ if(document.hidden)return;
+ if(performance.now()>=nextRequest){
+   nextRequest=performance.now()+refreshMs;
+   sync()
+ }
+ pollTimer=setTimeout(poll,Math.ceil(nextRequest-performance.now()))
+}
+fit();poll();
 setInterval(()=>{if(buses.some(b=>Date.now()-b.time>=120000||b.until<Date.now()))render();else document.querySelectorAll('#list small').forEach((el,i)=>el.textContent=Math.max(0,Math.floor((Date.now()-shown[i].time)/1000))+'s ago')},1000);
-document.addEventListener('visibilitychange',render)
+document.addEventListener('visibilitychange',()=>{render();poll()})
 </script></html>
