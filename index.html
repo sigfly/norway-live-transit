@@ -1,4 +1,4 @@
-<!doctype html><html lang="nb"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Norge · Kollektivtrafikk</title>
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Norway Live Transit</title>
 <style>/* required styles */
 
 .leaflet-pane,
@@ -704,25 +704,25 @@ dialog{border:0;border-radius:18px;width:min(370px,93vw);padding:20px;color:#142
 .leaflet-popup-content{max-height:min(56dvh,465px);overflow-y:auto;line-height:1.42}
 @media(max-width:720px){.leaflet-popup-content{font-size:13px;margin:15px 22px 12px 14px}.leaflet-popup-content strong{margin:4px 0}}
 </style>
-<div id="map" aria-label="Kollektivtrafikk map"></div>
-<button id="backroute" hidden>Tilbake til kjøretøy</button><button id="fit"><svg width="19" height="19" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/><circle cx="12" cy="12" r="3"/></svg>Vis alle treff</button>
-<aside><header><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="2" width="16" height="18" rx="4"/><path d="M4 6h16M4 13h16M7 16.5h2m6 0h2M7 20v3m10-3v3"/></svg><div><h1>Norge</h1><small id="subtitle">Kollektivtrafikk</small></div><button id="toggle" aria-label="Vis eller skjul kjøretøyliste" aria-expanded="true"><svg width="19" height="19" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="2"><path d="m4 13 6-6 6 6"/></svg></button></header>
-<div id="body"><div id="stats" role="status"><span id="count" class="warn">Kobler til</span><span id="stamp">Hvert 15. sek</span></div>
-<label><svg width="17" height="17" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="2"><circle cx="8" cy="8" r="6"/><path d="m13 13 6 6"/></svg><input type="search" id="search" placeholder="Linje, operatør, holdeplass eller ID" aria-label="Filtrer kjøretøy"></label>
-<div id="filters"><select id="provider" aria-label="Datakilde"><option value="">Alle kilder</option></select><select id="mode" aria-label="Transportmiddel"><option value="">Alle typer</option></select></div><div id="timing">
-<label id="timelabel">Rutemessighet<input id="punctual" role="switch" type="checkbox"></label>
-<div id="bands" hidden><div id="keys" aria-label="Filtrer etter ruteavvik i minutter"></div>
-<div id="limitsrow"><button id="range"></button><button id="adjust">Grenser i min</button></div></div></div>
-<dialog id="limits"><form id="settings"><h2>Grenser i minutter</h2>
-<p>«I rute» inkluderer begge grensene. Forsinkelsene over denne grensen deles i tre grupper.</p>
-<label>Foran rute til og med<input id="cut0" type="number" required min="0" max="180"></label>
-<label>Forsinket til og med<input id="cut1" type="number" required min="0" max="180"></label>
-<label>Gul til og med<input id="cut2" type="number" required min="0" max="180"></label>
-<label>Oransje til og med<input id="cut3" type="number" required min="0" max="180"></label>
-<p id="validation" role="alert"></p><button id="reset" type="button">Standard</button><button type="button" id="dismiss">Avbryt</button><button type="submit">Lagre</button></form></dialog>
+<div id="map" aria-label="Live transit map"></div>
+<button id="backroute" hidden>Back to vehicle</button><button id="fit"><svg width="19" height="19" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/><circle cx="12" cy="12" r="3"/></svg>Fit vehicles</button>
+<aside><header><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="2" width="16" height="18" rx="4"/><path d="M4 6h16M4 13h16M7 16.5h2m6 0h2M7 20v3m10-3v3"/></svg><div><h1>Norway</h1><small id="subtitle">Live transit</small></div><button id="toggle" aria-label="Toggle vehicle list" aria-expanded="true"><svg width="19" height="19" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="2"><path d="m4 13 6-6 6 6"/></svg></button></header>
+<div id="body"><div id="stats" role="status"><span id="count" class="warn">Connecting</span><span id="stamp">Every 15 s</span></div>
+<label><svg width="17" height="17" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="2"><circle cx="8" cy="8" r="6"/><path d="m13 13 6 6"/></svg><input type="search" id="search" placeholder="Line, operator, stop or ID" aria-label="Filter vehicles"></label>
+<div id="filters"><select id="provider" aria-label="Data source"><option value="">All sources</option></select><select id="mode" aria-label="Transport mode"><option value="">All modes</option></select></div><div id="timing">
+<label id="timelabel">Punctuality<input id="punctual" role="switch" type="checkbox"></label>
+<div id="bands" hidden><div id="keys" aria-label="Filter by schedule deviation in minutes"></div>
+<div id="limitsrow"><button id="range"></button><button id="adjust">Thresholds</button></div></div></div>
+<dialog id="limits"><form id="settings"><h2>Thresholds in minutes</h2>
+<p>The on-time range includes both limits. Longer delays are shown in yellow, orange or red.</p>
+<label>Early by up to<input id="cut0" type="number" required min="0" max="180"></label>
+<label>Late by up to<input id="cut1" type="number" required min="0" max="180"></label>
+<label>Yellow up to<input id="cut2" type="number" required min="0" max="180"></label>
+<label>Orange up to<input id="cut3" type="number" required min="0" max="180"></label>
+<p id="validation" role="alert"></p><button id="reset" type="button">Defaults</button><button type="button" id="dismiss">Cancel</button><button type="submit">Save</button></form></dialog>
 <p id="message"></p><div id="list"></div>
-<footer><label id="routeControl">Følg rutetrasé<input id="useRoute" type="checkbox" role="switch" checked></label><label id="motion">Bevegelse<select id="playback"><option value="direct">Direkte</option><option value="soft">Myk</option><option value="continuous">Kontinuerlig</option></select></label>
-<div id="delayline"><label for="buffer">Tidsbuffer</label><input id="buffer" type="range" min="15" max="60" step="1" value="20"><output for="buffer" id="seconds">20 s</output></div>Hvert 15. sek · GPS &lt; 2 min · <a href="https://developer.entur.no/open-data/realtime" target="_blank" rel="noopener">Entur</a> · SIRI + GTFS</footer></div></aside>
+<footer><label id="routeControl">Follow route<input id="useRoute" type="checkbox" role="switch" checked></label><label id="motion">Movement<select id="playback"><option value="direct">Direct</option><option value="soft">Smooth</option><option value="continuous">Continuous</option></select></label>
+<div id="delayline"><label for="buffer">Time buffer</label><input id="buffer" type="range" min="15" max="60" step="1" value="20"><output for="buffer" id="seconds">20 s</output></div>Every 15 s · GPS &lt; 2 min · <a href="https://developer.entur.no/open-data/realtime" target="_blank" rel="noopener">Entur</a> · SIRI + GTFS</footer></div></aside>
 <script>/*BSD 2-Clause License
 
 Copyright (c) 2010-2023, Volodymyr Agafonkin
@@ -761,7 +761,7 @@ const area=[[[[9.299467,58.387682],[9.11297,58.277432],[8.942471,58.175814],[8.9
 const $=id=>document.getElementById(id),panel=document.querySelector('aside'),mobile=()=>innerWidth<=720;
 const map=L.map('map',{zoomControl:false,minZoom:3,maxZoom:18,zoomSnap:.25}).setView([64,14],5);
 map.attributionControl.setPrefix(false);
-map.attributionControl.addAttribution('Kart og grenser © <a href="https://www.kartverket.no/">Kartverket</a>');
+map.attributionControl.addAttribution('Map and borders © <a href="https://www.kartverket.no/">Kartverket</a>');
 L.control.zoom({position:'topright'}).addTo(map);
 const tiles=L.tileLayer('https://cache.kartverket.no/v1/wmts/1.0.0/topo/default/webmercator/{z}/{y}/{x}.png',{maxZoom:18 ,maxNativeZoom:17}).addTo(map);
 let errors=0;
@@ -918,7 +918,7 @@ function frame(ms){
 function timing(b){
  if(styleMode!=='continuous')return '';
  const h=tracks.get(b.id),t=Date.now()-lag;
- return !h?.length||t<h[0].time?'Fyller buffer':t>h[h.length-1].time?'Venter på ny posisjon':'Kartet ligger '+lag/1000+' s etter'
+ return !h?.length||t<h[0].time?'Buffering':t>h[h.length-1].time?'Waiting for position':'Map delayed by '+lag/1000+' s'
 }
 const punctual=$('punctual'),bands=$('bands'),palette=['#195cc0','#087744','#facc31','#e66b09','#bd2134','#667482'];
 const defaults=[1,2,5,10];
@@ -940,15 +940,15 @@ function band(d){
  return d< -cuts[0]*60?0:d<=cuts[1]*60?1:d<=cuts[2]*60?2:d<=cuts[3]*60?3:4
 }
 function deviation(d){
- if(!Number.isFinite(d))return 'Avvik ukjent';
- if(!d)return 'I rute · 0 sek';
+ if(!Number.isFinite(d))return 'Delay unknown';
+ if(!d)return 'On time · 0 s';
  const n=Math.abs(d);
- return (n>=60?Math.floor(n/60)+' min ':'')+(n%60||n<60?n%60+' sek ':'')+(d<0?'foran rute':'forsinket')
+ return (n>=60?Math.floor(n/60)+' min ':'')+(n%60||n<60?n%60+' s ':'')+(d<0?'early':'late')
 }
 function legend(pool){
  bands.hidden=!punctual.checked;
  if(bands.hidden)return;
- const [a,b,c,d]=cuts,labels=['Foran > '+a,'I rute','+'+b+'–'+c,'+'+c+'–'+d,'Over '+d,'Ukjent'];
+ const [a,b,c,d]=cuts,labels=['Early > '+a,'On time','+'+b+'–'+c,'+'+c+'–'+d,'Over '+d,'Unknown'];
  const counts=labels.map(()=>0);pool.forEach(v=>counts[v.band]++);
  $('keys').replaceChildren(...labels.map((label,i)=>{
   const btn=document.createElement('button');
@@ -957,7 +957,7 @@ function legend(pool){
   btn.onclick=()=>{filter=filter===String(i)?'':String(i);change()};
   return btn
  }));
- $('range').textContent=filter===''?'I rute fra −'+a+' til +'+b+' min':'Vis alle avvik ×';
+ $('range').textContent=filter===''?'On time from −'+a+' to +'+b+' min':'Show all ×';
  $('range').disabled=filter==='';
 }
 $('range').onclick=()=>{filter='';change()};
@@ -969,7 +969,7 @@ $('dismiss').onclick=()=>$('limits').close();
 $('settings').onsubmit=e=>{
  e.preventDefault();
  const vals=defaults.map((_,i)=>$('cut'+i).valueAsNumber);
- if(!valid(vals)){$('validation').textContent='Grensene for forsinkelse må være stigende.';return}
+ if(!valid(vals)){$('validation').textContent='Delay thresholds must increase.';return}
  cuts=vals;save();$('limits').close();change()
 };
 function ring(cell){
@@ -998,8 +998,8 @@ function decodeRoute(encoded){
  function delta(){
   let n=0,c,s=0;
   do{
-   if(i>=encoded.length||s>30)throw Error('Ugyldig trasé');
-   c=encoded.charCodeAt(i++)-63;if(c<0||c>63)throw Error('Ugyldig punkt');
+   if(i>=encoded.length||s>30)throw Error('Invalid route');
+   c=encoded.charCodeAt(i++)-63;if(c<0||c>63)throw Error('Invalid point');
    n+=(c&31)*2**s;s+=5
   }while(c>=32);
   return n&1?-(n+1)/2:n/2
@@ -1095,15 +1095,15 @@ function updateStops(b,el){
  el.dataset.key=key;el.replaceChildren();
  if(!ends)return;
  if(!ends.reported&&ends.from&&ends.from===ends.to){
-  const ring=document.createElement('span');ring.textContent='Rundtur';ring.style.gridColumn='1 / -1';el.append(ring)
+  const ring=document.createElement('span');ring.textContent='Loop service';ring.style.gridColumn='1 / -1';el.append(ring)
  }
- for(const [tag,name] of [['Fra',ends.from],['Til',ends.to]]){
+ for(const [tag,name] of [['From',ends.from],['To',ends.to]]){
   if(!name)continue;
   const label=document.createElement('span'),place=document.createElement('b');
   label.textContent=tag;place.textContent=name;el.append(label,place)
  }
- if(ends.reported)el.title='Oppgitt i sanntidsmeldingen';
- else el.title='Første og siste holdeplass i rutetabellen'
+ if(ends.reported)el.title='Reported in the live feed';
+ else el.title='First and last scheduled stops'
  if(map.hasLayer(popup))popup.update()
 }
 function routeStatus(){
@@ -1119,18 +1119,18 @@ function routeStatus(){
  }
  const el=$('routeStatus');
  if(!el||!b)return;
- let text='GPS · ingen tur-ID';
- if(!useRoute.checked)text='GPS · trasé av';
+ let text='GPS · no trip ID';
+ if(!useRoute.checked)text='GPS · route off';
  else if(eligible(b)){
-  if(!r)text=entry?.until>Date.now()?'GPS · trasé utilgjengelig':'GPS · henter trasé';
-  else if(styleMode==='direct')text='GPS · planlagt trasé i blått';
+  if(!r)text=entry?.until>Date.now()?'GPS · route unavailable':'GPS · loading route';
+  else if(styleMode==='direct')text='GPS · planned route in blue';
   else {
    const h=tracks.get(b.id);
    const match=styleMode==='continuous'?sample(b,Date.now()).routed:h?.length>1&&pair(r,h[h.length-2],h[h.length-1],b.mode);
-   text=match?'Følger planlagt trasé':h?.length<2?'Trasé klar · venter på GPS':'GPS · planlagt trasé i blått'
+   text=match?'Following planned route':h?.length<2?'Route ready · waiting for GPS':'GPS · planned route in blue'
   }
  }
- if(r&&!candidates(r,b).length)text='GPS utenfor planlagt trasé';
+ if(r&&!candidates(r,b).length)text='GPS outside planned route';
  if(el.textContent!==text)el.textContent=text;
  const st=$('stations'),full=$('fullroute');
  updateStops(b,st);
@@ -1174,7 +1174,7 @@ async function loadRoutes(){
   const res=await fetch('https://api.entur.io/journey-planner/v3/graphql',{method:'POST',headers:{'Content-Type':'application/json','ET-Client-Name':'norway-transitmap'},body:JSON.stringify({query}),signal:controller.signal});
   if(res.status===429)after=Date.now()+Math.max(60,Number(res.headers.get('Retry-After'))||0)*1000;
   if(!res.ok)throw Error('HTTP '+res.status);
-  const data=(await res.json()).data;if(!data)throw Error('Ingen data');
+  const data=(await res.json()).data;if(!data)throw Error('No data');
   ids.forEach((id,i)=>{
    const item=data['j'+i],trip=item?.serviceJourney||item;let route=null,stops=null;
    try{if(item?.id===id){
@@ -1204,10 +1204,10 @@ useRoute.onchange=()=>{overview(false);
  try{localStorage.setItem('no.route',useRoute.checked?'on':'off')}catch{}
  draw();scheduleRoutes(0)
 };
-const names={RUT:'Ruter · ingen posisjoner',SJN:'SJ Nord',AKT:'Agder · AKT',ATB:'Trøndelag · AtB',BRA:'Buskerud · Brakar',FIN:'Finnmark · Snelandia',FLT:'Flytoget',GOA:'Go-Ahead',INN:'Innlandstrafikk',KOL:'Rogaland · Kolumbus',MOR:'Møre og Romsdal · FRAM',NBU:'Connect Bus Flybuss',NOR:'Nordland',NSB:'Vy',OST:'Østfold',SKY:'Vestland · Skyss',TEL:'Telemark · Farte',TRO:'Troms',VKT:'Vestfold · VKT',VOT:'Vestfold og Telemark',VYB:'Vy Buss (SE)',VYG:'Vy tog',VYX:'Vy Buss (NO)'};
+const names={RUT:'Ruter · no positions',SJN:'SJ Nord',AKT:'Agder · AKT',ATB:'Trøndelag · AtB',BRA:'Buskerud · Brakar',FIN:'Finnmark · Snelandia',FLT:'Flytoget',GOA:'Go-Ahead',INN:'Innlandstrafikk',KOL:'Rogaland · Kolumbus',MOR:'Møre og Romsdal · FRAM',NBU:'Connect Bus Flybuss',NOR:'Nordland',NSB:'Vy',OST:'Østfold',SKY:'Vestland · Skyss',TEL:'Telemark · Farte',TRO:'Troms',VKT:'Vestfold · VKT',VOT:'Vestfold og Telemark',VYB:'Vy Buss (SE)',VYG:'Vy rail',VYX:'Vy Buss (NO)'};
 const operators=c=>names[c]||c;
 const colors={Bus:'#007569',Rail:'#154fb2',Ferry:'#087398',Tram:'#883fa3',Metro:'#ab460e',Other:'#485b76'};
-function modeName(m){return ({Rail:'Tog',Bus:'Buss',Tram:'Trikk',Metro:'T-bane',Ferry:'Båt',Other:'Annet'})[m]||m}
+function modeName(m){return ({Rail:'Train',Bus:'Bus',Tram:'Tram',Metro:'Metro',Ferry:'Ferry',Other:'Other'})[m]||m}
 function modeOf(b){
  const m=b.mode?.toLowerCase();
  return ({rail:'Rail',train:'Rail',bus:'Bus',coach:'Bus',tram:'Tram',ferry:'Ferry',water:'Ferry',metro:'Metro',underground:'Metro',lightRail:'Tram',lightrail:'Tram'})[m]||
@@ -1245,7 +1245,7 @@ function norwegian([y,x]){
  return ok&&!area.some(([, ...holes])=>holes.some(h=>inside([y,x],h)))
 }
 const sources=[{name:'SIRI VM',path:'rest/vm?maxSize=20000',rows:[]},{name:'GTFS-RT',path:'gtfs-rt/vehicle-positions',rows:[]}];
-const collator=new Intl.Collator('nb',{numeric:true});
+const collator=new Intl.Collator('en',{numeric:true});
 function fresh(b,now){return now-b.time<120000&&b.time<=now+30000&&!(b.until<now)}
 function merge(now){
  const vehicles=new Map(),aliases=new Map();
@@ -1273,7 +1273,7 @@ function merge(now){
   const dead=b.journey.includes(':DeadRun:'),short=b.lineRef.split(':').pop();
   b.line=dead?'—':b.line||(short.length<=9&&short)||b.code;
   const trainNo=b.mode==='Rail'&&b.code!=='FLT'&&b.journey?.match(/:(?:Dated)?ServiceJourney:(\d+)(?:_|-)/)?.[1];
-  b.dest=dead?'Tomkjøring':b.dest||(trainNo?'Tog '+trainNo+' · '+operators(b.code):operators(b.code));
+  b.dest=dead?'Out of service':b.dest||(trainNo?'Train '+trainNo+' · '+operators(b.code):operators(b.code));
   if(dead)b.delay=null;
   b.band=band(b.delay);b.ink=punctual.checked&&[2,3].includes(b.band)?'#142840':'white';
   b.color=punctual.checked?palette[b.band]:dead?'#56657b':colors[b.mode]||colors.Other;
@@ -1299,12 +1299,12 @@ function updateFilters(){
   counts.set(b.code,(counts.get(b.code)||0)+1);
   if(!provider.value||provider.value===b.code)modes.set(b.mode,(modes.get(b.mode)||0)+1)
  }
- options(provider,counts,'Alle kilder',k=>names[k]?k+' · '+names[k].replace(' · '+k,''):k);
- options(mode,modes,'Alle typer',modeName)
+ options(provider,counts,'All sources',k=>names[k]?k+' · '+names[k].replace(' · '+k,''):k);
+ options(mode,modes,'All modes',modeName)
 }
 function details(b){
  const point=markers.get(b.id)?.getLatLng()||b.pos;
- const card=document.createElement('div');card.innerHTML=badge(b)+' <b>'+esc(modeName(b.mode))+'</b><strong>'+(b.mode==='Bus'&&b.endName?'Retning · ':'')+esc(b.dest)+'</strong><div class="deviation" style="--dot:'+palette[b.band]+'">'+deviation(b.delay)+'</div>'+esc(b.code)+' · '+esc(operators(b.code))+'<br>'+(b.stop?(b.at?'Ved ':'Meldt stopp · ')+esc(b.stop)+'<br>':'')+'<div id="stations"></div><small>Kjøretøy '+esc(b.ref)+'<br>'+esc(b.feed)+' · GPS '+clock(b.time)+'<br><span id="playtime">'+timing(b)+'</span><span id="routeStatus"></span></small><button id="fullroute" hidden>Vis hele traséen</button>';popup.setLatLng(point).setContent(card);
+ const card=document.createElement('div');card.innerHTML=badge(b)+' <b>'+esc(modeName(b.mode))+'</b><strong>'+(b.mode==='Bus'&&b.endName?'Towards · ':'')+esc(b.dest)+'</strong><div class="deviation" style="--dot:'+palette[b.band]+'">'+deviation(b.delay)+'</div>'+esc(b.code)+' · '+esc(operators(b.code))+'<br>'+(b.stop?(b.at?'At ':'Reported stop · ')+esc(b.stop)+'<br>':'')+'<div id="stations"></div><small>Vehicle '+esc(b.ref)+'<br>'+esc(b.feed)+' · GPS '+clock(b.time)+'<br><span id="playtime">'+timing(b)+'</span><span id="routeStatus"></span></small><button id="fullroute" hidden>Show full route</button>';popup.setLatLng(point).setContent(card);
  if(!map.hasLayer(popup))popup.openOn(map);routeStatus()
 }
 function choose(id){overview(false);
@@ -1355,7 +1355,7 @@ function draw(){
  for(const bucket of cells.values())for(const {cell,center} of bucket){
   if(cell.length===1){visible.push(cell[0]);continue}
   const points=cell.map(displayed),size=cell.length>=100?44:36;
-  const cluster=L.marker(map.unproject(center),{title:cell.length+' kjøretøy · Zoom inn',icon:L.divIcon({className:'cluster',iconSize:[size,size],html:String(cell.length)})}).addTo(groups).on('click',()=>{
+  const cluster=L.marker(map.unproject(center),{title:cell.length+' vehicles · Zoom in',icon:L.divIcon({className:'cluster',iconSize:[size,size],html:String(cell.length)})}).addTo(groups).on('click',()=>{
    if(mobile())collapse(true);
    fit(points,Math.min(15,z+4))
   });if(punctual.checked)cluster.getElement().style.cssText+=';'+ring(cell)
@@ -1372,7 +1372,7 @@ function draw(){
  scheduleRoutes()
 }
 map.on('moveend',draw);
-function age(b){return Math.max(0,Math.floor((Date.now()-b.time)/1000))+' s siden'}
+function age(b){return Math.max(0,Math.floor((Date.now()-b.time)/1000))+' s ago'}
 function rows(){
  const scroll=list.scrollTop,frag=document.createDocumentFragment();
  for(const b of shown.slice(0,limit)){
@@ -1381,17 +1381,17 @@ function rows(){
   frag.append(row)
  }
  if(shown.length>limit){
-  const more=document.createElement('button');more.textContent='Vis flere kjøretøy ('+(shown.length-limit)+')';more.onclick=()=>{limit+=80;rows()};frag.append(more)
+  const more=document.createElement('button');more.textContent='Show more vehicles ('+(shown.length-limit)+')';more.onclick=()=>{limit+=80;rows()};frag.append(more)
  }
  list.replaceChildren(frag);list.scrollTop=scroll
 }
 function statusText(){
  const last=Math.max(...sources.map(s=>s.last||0)),failed=sources.filter(s=>s.error),partial=sources.some(s=>s.partial);
- const status=last?shown.length.toLocaleString('en')+(' kjøretøy'):failed.length===2?'Kobler til igjen':'Kobler til';
+ const status=last?shown.length.toLocaleString('en')+(shown.length===1?' vehicle':' vehicles'):failed.length===2?'Reconnecting':'Connecting';
  $('count').textContent=status;$('count').classList.toggle('warn',!!failed.length||!last||partial);
- $('subtitle').textContent=panel.classList.contains('closed')?status+(styleMode==='continuous'?' · '+lag/1000+' s buffer':''):'Sanntid · '+new Set(fleet.map(b=>b.code)).size+' aktive kilder';
- $('stamp').textContent=last?(failed.length===2?'Sist hentet ':'Oppdatert ')+clock(last):'Hvert 15. sek';
- $('message').textContent=(provider.value==='RUT'||$('search').value.trim().toLowerCase()==='ruter')&&!fleet.some(b=>b.code==='RUT')?'Entur har ingen åpne GPS-posisjoner for Ruter i Oslo og Akershus. Dette gjelder også lokalbussene i Eidsvoll.':failed.length?failed.map(s=>s.name+' utilgjengelig'+s.error).join(' · ')+'. Prøver igjen.':partial?'Delvis SIRI-dekning.':!last||shown.length?'':fleet.length?'Ingen kjøretøy passer filtrene.':'Ingen ferske posisjoner i Norge.'
+ $('subtitle').textContent=panel.classList.contains('closed')?status+(styleMode==='continuous'?' · '+lag/1000+' s buffer':''):'Live · '+new Set(fleet.map(b=>b.code)).size+' active sources';
+ $('stamp').textContent=last?(failed.length===2?'Last sync ':'Updated ')+clock(last):'Every 15 s';
+ $('message').textContent=(provider.value==='RUT'||$('search').value.trim().toLowerCase()==='ruter')&&!fleet.some(b=>b.code==='RUT')?'Entur does not provide live Ruter positions for Oslo and Akershus, including local buses in Eidsvoll.':failed.length?failed.map(s=>s.name+' unavailable'+s.error).join(' · ')+'. Retrying.':partial?'Partial SIRI coverage.':!last||shown.length?'':fleet.length?'No vehicles match the filters.':'No recent positions in Norway.'
 }
 function render(){
  fleet=merge(Date.now());remember(fleet,Date.now());updateFilters();

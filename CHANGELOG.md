@@ -1,0 +1,15 @@
+# Revision history
+
+Revisions appear newest first. Each entry corresponds to a Git commit.
+
+| Revision | Changes |
+| --- | --- |
+| 9 | English interface, usage guide and revision history |
+| 8 | First and last scheduled stops, reported endpoints and loop services |
+| 7 | Dated train journeys, train numbers and full-route overview |
+| 6 | Planned route geometry, path matching and GPS fallback |
+| 5 | Continuous animation with a 15–60 second playback buffer |
+| 4 | Schedule deviation, color filters and adjustable thresholds |
+| 3 | Nationwide coverage, SIRI VM and GTFS Realtime merging, source filters and clustering |
+| 2 | 15-second polling and optional smooth movement |
+| 1 | Initial Kristiansand map for AKT buses |
