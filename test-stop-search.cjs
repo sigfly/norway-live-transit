@@ -1,0 +1,22 @@
+const assert=require('node:assert/strict');
+const html=require('node:fs').readFileSync('index.html','utf8');
+const logic=html.slice(html.indexOf('const busModes='),html.indexOf('const stopSearch='));
+const choices=new Function(logic+';return stopChoices')();
+const place={id:'NSR:StopPlace:58844',name:'Eidsvoll stasjon',locality:'Eidsvoll',county:'Akershus'};
+const feature=fields=>({geometry:{coordinates:[11.247,60.33]},properties:{...place,...fields}});
+const hub=feature({mode:[{rail:null},{bus:null},{bus:'localBus'}]});
+const boards=choices([hub,hub]);
+assert.deepEqual(boards.map(b=>b.rail),[true,false]);
+assert.equal(boards[0].region,'Eidsvoll, Akershus');
+assert.deepEqual(boards[0].place,{id:place.id,name:place.name,longitude:11.247,latitude:60.33});
+assert.equal(boards[1].replacement,false);
+const oslo=feature({mode:[{rail:null},{bus:'railReplacementBus'}],locality:'Oslo',county:'Oslo'});
+assert.equal(choices([oslo])[1].replacement,true);
+assert.equal(choices([oslo])[0].region,'Oslo');
+const bus=feature({category:['onstreetBus','onstreetBus','metroStation']});
+const train=feature({category:['railStation']});
+assert.deepEqual(choices([bus,train]).map(b=>b.rail),[false,true]);
+assert.equal(choices([bus,feature({id:'NSR:StopPlace:2',mode:[{coach:null}]})]).length,2);
+assert.deepEqual(choices([null,{},feature({category:['ferryStop']}),feature({id:'address',category:['busStation']}),
+ {...bus,geometry:{coordinates:[12]}}]),[]);
+console.log('Stop search checks passed');

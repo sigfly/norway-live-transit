@@ -4,6 +4,7 @@ Revisions appear newest first. Each entry corresponds to a Git commit.
 
 | Revision | Changes |
 | --- | --- |
+| 21 | Search Norwegian stops by name and open bus or train departures independently of live vehicle filters |
 | 20 | Clarify in English and Norwegian that the search field filters live vehicles |
 | 19 | Turn departure countdowns red at zero and keep rows visible through −01:00 |
 | 18 | Save up to nine favorite departure boards and switch the interface between English and Norwegian Bokmål |

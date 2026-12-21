@@ -1,6 +1,6 @@
 # Norway Live Transit
 
-An interactive map of recent public transport positions in Norway. Filter live vehicles by line, operator or vehicle ID. A stop name can match a vehicle’s reported stop or known endpoints. To see departures for a stop, select it on the map or in **Favorite locations**.
+An interactive map of recent public transport positions in Norway. Filter live vehicles or search for bus stops and train stations by name to see their departure boards.
 
 ## Run the map
 
@@ -12,6 +12,8 @@ Choose **English** or **Norsk** in the map panel to switch between English and N
 
 Open **App info** at the top of the map for a three-step walkthrough and eight expandable topics. The color legend reflects your saved punctuality thresholds.
 
+- **Vehicles** filters live vehicles by line, operator or vehicle ID. A stop name can also match a vehicle’s reported stop or known endpoints.
+- **Stops** searches across Norway as you type, independently of vehicle filters and map zoom. Select a result to open its departure board. Train and bus results have separate icons and include the municipality when available. Use the arrow keys to move through the results and Enter to open one. Switching tabs preserves both search fields.
 - **Punctuality** colors vehicles by schedule deviation. Select a color to filter, or change the thresholds in minutes. Gray means no usable delay was reported.
 - **Follow route** loads planned paths for selected vehicles and nearby vehicles when zoomed in. Use **Show full route** for the entire journey.
 - **Estimated speed** appears in the vehicle popup. Enable **Map speed** to add labels to individual markers. Estimates use matched route distance or straight-line GPS distance over 2–60 seconds. Movement under 7 metres counts as zero. Direct and Smooth use the latest pair until the last fix is 45 seconds old. Continuous uses the displayed segment and hides speed while waiting.
@@ -19,7 +21,7 @@ Open **App info** at the top of the map for a three-step walkthrough and eight e
 
 ## Departures
 
-Zoom in to level 14 or closer and select a round bus or train sign. The map loads stops independently of vehicle filters and live GPS coverage. Use **Hide stops** to clear the signs, or **Show stops** to restore them.
+Search under **Stops**, or zoom in to level 14 or closer and select a round bus or train sign. The map loads stops independently of vehicle filters and live GPS coverage. Use **Hide stops** to clear the signs, or **Show stops** to restore them.
 
 When opened from the map, the board starts in the direction of the next expected departure. **Change direction** switches to the other side when service is available. **Map** or Escape returns to the map.
 
@@ -37,6 +39,8 @@ Tap the **star** on the board to save a location and its current direction. Open
 Run `node test-departures.cjs` to check ordering, direction grouping, via stops, countdowns and vehicle matching. Run `node test-favorites.cjs` to check favorite storage, limits and duplicate handling.
 
 ## Data and limitations
+
+The **Stops** tab sends the search text to [Entur Geocoder](https://developer.entur.org/pages-geocoder-api/) after a short typing pause. It displays bus and train boards from up to 20 matching locations. If a name is common, add the municipality to narrow the results. Run `node test-stop-search.cjs` to check how search results are matched to transport modes.
 
 The [Norwegian SIRI-VM profile](https://entur.atlassian.net/wiki/spaces/PUBLIC/pages/637370425/) defines MonitoredCall as the previous or current stop. The popup reads StopPointName and VehicleAtStop from that record. The app matches the reported quay to the ordered journey stops. When a usable SIRI match is missing, it can use a GTFS-RT stop ID with stop sequence and status. Ambiguous matches leave neighbouring stops hidden. Next scheduled is a planned call and can be skipped. Stop information follows the live report even during delayed playback. These fields do not indicate passenger stop requests.
 
