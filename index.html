@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Norway Live Transit · v19</title>
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Norway Live Transit · v20</title>
 <style>/* required styles */
 
 .leaflet-pane,
@@ -868,15 +868,15 @@ aside header{gap:8px;padding-inline:14px}aside header>div{flex:1;min-width:0}#su
 @media(max-width:370px){#language{max-width:70px}aside header>svg{display:none}.boardBar button{padding-inline:7px}}
 </style>
 <dialog id="guide" aria-labelledby="guideTitle">
-<div class="guideHead"><div><small>Norway Live Transit · Revision 19</small><h2 id="guideTitle">App info</h2></div><button id="closeGuide" autofocus>Close</button></div>
+<div class="guideHead"><div><small>Norway Live Transit · Revision 20</small><h2 id="guideTitle">App info</h2></div><button id="closeGuide" autofocus>Close</button></div>
 <div class="guideBody" tabindex="0" aria-label="Using the map">
 <section><h3 data-nb="Finn et kjøretøy i tre trinn">Find a vehicle in three steps</h3>
-<ol><li data-nb="Velg en kilde som <b>AKT</b>, eller søk etter linje, operatør, stoppested eller kjøretøy-ID.">Pick a source such as <b>AKT</b>, or search for a line, operator, known stop or vehicle ID.</li>
+<ol><li data-nb="Velg en kilde som <b>AKT</b>, eller filtrer kjøretøy etter linje, operatør eller kjøretøy-ID.">Pick a source such as <b>AKT</b>, or filter vehicles by line, operator or vehicle ID.</li>
 <li data-nb="Trykk på en sirkel med tall for å zoome inn. Velg en linje på kartet eller i listen for å se detaljer.">Tap a numbered circle to zoom in. Tap a line marker or a list entry to open the vehicle details.</li>
 <li data-nb="Velg <b>Vis hele ruten</b> når knappen er tilgjengelig. Trykk på <b>Tilbake til kjøretøy</b> for å gå tilbake.">Choose <b>Show full route</b> when available. Use <b>Back to vehicle</b> to return.</li></ol></section>
 <details><summary data-nb="Kart, søk og filtre">Map, search and filters</summary>
 <p data-nb="Dra for å flytte kartet. Zoom med to fingre, rullehjulet eller + og −. Trykk på pilen ved Norge for å skjule listen. Innstillingene beholdes når du åpner den igjen.">Drag to pan. Pinch, scroll or use + and − to zoom. Tap the chevron beside Norway to hide the list. The controls stay available when you reopen it.</p>
-<p data-nb="Kombiner kilde, transportmiddel og søkeord. Prøv <b>Vy</b> og <b>Tog</b>. Søket bruker kjente stoppesteder for hvert kjøretøy, inkludert endesteder som er hentet. Det dekker ikke alle stopp på ruten.">Combine a source, transport mode and search terms to narrow the list. Try <b>Vy</b> with <b>Train</b>. Search uses the stop names available for each vehicle, including endpoints already loaded. It does not search every stop along a route.</p>
+<p data-nb="Kombiner kilde, transportmiddel og søkeord. Prøv <b>Vy</b> og <b>Tog</b>. Søket viser bare kjøretøy. Et stedsnavn kan gi treff på kjøretøy som har meldt inn stedet. For å se avganger må du velge stoppestedet på kartet eller i <b>Favorittsteder</b>.">Combine a source, transport mode and search terms to narrow the list. Try <b>Vy</b> with <b>Train</b>. Search results show only vehicles. A stop name can match a vehicle’s reported stop or known endpoints. To see departures, select the stop on the map or in <b>Favorite locations</b>.</p>
 <p data-nb="Antallet inkluderer kjøretøy utenfor kartutsnittet. Trykk på <b>Vis kjøretøy</b> for å se alle treffene. Tøm søkefeltet og velg <b>Alle kilder</b> og <b>Alle typer</b> for å utvide søket. Trykk på en valgt farge igjen for å fjerne punktlighetsfilteret.">The count covers all matching vehicles, even those outside the view. <b>Fit vehicles</b> brings them into view. Clear the search and return the menus to <b>All sources</b> and <b>All modes</b> to broaden your results. If a punctuality filter is active, tap it again to clear it.</p>
 <p data-nb="Fargene viser vanligvis transportmiddel. Pilen viser kjøreretningen når den er kjent. En sirkel med tall samler kjøretøy i nærheten av hverandre. Zoom inn for å se hver linje.">By default, colors identify transport modes. The arrow shows the direction of travel when known. A numbered circle groups nearby vehicles. Zoom in to see individual lines.</p></details>
 <details><summary data-nb="Buss- og togavganger">Bus and train departures</summary>
@@ -950,7 +950,7 @@ aside header{gap:8px;padding-inline:14px}aside header>div{flex:1;min-width:0}#su
  <div id="favoriteList"></div>
  <div id="storageNote" hidden>Storage unavailable. Favorites last only while this page is open.</div>
 </dialog>
-<button id="infoBtn" aria-haspopup="dialog" aria-controls="guide"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10" cy="10" r="8.3"/><path d="M10 9v5m0-9v2"/></svg>App info <span aria-hidden="true">v19</span></button><button id="backroute" hidden>Back to vehicle</button><button id="fit"><svg width="19" height="19" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/><circle cx="12" cy="12" r="3"/></svg>Fit vehicles</button>
+<button id="infoBtn" aria-haspopup="dialog" aria-controls="guide"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10" cy="10" r="8.3"/><path d="M10 9v5m0-9v2"/></svg>App info <span aria-hidden="true">v20</span></button><button id="backroute" hidden>Back to vehicle</button><button id="fit"><svg width="19" height="19" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/><circle cx="12" cy="12" r="3"/></svg>Fit vehicles</button>
 <aside>
 <div id="boardReturn" hidden>
  <button id="backBoard"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>Back to departures</button>
@@ -958,7 +958,7 @@ aside header{gap:8px;padding-inline:14px}aside header>div{flex:1;min-width:0}#su
 </div>
 <header><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="2" width="16" height="18" rx="4"/><path d="M4 6h16M4 13h16M7 16.5h2m6 0h2M7 20v3m10-3v3"/></svg><div><h1>Norway</h1><small id="subtitle">Live transit</small></div><select id="language" aria-label="Language"><option lang="en" value="en">English</option><option lang="nb" value="nb">Norsk</option></select><button id="toggle" aria-label="Toggle vehicle list" aria-expanded="true"><svg width="19" height="19" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="2"><path d="m4 13 6-6 6 6"/></svg></button></header>
 <div id="body"><div id="stats" role="status"><span id="count" class="warn">Connecting</span><span id="stamp">Every 15 s</span></div>
-<label><svg width="17" height="17" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="2"><circle cx="8" cy="8" r="6"/><path d="m13 13 6 6"/></svg><input type="search" id="search" placeholder="Line, operator, stop or ID" aria-label="Filter vehicles"></label>
+<label><svg width="17" height="17" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="2"><circle cx="8" cy="8" r="6"/><path d="m13 13 6 6"/></svg><input type="search" id="search" placeholder="Filter live vehicles" aria-label="Filter vehicles" title="Filter vehicles by line, operator or vehicle ID"></label>
 <div id="filters"><select id="provider" aria-label="Data source"><option value="">All sources</option></select><select id="mode" aria-label="Transport mode"><option value="">All modes</option></select></div><div id="timing">
 <label id="timelabel">Punctuality<input id="punctual" role="switch" type="checkbox"></label>
 <div id="bands" hidden><div id="keys" aria-label="Filter by schedule deviation in minutes"></div>
@@ -1032,7 +1032,8 @@ const bokmal={
  "Back to vehicle":"Tilbake til kjøretøy",
  "Back to departures":"Tilbake til avganger",
  "Dismiss return to departures":"Skjul snarveien til avgangstavlen",
- "Line, operator, stop or ID":"Linje, operatør, stopp eller ID",
+ "Filter live vehicles":"Filtrer kjøretøy",
+ "Filter vehicles by line, operator or vehicle ID":"Filtrer kjøretøy etter linje, operatør eller kjøretøy-ID",
  "Filter vehicles":"Filtrer kjøretøy",
  "Data source":"Datakilde",
  "Transport mode":"Transportmiddel",
@@ -1152,7 +1153,7 @@ const bokmal={
  "Journey Planner":"Reiseplanlegger",
  "Map and borders":"Kart og grenser",
  "OpenStreetMap contributors":"Bidragsytere til OpenStreetMap",
- "Norway Live Transit · Revision 19":"Kollektivtrafikk i Norge · Versjon 19"
+ "Norway Live Transit · Revision 20":"Kollektivtrafikk i Norge · Versjon 20"
 };
 function translate(en){return norwegianUI&&Object.hasOwn(bokmal,en)?bokmal[en]:en}
 // Capture only the original UI, before Leaflet and the transit feeds add place names.
@@ -1176,7 +1177,7 @@ for(const el of document.querySelectorAll('body *:not(script,style)')){
 function translatePage(){
  document.documentElement.lang=norwegianUI?'nb':'en';
  $('language').value=document.documentElement.lang;
- document.title=norwegianUI?'Kollektivtrafikk i Norge · v19':'Norway Live Transit · v19';
+ document.title=norwegianUI?'Kollektivtrafikk i Norge · v20':'Norway Live Transit · v20';
  for(const apply of translateUI)apply()
 }
 translatePage();

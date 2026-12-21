@@ -4,6 +4,7 @@ Revisions appear newest first. Each entry corresponds to a Git commit.
 
 | Revision | Changes |
 | --- | --- |
+| 20 | Clarify in English and Norwegian that the search field filters live vehicles |
 | 19 | Turn departure countdowns red at zero and keep rows visible through −01:00 |
 | 18 | Save up to nine favorite departure boards and switch the interface between English and Norwegian Bokmål |
 | 17 | Open the matching live vehicle from pinned departure rows and return to the same stop and direction |

@@ -1,6 +1,6 @@
 # Norway Live Transit
 
-An interactive map of recent public transport positions in Norway. Search by line, operator, stop or vehicle ID. Select a vehicle to see its reported delay, endpoints and planned route when available.
+An interactive map of recent public transport positions in Norway. Filter live vehicles by line, operator or vehicle ID. A stop name can match a vehicle’s reported stop or known endpoints. To see departures for a stop, select it on the map or in **Favorite locations**.
 
 ## Run the map
 
