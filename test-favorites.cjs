@@ -1,0 +1,16 @@
+const assert=require('node:assert/strict');
+const html=require('node:fs').readFileSync('index.html','utf8');
+const logic=html.slice(html.indexOf('const favoriteKey='),html.indexOf('let favorites='));
+const {parseFavorites,favoriteIndex}=new Function(logic+';return {parseFavorites,favoriteIndex}')();
+const place={id:'NSR:StopPlace:1',name:'Eidsvoll stasjon',latitude:60.33,longitude:11.25};
+const bus={place,rail:false,axis:{firstQuay:'NSR:Quay:123'},side:1};
+const train={place,rail:true,axis:'y',side:0};
+const load=items=>parseFavorites(JSON.stringify(items));
+assert.deepEqual(parseFavorites('invalid JSON'),[]);
+assert.deepEqual(load([null,{},bus,{...bus,side:0},train]),[bus,train]);
+assert.deepEqual(load([{...train,axis:'invalid'}]),[{place,rail:true}]);
+assert.deepEqual(load([{...bus,place:{...place,latitude:null}}]),[]);
+assert.equal(favoriteIndex([bus,train],{...train,side:1}),1);
+const stops=Array.from({length:10},(_,i)=>({...bus,place:{...place,id:'NSR:StopPlace:'+i}}));
+assert.deepEqual(load(stops),stops.slice(0,9));
+console.log('Favorite checks passed');

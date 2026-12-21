@@ -2,8 +2,10 @@ const assert=require('node:assert/strict');
 const source=require('node:fs').readFileSync('index.html','utf8');
 const logic=source.slice(source.indexOf('function viaStops('),source.indexOf("const board=$('board')"));
 const fresh=source.slice(source.indexOf('function fresh('),source.indexOf('function merge('));
-const {departureRows,splitDirections,directionText,countdown,matchDeparture}=new Function(fresh+logic+
- ';return {departureRows,splitDirections,directionText,countdown,matchDeparture}')();
+const language=source.slice(source.indexOf('const bokmal='),source.indexOf('// Capture only the original UI'));
+const load=new Function('norwegianUI',language+fresh+logic+
+ ';return {departureRows,splitDirections,directionText,countdown,matchDeparture}');
+const {departureRows,splitDirections,directionText,countdown,matchDeparture}=load(false);
 
 const now=Date.parse('2026-01-01T23:55:00+01:00');
 const at=seconds=>new Date(now+seconds*1000).toISOString();
@@ -35,6 +37,7 @@ const rail=splitDirections(rows,true);
 assert.equal(rail.axis,'y');
 assert.deepEqual(rail.groups.map(g=>g.length),[2,1]);
 assert.match(directionText(rail.groups[1],rail.axis,1),/Southbound/);
+assert.match(load(true).directionText(rail.groups[1],rail.axis,1),/^Sørover · Mot Last$/);
 
 const short=call(90);
 short.serviceJourneyEstimatedCalls.next=short.serviceJourneyEstimatedCalls.next.slice(-1);

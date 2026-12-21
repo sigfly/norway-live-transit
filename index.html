@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Norway Live Transit · v17</title>
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Norway Live Transit · v18</title>
 <style>/* required styles */
 
 .leaflet-pane,
@@ -838,53 +838,83 @@ aside header{gap:8px;padding-inline:14px}aside header>div{flex:1;min-width:0}#su
 @media(max-height:510px){.boardTop{font-size:20px}.boardBar{font-size:12px}#direction{font-size:12px}.boardFoot{padding-block:2px}}
 @media(min-width:520px) and (max-height:510px){.boardBar{flex-wrap:nowrap}#direction{order:0;flex-basis:auto}}
 </style>
+<style>
+#language{flex:none;max-width:86px;padding:6px 3px;font-size:12px}
+#favoriteBtn{position:fixed;top:20px;right:336px;display:flex;align-items:center;gap:7px;background:white;border-radius:13px;color:#123a5e;font-weight:650;z-index:1003;padding:12px;box-shadow:0 3px 20px #15304c26,0 1px 3px #15304c20}
+#favoriteBtn svg,.unstar svg{fill:#ffcf54;stroke:#9a6100}
+#favoriteBtn:hover,#closeFavorites:hover{background:#edf4fb}
+.routeOnly #favoriteBtn{display:none}
+#favorite[aria-pressed=true] svg{fill:#ffda48;color:#ffda48}
+#favoriteNotice:not(:empty){padding:8px var(--pad);color:#ffe287;background:#293552}
+#favorites{width:min(440px,94vw);max-height:88dvh;padding:0;overflow:hidden}
+#favorites[open]{display:flex;flex-direction:column}
+#favorites::backdrop{background:#0a203a8f}
+#closeFavorites{background:#edf4fb;color:#164a7c;font-weight:650}
+#favoriteEmpty,#storageNote{padding:18px 22px;line-height:1.55;margin:0;color:#405975}
+#storageNote{background:#fff4d8}
+#favoriteList{overflow:auto;overscroll-behavior:contain}
+#favoriteList>div{display:flex;padding:4px 10px;border-bottom:1px solid #e2eaf2}
+.favoriteLink{display:flex;align-items:center;text-align:left;gap:12px;min-width:0;flex:1;font-size:16px;overflow-wrap:anywhere}
+.favoriteLink small{display:block;margin-top:2px}
+.favoriteLink svg{color:#007569;width:23px;height:23px}
+.favoriteLink.rail svg{color:#103f99}
+.unstar{align-self:center;padding:12px}
+@media(max-width:900px){#favoriteBtn{right:80px;top:76px}}
+@media(max-width:720px){#favoriteBtn{right:auto;top:66px;left:12px}}
+@media(max-width:760px){#favorite span{display:none}#favorite{padding:8px 10px}#reverse{margin-left:auto}.boardBar{gap:6px}}
+@media(max-width:720px) and (max-height:580px){#favoriteBtn{top:12px;left:50%;transform:translateX(-50%)}}
+@media(max-width:490px) and (max-height:580px){#favoriteBtn{top:66px;left:12px;transform:none}aside,aside:has(#punctual:checked){max-height:calc(100dvh - 145px)}}
+@media(max-width:370px){#language{max-width:70px}aside header>svg{display:none}.boardBar button{padding-inline:7px}}
+</style>
 <dialog id="guide" aria-labelledby="guideTitle">
-<div class="guideHead"><div><small>Norway Live Transit · Revision 17</small><h2 id="guideTitle">App info</h2></div><button id="closeGuide" autofocus>Close</button></div>
+<div class="guideHead"><div><small>Norway Live Transit · Revision 18</small><h2 id="guideTitle">App info</h2></div><button id="closeGuide" autofocus>Close</button></div>
 <div class="guideBody" tabindex="0" aria-label="Using the map">
-<section><h3>Find a vehicle in three steps</h3>
-<ol><li>Pick a source such as <b>AKT</b>, or search for a line, operator, known stop or vehicle ID.</li>
-<li>Tap a numbered circle to zoom in. Tap a line marker or a list entry to open the vehicle details.</li>
-<li>Choose <b>Show full route</b> when available. Use <b>Back to vehicle</b> to return.</li></ol></section>
-<details><summary>Map, search and filters</summary>
-<p>Drag to pan. Pinch, scroll or use + and − to zoom. Tap the chevron beside Norway to hide the list. The controls stay available when you reopen it.</p>
-<p>Combine a source, transport mode and search terms to narrow the list. Try <b>Vy</b> with <b>Train</b>. Search uses the stop names available for each vehicle, including endpoints already loaded. It does not search every stop along a route.</p>
-<p>The count covers all matching vehicles, even those outside the view. <b>Fit vehicles</b> brings them into view. Clear the search and return the menus to <b>All sources</b> and <b>All modes</b> to broaden your results. If a punctuality filter is active, tap it again to clear it.</p>
-<p>By default, colors identify transport modes. The arrow shows the direction of travel when known. A numbered circle groups nearby vehicles. Zoom in to see individual lines.</p></details>
-<details><summary>Bus and train departures</summary>
-<p>Zoom in to street level and tap a round bus or train sign. Stops appear even when there are no live vehicles nearby. The vehicle filters do not limit departures.</p>
-<p>A map pin beside a line number means the vehicle has a recent position. Tap anywhere on that row to open its map details. Choose <b>Back to departures</b> to return to the same stop and direction. Rows without a pin have no confirmed vehicle match.</p>
-<p>The board shows the next nine departures in one direction, earliest expected first. Use <b>Change direction</b> to see the other way. At a junction, several routes can share a direction. Check the destination and via stops before boarding.</p>
-<p>The countdown includes hours for waits of an hour or more. Yellow times indicate a delay. An asterisk marks a timetable time without a live prediction. All times follow the local clock in Norway. Choose <b>Map</b> or press Escape to return.</p></details>
-<details><summary>Reading the vehicle details</summary>
-<p><b>Towards</b> is the reported direction. <b>From</b> and <b>To</b> show the first and last scheduled stops when available. The app uses reported names while it looks them up. A loop service can end where it started.</p>
-<p><b>Previous stop</b> is the last stop reported while travelling. <b>At</b> means the vehicle was there when it reported. If Entur omits the at-stop flag, you’ll see <b>Reported stop</b>. <b>Next scheduled</b> is the following stop on the planned journey. It can be skipped and does not indicate a passenger stop request. The app matches the live report to the stop list and omits uncertain neighbours. At the start or end of a trip only one neighbour may exist. The report can be newer than the position in buffered playback. The card also shows the source, vehicle ID and GPS time in Norway.</p>
-<p>The map shows three kinds of timing information. <b>Updated</b> is the last successful feed refresh. The age beside a vehicle tells you how old its position is. The <b>map delay</b> tells you how far playback runs behind real time.</p></details>
-<details><summary>Punctuality and color codes</summary>
-<p>Turn on <b>Punctuality</b> to color vehicles by how early or late they are. Tap a color to filter the map and list. Colored rings show the mix of vehicles in each group.</p>
-<h3>Your current thresholds</h3><div id="guideLegend"></div>
-<p>Choose <b>Thresholds</b> to change the limits in minutes, then <b>Save</b>. To restore the original limits, choose <b>Defaults</b> and save.</p>
-<p><b>Example</b> · With the default limits, a bus running 3 minutes late appears yellow. Changing the playback buffer never changes its reported delay.</p></details>
-<details><summary>Movement and the GPS buffer</summary>
-<p><b>Direct</b> is the default. It jumps to each new position. <b>Smooth</b> glides briefly to it. <b>Continuous</b> plays back recent positions using GPS timestamps, so the marker can keep moving between updates.</p>
-<p><b>Try Continuous with Auto and 20 seconds.</b> With Auto on, the slider sets a minimum of 15–60 seconds. Auto can target up to 30 seconds more per vehicle when reports arrive late. Turn Auto off for a fixed delay.</p>
-<p>For example, if a position arrives 8 seconds old, a fixed 20-second buffer leaves 12 seconds of movement before the marker catches up. The next refresh may take 15 seconds.</p>
-<p><b>Buffering</b> means playback is building up history. <b>Waiting for GPS</b> means it has reached the last known position. The marker waits there until fresh data arrives. Movement between reports is estimated.</p></details>
-<details><summary>Estimated speed</summary>
-<p>Select a vehicle to see its average speed between two GPS reports. Turn on <b>Map speed</b> to show estimates under individual markers. For example, 200 metres in 20 seconds gives 36 km/h.</p>
-<p><b>Route</b> uses the distance along a matched path. <b>GPS</b> uses straight-line distance, which can underestimate speed on bends. Movement under 7 metres counts as zero to reduce GPS drift.</p>
-<p>Direct and Smooth use the latest pair. Continuous uses the pair being played back. Estimates disappear during gaps, when timestamps are missing or when the distance looks implausible. A new vehicle needs two timed reports.</p></details>
-<details><summary>Following the planned route</summary>
-<p>Turn on <b>Follow route</b> and select a vehicle to see its planned path in blue. Zooming in also loads routes for nearby vehicles. The app reuses these paths while the map is open.</p>
-<p>With Smooth or Continuous movement, the marker follows the path when two GPS reports match it. On a detour or when the path is missing, the marker moves directly between reports. Direct mode always shows the reported positions.</p>
-<p>Turn off <b>Follow route</b> to hide the line. The selected vehicle’s stops are still available.</p></details>
-<details><summary>Coverage, missing vehicles and data</summary>
-<p>The app needs internet access. It checks Entur’s SIRI VM and GTFS Realtime feeds every 15 seconds while visible, combines matching reports and removes positions at least two minutes old. Each feed can update independently.</p>
-<p>Coverage depends on the operator. For example, Ruter local buses in Oslo and Akershus, including Eidsvoll, have no positions in these feeds. A zero count does not mean there is no scheduled service.</p>
-<p>Check your filters if a vehicle disappears. If a feed is unavailable, the app retries automatically. Your motion, route and punctuality preferences are saved in this browser when storage is available.</p>
+<section><h3 data-nb="Finn et kjøretøy i tre trinn">Find a vehicle in three steps</h3>
+<ol><li data-nb="Velg en kilde som <b>AKT</b>, eller søk etter linje, operatør, stoppested eller kjøretøy-ID.">Pick a source such as <b>AKT</b>, or search for a line, operator, known stop or vehicle ID.</li>
+<li data-nb="Trykk på en sirkel med tall for å zoome inn. Velg en linje på kartet eller i listen for å se detaljer.">Tap a numbered circle to zoom in. Tap a line marker or a list entry to open the vehicle details.</li>
+<li data-nb="Velg <b>Vis hele ruten</b> når knappen er tilgjengelig. Trykk på <b>Tilbake til kjøretøy</b> for å gå tilbake.">Choose <b>Show full route</b> when available. Use <b>Back to vehicle</b> to return.</li></ol></section>
+<details><summary data-nb="Kart, søk og filtre">Map, search and filters</summary>
+<p data-nb="Dra for å flytte kartet. Zoom med to fingre, rullehjulet eller + og −. Trykk på pilen ved Norge for å skjule listen. Innstillingene beholdes når du åpner den igjen.">Drag to pan. Pinch, scroll or use + and − to zoom. Tap the chevron beside Norway to hide the list. The controls stay available when you reopen it.</p>
+<p data-nb="Kombiner kilde, transportmiddel og søkeord. Prøv <b>Vy</b> og <b>Tog</b>. Søket bruker kjente stoppesteder for hvert kjøretøy, inkludert endesteder som er hentet. Det dekker ikke alle stopp på ruten.">Combine a source, transport mode and search terms to narrow the list. Try <b>Vy</b> with <b>Train</b>. Search uses the stop names available for each vehicle, including endpoints already loaded. It does not search every stop along a route.</p>
+<p data-nb="Antallet inkluderer kjøretøy utenfor kartutsnittet. Trykk på <b>Vis kjøretøy</b> for å se alle treffene. Tøm søkefeltet og velg <b>Alle kilder</b> og <b>Alle typer</b> for å utvide søket. Trykk på en valgt farge igjen for å fjerne punktlighetsfilteret.">The count covers all matching vehicles, even those outside the view. <b>Fit vehicles</b> brings them into view. Clear the search and return the menus to <b>All sources</b> and <b>All modes</b> to broaden your results. If a punctuality filter is active, tap it again to clear it.</p>
+<p data-nb="Fargene viser vanligvis transportmiddel. Pilen viser kjøreretningen når den er kjent. En sirkel med tall samler kjøretøy i nærheten av hverandre. Zoom inn for å se hver linje.">By default, colors identify transport modes. The arrow shows the direction of travel when known. A numbered circle groups nearby vehicles. Zoom in to see individual lines.</p></details>
+<details><summary data-nb="Buss- og togavganger">Bus and train departures</summary>
+<p data-nb="Zoom inn til gatenivå og trykk på et rundt buss- eller togskilt. Stopp vises også når det ikke er kjøretøy i nærheten. Filtrene på kartet påvirker ikke avgangstavlen.">Zoom in to street level and tap a round bus or train sign. Stops appear even when there are no live vehicles nearby. The vehicle filters do not limit departures.</p>
+<p data-nb="Trykk på stjernen for å lagre stoppestedet og retningen. Velg <b>Favorittsteder</b> på kartet for å åpne tavlen igjen. Du kan lagre ni steder i denne nettleseren. Trykk på en fylt stjerne for å fjerne en favoritt.">Tap the star on the board to save this stop and direction. Open <b>Favorite locations</b> on the map to return. You can save nine stops in this browser. Tap a filled star to remove a favorite.</p>
+<p data-nb="En kartnål ved linjenummeret viser at kjøretøyet nylig har meldt inn posisjonen sin. Trykk på raden for å se kjøretøyet på kartet. <b>Tilbake til avganger</b> åpner samme stopp og retning. Rader uten kartnål har ingen bekreftet posisjon.">A map pin beside a line number means the vehicle has a recent position. Tap anywhere on that row to open its map details. Choose <b>Back to departures</b> to return to the same stop and direction. Rows without a pin have no confirmed vehicle match.</p>
+<p data-nb="Tavlen viser de ni neste avgangene i én retning, sortert etter forventet avgangstid. Velg <b>Bytt retning</b> for å se motsatt vei. Flere ruter kan dele retning ved et knutepunkt. Sjekk endestasjon og stopp underveis før du går om bord.">The board shows the next nine departures in one direction, earliest expected first. Use <b>Change direction</b> to see the other way. At a junction, several routes can share a direction. Check the destination and via stops before boarding.</p>
+<p data-nb="Nedtellingen viser også timer fra én time og oppover. Gult betyr forsinkelse. En stjerne ved klokkeslettet betyr at bare rutetiden er kjent. Alle tider vises i norsk tid. Velg <b>Kart</b> eller trykk på Escape for å gå tilbake.">The countdown includes hours for waits of an hour or more. Yellow times indicate a delay. An asterisk marks a timetable time without a live prediction. All times follow the local clock in Norway. Choose <b>Map</b> or press Escape to return.</p></details>
+<details><summary data-nb="Opplysninger om kjøretøyet">Reading the vehicle details</summary>
+<p data-nb="<b>Mot</b> viser innmeldt retning. <b>Fra</b> og <b>Til</b> viser første og siste planlagte stopp når de er kjent. Mens appen henter dem, vises innmeldte navn. En ringrute kan ende der den startet."><b>Towards</b> is the reported direction. <b>From</b> and <b>To</b> show the first and last scheduled stops when available. The app uses reported names while it looks them up. A loop service can end where it started.</p>
+<p data-nb="<b>Forrige stopp</b> er siste innmeldte stopp underveis. <b>På</b> betyr at kjøretøyet var der da posisjonen ble sendt. Hvis Entur mangler denne opplysningen, vises <b>Rapportert stopp</b>. <b>Neste planlagte stopp</b> kan bli kjørt forbi og sier ingenting om noen har trykket på stoppknappen. Appen utelater usikre nabostopp. Ved start og slutt kan det være bare ett nabostopp. Meldingen kan være nyere enn posisjonen i forsinket avspilling. Du ser også kilde, kjøretøy-ID og GPS-tid i norsk tid."><b>Previous stop</b> is the last stop reported while travelling. <b>At</b> means the vehicle was there when it reported. If Entur omits the at-stop flag, you’ll see <b>Reported stop</b>. <b>Next scheduled</b> is the following stop on the planned journey. It can be skipped and does not indicate a passenger stop request. The app matches the live report to the stop list and omits uncertain neighbours. At the start or end of a trip only one neighbour may exist. The report can be newer than the position in buffered playback. The card also shows the source, vehicle ID and GPS time in Norway.</p>
+<p data-nb="<b>Oppdatert</b> viser når data sist ble hentet. Tiden ved hvert kjøretøy viser hvor gammel posisjonen er. <b>Kartforsinkelse</b> viser hvor langt avspillingen ligger etter sanntid.">The map shows three kinds of timing information. <b>Updated</b> is the last successful feed refresh. The age beside a vehicle tells you how old its position is. The <b>map delay</b> tells you how far playback runs behind real time.</p></details>
+<details><summary data-nb="Punktlighet og fargekoder">Punctuality and color codes</summary>
+<p data-nb="Slå på <b>Punktlighet</b> for å vise avvik fra rutetiden med farger. Trykk på en farge for å filtrere kartet og listen. Fargeringene viser fordelingen i hver gruppe.">Turn on <b>Punctuality</b> to color vehicles by how early or late they are. Tap a color to filter the map and list. Colored rings show the mix of vehicles in each group.</p>
+<h3 data-nb="Gjeldende grenser">Your current thresholds</h3><div id="guideLegend"></div>
+<p data-nb="Velg <b>Grenser</b>, endre antall minutter og trykk på <b>Lagre</b>. Velg <b>Standardverdier</b> og lagre for å gå tilbake til de opprinnelige grensene.">Choose <b>Thresholds</b> to change the limits in minutes, then <b>Save</b>. To restore the original limits, choose <b>Defaults</b> and save.</p>
+<p data-nb="<b>Eksempel</b> · Med standardgrensene blir en buss som er tre minutter forsinket, gul. Avspillingsbufferen påvirker ikke den innmeldte forsinkelsen."><b>Example</b> · With the default limits, a bus running 3 minutes late appears yellow. Changing the playback buffer never changes its reported delay.</p></details>
+<details><summary data-nb="Bevegelse og GPS-buffer">Movement and the GPS buffer</summary>
+<p data-nb="<b>Direkte</b> er standardvalget og flytter markøren rett til hver nye posisjon. <b>Myk</b> gir en kort, glidende overgang. <b>Kontinuerlig</b> spiller av posisjonene etter GPS-tid slik at markøren kan bevege seg mellom oppdateringene."><b>Direct</b> is the default. It jumps to each new position. <b>Smooth</b> glides briefly to it. <b>Continuous</b> plays back recent positions using GPS timestamps, so the marker can keep moving between updates.</p>
+<p data-nb="<b>Prøv Kontinuerlig med Auto og 20 sekunder.</b> Med Auto velger du en minstetid på 15–60 sekunder. Ved sene meldinger kan Auto legge til opptil 30 sekunder per kjøretøy. Slå av Auto for fast forsinkelse."><b>Try Continuous with Auto and 20 seconds.</b> With Auto on, the slider sets a minimum of 15–60 seconds. Auto can target up to 30 seconds more per vehicle when reports arrive late. Turn Auto off for a fixed delay.</p>
+<p data-nb="Hvis en posisjon er åtte sekunder gammel når den kommer inn, gir en fast buffer på 20 sekunder 12 sekunder med bevegelse før markøren tar den igjen. Det kan gå 15 sekunder til neste oppdatering.">For example, if a position arrives 8 seconds old, a fixed 20-second buffer leaves 12 seconds of movement before the marker catches up. The next refresh may take 15 seconds.</p>
+<p data-nb="<b>Fyller buffer</b> betyr at appen samler posisjoner. <b>Venter på GPS</b> betyr at markøren har nådd siste kjente posisjon. Den venter der til nye data kommer. Bevegelsen mellom meldingene er beregnet."><b>Buffering</b> means playback is building up history. <b>Waiting for GPS</b> means it has reached the last known position. The marker waits there until fresh data arrives. Movement between reports is estimated.</p></details>
+<details><summary data-nb="Beregnet fart">Estimated speed</summary>
+<p data-nb="Velg et kjøretøy for å se gjennomsnittsfarten mellom to GPS-meldinger. Slå på <b>Fart på kartet</b> for å vise farten under hver markør. For eksempel gir 200 meter på 20 sekunder 36 km/t.">Select a vehicle to see its average speed between two GPS reports. Turn on <b>Map speed</b> to show estimates under individual markers. For example, 200 metres in 20 seconds gives 36 km/h.</p>
+<p data-nb="<b>Rute</b> bruker avstanden langs ruten. <b>GPS</b> bruker avstanden i rett linje og kan vise for lav fart i svinger. Bevegelser under sju meter regnes som null for å redusere GPS-støy."><b>Route</b> uses the distance along a matched path. <b>GPS</b> uses straight-line distance, which can underestimate speed on bends. Movement under 7 metres counts as zero to reduce GPS drift.</p>
+<p data-nb="Direkte og Myk bruker de to siste posisjonene. Kontinuerlig bruker de to som spilles av. Farten skjules ved avbrudd, manglende tidsstempler eller usannsynlig avstand. Et nytt kjøretøy trenger to meldinger med tid.">Direct and Smooth use the latest pair. Continuous uses the pair being played back. Estimates disappear during gaps, when timestamps are missing or when the distance looks implausible. A new vehicle needs two timed reports.</p></details>
+<details><summary data-nb="Følg den planlagte ruten">Following the planned route</summary>
+<p data-nb="Slå på <b>Følg ruten</b> og velg et kjøretøy for å se ruten i blått. Når du zoomer inn, hentes også ruter for kjøretøy i nærheten. Appen gjenbruker rutene mens kartet er åpent.">Turn on <b>Follow route</b> and select a vehicle to see its planned path in blue. Zooming in also loads routes for nearby vehicles. The app reuses these paths while the map is open.</p>
+<p data-nb="Med Myk eller Kontinuerlig følger markøren ruten hvis to GPS-posisjoner passer til den. Ved omkjøring eller manglende rute flyttes markøren direkte mellom posisjonene. Direkte viser alltid innmeldte posisjoner.">With Smooth or Continuous movement, the marker follows the path when two GPS reports match it. On a detour or when the path is missing, the marker moves directly between reports. Direct mode always shows the reported positions.</p>
+<p data-nb="Slå av <b>Følg ruten</b> for å skjule linjen. Du kan fortsatt se stoppene til det valgte kjøretøyet.">Turn off <b>Follow route</b> to hide the line. The selected vehicle’s stops are still available.</p></details>
+<details><summary data-nb="Dekning, manglende kjøretøy og data">Coverage, missing vehicles and data</summary>
+<p data-nb="Appen trenger internett. Mens siden er synlig, hentes SIRI VM og GTFS Realtime fra Entur hvert 15. sekund. Meldinger for samme kjøretøy kombineres. Posisjoner som er minst to minutter gamle fjernes. Kildene oppdateres uavhengig av hverandre.">The app needs internet access. It checks Entur’s SIRI VM and GTFS Realtime feeds every 15 seconds while visible, combines matching reports and removes positions at least two minutes old. Each feed can update independently.</p>
+<p data-nb="Dekningen varierer mellom operatørene. Ruters lokalbusser i Oslo og Akershus, inkludert Eidsvoll, mangler posisjoner i disse kildene. Selv om kartet viser null kjøretøy, kan det være planlagte avganger.">Coverage depends on the operator. For example, Ruter local buses in Oslo and Akershus, including Eidsvoll, have no positions in these feeds. A zero count does not mean there is no scheduled service.</p>
+<p data-nb="Sjekk filtrene hvis et kjøretøy forsvinner. Hvis en kilde er utilgjengelig, prøver appen igjen automatisk. Nettleseren husker språk, favoritter og innstillinger for bevegelse, rute og punktlighet når lagring er tilgjengelig.">Check your filters if a vehicle disappears. If a feed is unavailable, the app retries automatically. Your motion, route and punctuality preferences are saved in this browser when storage is available.</p>
 <p><a href="https://developer.entur.no/open-data/realtime" target="_blank" rel="noopener">Entur live data</a> · <a href="https://developer.entur.no/docs/open-services/journey-planner" target="_blank" rel="noopener">Journey Planner</a> · <a href="https://www.kartverket.no/" target="_blank" rel="noopener">Kartverket</a></p>
-<p>Leaflet displays the map. Kartverket provides tiles and boundary data. OpenStreetMap contributors supply the fallback map.</p></details>
+<p data-nb="Kartet vises med Leaflet. Kartverket leverer kart og grenser. Bidragsytere til OpenStreetMap leverer reservekartet.">Leaflet displays the map. Kartverket provides tiles and boundary data. OpenStreetMap contributors supply the fallback map.</p></details>
 </div></dialog>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="starIcon" viewBox="0 0 24 24"><path d="m12 2 3 6.5 7 1-5 5 1.2 7-6.2-3.4-6.2 3.4 1.2-7-5-5 7-1Z"/></symbol>
 <symbol id="railSign" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="16" rx="4"/><path d="M5 11h14M5 7h14M9 14h.5m5 0h.5M9 18l-3 4m9-4 3 4M8 20h8"/></symbol>
 <symbol id="busSign" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="16" rx="3"/><path d="M4 7h16M4 13h16M8 16h.5m7 0h.5M7 19v2m10-2v2M2 9v2m20-2v2"/></symbol>
 </defs></svg>
@@ -898,8 +928,10 @@ aside header{gap:8px;padding-inline:14px}aside header>div{flex:1;min-width:0}#su
  <div class="boardBar">
   <button id="closeBoard" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>Map</button>
   <strong id="direction" aria-live="polite"></strong>
+  <button id="favorite" aria-pressed="false"><svg aria-hidden="true"><use href="#starIcon"/></svg><span>Favorite</span></button>
   <button id="reverse"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18l-5-5M21 17H3l5 5"/></svg>Change direction</button>
  </div>
+ <div id="favoriteNotice" role="status"></div>
  <div id="boardScroll" tabindex="0" aria-label="Upcoming departures">
   <table aria-label="Departures by expected time">
    <thead><tr><th>Scheduled</th><th>Line</th><th>Destination</th><th>Expected</th><th>Time to departure</th><th id="trackTitle">Track</th><th>Via</th><th>Provider</th></tr></thead>
@@ -910,13 +942,20 @@ aside header{gap:8px;padding-inline:14px}aside header>div{flex:1;min-width:0}#su
  <div class="boardFoot"><span>* Scheduled time only</span><span id="pinKey" hidden><svg class="pinSymbol" aria-hidden="true"><use href="#locationPin"/></svg> View on map</span><span id="boardStatus" role="status"></span></div>
 </dialog>
 <div id="map" aria-label="Live transit map"></div>
-<button id="infoBtn" aria-haspopup="dialog" aria-controls="guide"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10" cy="10" r="8.3"/><path d="M10 9v5m0-9v2"/></svg>App info <span aria-hidden="true">v17</span></button><button id="backroute" hidden>Back to vehicle</button><button id="fit"><svg width="19" height="19" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/><circle cx="12" cy="12" r="3"/></svg>Fit vehicles</button>
+<button id="favoriteBtn" aria-haspopup="dialog" aria-controls="favorites"><svg class="stopSign" aria-hidden="true"><use href="#starIcon"/></svg>Favorite locations</button>
+<dialog id="favorites" aria-labelledby="favoritesTitle">
+ <div class="guideHead"><div><small id="favoriteCount"></small><h2 id="favoritesTitle">Favorite locations</h2></div><button id="closeFavorites" autofocus>Close</button></div>
+ <p id="favoriteEmpty">Zoom in on the map, open a bus or train stop and tap the star on its departures board.</p>
+ <div id="favoriteList"></div>
+ <div id="storageNote" hidden>Storage unavailable. Favorites last only while this page is open.</div>
+</dialog>
+<button id="infoBtn" aria-haspopup="dialog" aria-controls="guide"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10" cy="10" r="8.3"/><path d="M10 9v5m0-9v2"/></svg>App info <span aria-hidden="true">v18</span></button><button id="backroute" hidden>Back to vehicle</button><button id="fit"><svg width="19" height="19" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/><circle cx="12" cy="12" r="3"/></svg>Fit vehicles</button>
 <aside>
 <div id="boardReturn" hidden>
  <button id="backBoard"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>Back to departures</button>
  <button id="dismissReturn" aria-label="Dismiss return to departures">×</button>
 </div>
-<header><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="2" width="16" height="18" rx="4"/><path d="M4 6h16M4 13h16M7 16.5h2m6 0h2M7 20v3m10-3v3"/></svg><div><h1>Norway</h1><small id="subtitle">Live transit</small></div><button id="toggle" aria-label="Toggle vehicle list" aria-expanded="true"><svg width="19" height="19" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="2"><path d="m4 13 6-6 6 6"/></svg></button></header>
+<header><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="2" width="16" height="18" rx="4"/><path d="M4 6h16M4 13h16M7 16.5h2m6 0h2M7 20v3m10-3v3"/></svg><div><h1>Norway</h1><small id="subtitle">Live transit</small></div><select id="language" aria-label="Language"><option lang="en" value="en">English</option><option lang="nb" value="nb">Norsk</option></select><button id="toggle" aria-label="Toggle vehicle list" aria-expanded="true"><svg width="19" height="19" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="2"><path d="m4 13 6-6 6 6"/></svg></button></header>
 <div id="body"><div id="stats" role="status"><span id="count" class="warn">Connecting</span><span id="stamp">Every 15 s</span></div>
 <label><svg width="17" height="17" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="2"><circle cx="8" cy="8" r="6"/><path d="m13 13 6 6"/></svg><input type="search" id="search" placeholder="Line, operator, stop or ID" aria-label="Filter vehicles"></label>
 <div id="filters"><select id="provider" aria-label="Data source"><option value="">All sources</option></select><select id="mode" aria-label="Transport mode"><option value="">All modes</option></select></div><div id="timing">
@@ -970,13 +1009,195 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 </script><script>
 const area=[[[[9.299467,58.387682],[9.11297,58.277432],[8.942471,58.175814],[8.930945,58.169217],[8.916597,58.161771],[8.735432,58.07225],[8.505877,57.960982],[8.493171,57.955067],[8.479983,57.94946],[8.466337,57.944172],[8.452261,57.939215],[8.437785,57.934598],[8.413418,57.927829],[8.178428,57.868547],[8.163048,57.864883],[7.830135,57.791074],[7.785412,57.781482],[7.769676,57.778329],[7.725573,57.770894],[7.709417,57.768429],[7.693072,57.766353],[7.67657,57.764669],[7.659944,57.763382],[7.605696,57.760179],[7.588963,57.759395],[7.572181,57.759011],[7.557423,57.759005],[7.197386,57.762135],[7.180598,57.762458],[7.163854,57.763182],[7.147187,57.764306],[7.13063,57.765826],[6.92756,57.788561],[6.911183,57.790587],[6.894991,57.793003],[6.879016,57.795803],[6.863291,57.798982],[6.517482,57.874387],[6.502065,57.87801],[6.486965,57.881998],[6.472214,57.886342],[6.434213,57.898389],[6.419921,57.903155],[6.406043,57.908256],[6.392605,57.913683],[6.382232,57.918233],[6.350614,57.932603],[6.149708,58.027855],[5.990861,58.102614],[5.74508,58.217256],[5.623019,58.273725],[5.610456,58.279791],[5.601176,58.284641],[5.578601,58.297134],[5.415605,58.394529],[5.404584,58.401393],[5.362521,58.42883],[5.35209,58.435947],[5.342275,58.443303],[5.333098,58.450882],[5.215763,58.559465],[5.207641,58.567375],[5.193354,58.582756],[5.186237,58.590927],[5.179828,58.599257],[5.122102,58.684186],[5.11671,58.692712],[5.112238,58.70099],[5.049144,58.827733],[5.005934,58.92315],[4.895162,59.000642],[4.761798,59.053375],[4.612568,59.112016],[4.598923,59.117613],[4.585776,59.12352],[4.573155,59.129723],[4.561085,59.13621],[4.549591,59.142969],[4.538695,59.149986],[4.528421,59.157247],[4.519857,59.163858],[4.510697,59.171503],[4.502212,59.179352],[4.49442,59.187388],[4.487336,59.195595],[4.480976,59.203958],[4.475353,59.212458],[4.470478,59.221079],[4.466363,59.229803],[4.463016,59.238614],[4.460483,59.247332],[4.457332,59.260103],[4.455526,59.269031],[4.454505,59.277992],[4.454272,59.286967],[4.454829,59.295938],[4.456175,59.304888],[4.458307,59.313797],[4.461222,59.322649],[4.464686,59.33093],[4.475175,59.353619],[4.479602,59.362305],[4.483512,59.36889],[4.568916,59.50361],[4.672072,59.664959],[4.649185,59.774881],[4.577793,60.005788],[4.527129,60.167361],[4.493933,60.272217],[4.403022,60.439541],[4.317683,60.594837],[4.229153,60.754155],[4.184769,60.833354],[4.104081,60.976196],[4.09958,60.984899],[4.095887,60.993691],[4.093011,61.002555],[4.090957,61.011473],[4.090041,61.017491],[4.089348,61.023222],[4.088683,61.032046],[4.087524,61.071109],[4.087675,61.080082],[4.087977,61.083762],[4.14766,61.661701],[4.149027,61.67065],[4.15124,61.679561],[4.154296,61.688416],[4.15819,61.697196],[4.162914,61.705883],[4.168459,61.714461],[4.174814,61.722912],[4.283293,61.849634],[4.424747,62.013158],[4.506141,62.10591],[4.512291,62.112548],[4.66703,62.270669],[4.675451,62.278738],[4.684647,62.286621],[4.6946,62.294303],[4.809087,62.376988],[4.903592,62.444837],[4.914479,62.452258],[4.926081,62.459442],[4.938375,62.466377],[4.949089,62.471935],[5.037271,62.515869],[5.254925,62.623541],[5.47517,62.731389],[5.64125,62.811986],[5.671209,62.82642],[5.799066,62.885958],[5.949501,62.955563],[5.96366,62.961801],[5.978428,62.967742],[5.996179,62.97421],[6.193502,63.042019],[6.338083,63.091326],[6.597541,63.179064],[6.838929,63.259798],[6.971311,63.342479],[7.110665,63.428913],[7.231551,63.50339],[7.358027,63.580782],[7.441032,63.641665],[7.451898,63.649224],[7.462159,63.655732],[7.648111,63.768162],[7.763103,63.837161],[7.885954,63.910397],[8.090145,64.031072],[8.102748,64.038138],[8.116069,64.044947],[8.130124,64.051635],[8.144369,64.058078],[8.159268,64.064232],[8.343385,64.134354],[8.624104,64.240109],[8.940476,64.357712],[9.325247,64.547293],[9.699812,64.728449],[9.803794,64.778152],[9.996956,64.869815],[10.001376,64.878585],[10.006722,64.887261],[10.011684,64.894155],[10.075231,64.97676],[10.082263,64.98522],[10.08937,64.992722],[10.148766,65.051745],[10.365946,65.265206],[10.472759,65.368849],[10.578061,65.470175],[10.674973,65.572404],[10.798683,65.70181],[10.902862,65.883405],[10.953886,65.971418],[11.071587,66.172151],[11.077229,66.180823],[11.083835,66.189383],[11.091391,66.197814],[11.297777,66.404485],[11.522221,66.625166],[11.565975,66.667702],[11.575003,66.675923],[11.58496,66.683975],[11.595828,66.69184],[11.607586,66.699502],[11.620209,66.706947],[11.633673,66.714158],[11.647951,66.721121],[11.858834,66.815373],[11.667531,67.015597],[11.359172,67.331052],[11.351358,67.339496],[11.345686,67.346516],[11.323783,67.375452],[11.317762,67.384113],[11.312755,67.392869],[11.308774,67.401703],[11.305827,67.410597],[11.303921,67.419532],[11.303062,67.428492],[11.303253,67.437457],[11.304494,67.44641],[11.306784,67.455333],[11.31012,67.464206],[11.313216,67.470651],[11.318489,67.479668],[11.359709,67.537827],[11.366384,67.546422],[11.374068,67.554892],[11.382748,67.563222],[11.392405,67.571393],[11.403023,67.57939],[11.414578,67.587195],[11.42705,67.594793],[11.440414,67.602168],[11.454641,67.609305],[11.469705,67.61619],[11.485575,67.622808],[11.502219,67.629145],[11.621431,67.671345],[11.671222,67.688203],[11.689227,67.693998],[11.799005,67.726462],[11.987723,67.781821],[12.128474,67.822798],[12.166604,67.870078],[12.272356,68.000073],[12.279883,68.008582],[12.28843,68.016956],[12.297979,68.025176],[12.305894,68.031308],[12.33164,68.050393],[12.470103,68.152452],[12.584167,68.235728],[12.595632,68.243619],[12.60805,68.25131],[12.621397,68.258784],[12.635645,68.266028],[12.643675,68.269824],[12.734761,68.311719],[12.750397,68.318569],[12.76686,68.32515],[12.784116,68.331449],[12.802131,68.337453],[12.820868,68.34315],[12.832529,68.346439],[13.003693,68.393179],[13.263981,68.463556],[13.388009,68.540985],[13.491803,68.605307],[13.721632,68.746215],[13.807064,68.821587],[13.817013,68.829798],[13.82798,68.837838],[13.839946,68.845691],[13.852886,68.853341],[13.866774,68.860771],[13.881584,68.867968],[13.891909,68.872608],[14.054485,68.943153],[14.188904,69.001025],[14.344452,69.067486],[14.589018,69.170891],[14.733703,69.231445],[14.750507,69.238137],[14.768154,69.244553],[14.786607,69.250679],[14.805828,69.256502],[15.022083,69.315972],[15.24294,69.376029],[15.470267,69.437205],[15.698597,69.498005],[15.719344,69.503246],[15.740754,69.508151],[15.76278,69.512711],[15.78538,69.516917],[15.930105,69.541743],[16.254351,69.596703],[16.677009,69.667019],[16.862798,69.705491],[17.055515,69.745043],[17.160047,69.811544],[17.240115,69.862155],[17.424669,69.977749],[17.437801,69.985501],[17.451948,69.993042],[17.614609,70.074245],[17.805249,70.168417],[17.901878,70.215744],[18.004048,70.264762],[18.163047,70.34045],[18.178956,70.347637],[18.19582,70.354574],[18.213605,70.361247],[18.232277,70.367642],[18.251797,70.373747],[18.272125,70.379547],[18.29322,70.385032],[18.31504,70.39019],[18.337539,70.395011],[18.35949,70.399267],[18.798899,70.479411],[18.82277,70.483488],[18.853202,70.488046],[19.269497,70.545104],[19.691579,70.601658],[19.87947,70.626369],[20.479733,70.703616],[21.175928,70.790018],[21.701191,70.852974],[21.911935,70.900948],[22.173289,70.959784],[22.476383,71.027057],[22.854581,71.105854],[23.24746,71.186228],[23.457608,71.228607],[23.644575,71.265957],[23.668614,71.270499],[23.689546,71.274083],[23.723079,71.279328],[23.748759,71.282834],[23.774913,71.285962],[23.801487,71.288705],[23.828425,71.291059],[23.855671,71.293016],[23.961128,71.298719],[23.988785,71.299972],[24.016326,71.300814],[24.342106,71.308119],[24.629253,71.314085],[24.919794,71.335677],[25.291133,71.362549],[25.543455,71.380347],[25.570987,71.382061],[25.598736,71.383373],[25.626645,71.384282],[25.654655,71.384784],[25.682708,71.384879],[25.715162,71.38448],[25.963704,71.379171],[26.41688,71.368641],[26.681107,71.361993],[27.060702,71.351786],[27.717789,71.332282],[27.745564,71.331204],[27.772762,71.329747],[28.044588,71.312963],[28.299639,71.296831],[28.335956,71.294229],[28.363009,71.29201],[28.389717,71.289399],[28.416023,71.286402],[28.441874,71.283023],[28.467217,71.279272],[28.491997,71.275155],[28.516166,71.270681],[28.539671,71.265859],[28.555627,71.2623],[28.799449,71.205727],[29.16079,71.1207],[29.3646,71.072115],[29.56617,71.023608],[29.804189,70.98297],[30.025461,70.944769],[30.381082,70.882513],[30.404852,70.878084],[30.427979,70.873306],[30.450415,70.868189],[30.470078,70.863278],[30.588535,70.832318],[30.609464,70.826572],[30.872758,70.748992],[31.102346,70.68054],[31.222583,70.64439],[31.442591,70.577715],[31.548801,70.545276],[31.56818,70.539064],[31.586689,70.532565],[31.604291,70.525794],[31.620951,70.518765],[31.629024,70.515107],[31.645281,70.507559],[31.660446,70.500165],[31.67459,70.49255],[31.691041,70.48258],[31.707481,70.471454],[31.718097,70.463226],[31.727587,70.454845],[31.735935,70.44633],[31.743124,70.437697],[31.749141,70.428964],[31.753976,70.42015],[31.75762,70.411271],[31.760067,70.402346],[31.760827,70.397969],[31.761593,70.388256],[31.761052,70.379295],[31.759313,70.370352],[31.756381,70.361444],[31.752264,70.352589],[31.746971,70.343805],[31.740516,70.33511],[31.732911,70.326521],[31.724608,70.318449],[31.635743,70.237322],[31.585586,70.14375],[31.505397,70.120889],[31.278803,70.041254],[31.104328,69.979303],[30.889076,69.841144],[30.817641,69.794844],[30.821536,69.791287],[30.82156,69.789291],[30.821965,69.788696],[30.821765,69.788303],[30.821897,69.787905],[30.822737,69.787461],[30.82312,69.786934],[30.827154,69.784645],[30.830243,69.782159],[30.837129,69.780412],[30.843008,69.778015],[30.843128,69.777596],[30.84266,69.777211],[30.839608,69.776384],[30.839568,69.77483],[30.84019,69.774284],[30.839641,69.772893],[30.839772,69.772558],[30.846501,69.77117],[30.846718,69.770849],[30.846125,69.769974],[30.846964,69.76928],[30.848912,69.76929],[30.851798,69.769701],[30.852817,69.769448],[30.852948,69.768834],[30.85262,69.768172],[30.850302,69.766639],[30.850081,69.766252],[30.853783,69.765203],[30.854276,69.764866],[30.854387,69.764375],[30.85412,69.763887],[30.85289,69.763035],[30.849939,69.761955],[30.849829,69.761744],[30.850246,69.761343],[30.851874,69.760673],[30.854399,69.760466],[30.855456,69.76098],[30.854994,69.762372],[30.855188,69.762799],[30.855812,69.763195],[30.857308,69.763511],[30.859952,69.763281],[30.861214,69.762822],[30.862054,69.761545],[30.863356,69.760431],[30.867313,69.75864],[30.867373,69.758208],[30.86685,69.757843],[30.863408,69.756953],[30.862565,69.756507],[30.861236,69.754276],[30.861056,69.753334],[30.861387,69.752827],[30.862696,69.752486],[30.864419,69.752446],[30.866157,69.752573],[30.867164,69.752934],[30.867694,69.753601],[30.866339,69.755581],[30.86664,69.756018],[30.867353,69.756337],[30.870656,69.756359],[30.872501,69.755674],[30.872366,69.755044],[30.869802,69.753957],[30.869632,69.753504],[30.869879,69.753047],[30.871846,69.752246],[30.874588,69.752089],[30.876741,69.751278],[30.877387,69.750488],[30.87686,69.750009],[30.875362,69.750055],[30.874329,69.75046],[30.87303,69.751529],[30.87141,69.751815],[30.869467,69.751777],[30.867924,69.751247],[30.867998,69.75098],[30.870086,69.749961],[30.871485,69.748375],[30.871422,69.747644],[30.869709,69.746587],[30.872434,69.745684],[30.873301,69.744611],[30.873576,69.74365],[30.872414,69.742194],[30.872633,69.741671],[30.87372,69.741363],[30.876136,69.742085],[30.879454,69.741163],[30.879787,69.740707],[30.879072,69.74014],[30.878518,69.738555],[30.878785,69.737995],[30.879154,69.737799],[30.881198,69.737745],[30.88434,69.73917],[30.886354,69.739506],[30.887566,69.739007],[30.887804,69.738486],[30.890598,69.737266],[30.890408,69.73692],[30.888274,69.735538],[30.890589,69.735249],[30.891838,69.733715],[30.891577,69.733107],[30.890794,69.732521],[30.890539,69.731944],[30.889915,69.731604],[30.885579,69.731347],[30.885111,69.731054],[30.885995,69.730277],[30.889189,69.729788],[30.891558,69.72972],[30.893356,69.729179],[30.892996,69.728799],[30.890854,69.728246],[30.890718,69.727656],[30.889332,69.727023],[30.888142,69.725672],[30.887664,69.724719],[30.887687,69.724341],[30.888277,69.723554],[30.8898,69.722558],[30.890405,69.721732],[30.890358,69.721528],[30.889438,69.721445],[30.889211,69.721223],[30.890646,69.720621],[30.89093,69.720277],[30.890845,69.72003],[30.89044,69.719636],[30.889191,69.7193],[30.887702,69.71938],[30.886524,69.719153],[30.885124,69.718409],[30.885101,69.718062],[30.884633,69.717766],[30.883676,69.717488],[30.88278,69.717568],[30.880362,69.718446],[30.877746,69.718672],[30.877735,69.71832],[30.878107,69.717985],[30.87794,69.717496],[30.874111,69.716234],[30.873463,69.715421],[30.873659,69.714935],[30.876256,69.713951],[30.879525,69.713297],[30.880789,69.71278],[30.881228,69.712208],[30.88071,69.711287],[30.88074,69.71094],[30.881405,69.709767],[30.88503,69.708331],[30.885326,69.708004],[30.885422,69.707293],[30.885859,69.706893],[30.886994,69.706617],[30.890335,69.706502],[30.893566,69.704515],[30.895516,69.704262],[30.897943,69.704313],[30.899308,69.703632],[30.898662,69.703133],[30.896515,69.702793],[30.894567,69.702818],[30.89244,69.703336],[30.890776,69.702954],[30.89053,69.701861],[30.892439,69.700699],[30.896003,69.699555],[30.896865,69.699694],[30.898261,69.701422],[30.899275,69.701658],[30.901699,69.701597],[30.904333,69.701022],[30.907011,69.700959],[30.908791,69.700523],[30.909307,69.700012],[30.908848,69.699008],[30.908903,69.698493],[30.909518,69.697919],[30.911769,69.697174],[30.914965,69.696658],[30.917068,69.69537],[30.91985,69.694491],[30.91987,69.69393],[30.916436,69.692266],[30.915922,69.691622],[30.916487,69.691118],[30.918366,69.690935],[30.921521,69.691607],[30.92339,69.691123],[30.924626,69.689809],[30.928473,69.687535],[30.92793,69.686124],[30.930063,69.684714],[30.932003,69.685059],[30.933004,69.686055],[30.934055,69.686673],[30.936347,69.687181],[30.93681,69.687017],[30.936909,69.686566],[30.93536,69.685909],[30.935293,69.685687],[30.940561,69.68517],[30.943558,69.684012],[30.94444,69.683185],[30.944291,69.682889],[30.942532,69.68232],[30.942454,69.681846],[30.943234,69.680986],[30.943385,69.680205],[30.94494,69.679656],[30.945347,69.678691],[30.946403,69.677883],[30.945695,69.677415],[30.942504,69.676776],[30.941665,69.676189],[30.942787,69.675309],[30.944838,69.675257],[30.946119,69.674952],[30.946712,69.674458],[30.946577,69.674191],[30.945589,69.673953],[30.940649,69.673937],[30.939394,69.674429],[30.938318,69.675731],[30.935825,69.676438],[30.934234,69.676372],[30.933486,69.675902],[30.933778,69.675484],[30.936449,69.674878],[30.936623,69.674641],[30.936473,69.674322],[30.935375,69.673674],[30.934098,69.673574],[30.932322,69.673801],[30.928974,69.674749],[30.927989,69.674705],[30.92782,69.674496],[30.928152,69.673763],[30.927967,69.673378],[30.924445,69.67167],[30.923376,69.669784],[30.923811,69.668961],[30.923929,69.667195],[30.925019,69.666555],[30.92593,69.665397],[30.925321,69.664168],[30.927447,69.664217],[30.928949,69.66399],[30.930087,69.663544],[30.930615,69.662933],[30.931906,69.662444],[30.931654,69.662096],[30.930671,69.661829],[30.93072,69.661242],[30.931323,69.660831],[30.931373,69.660554],[30.929791,69.658826],[30.92948,69.657551],[30.930966,69.656416],[30.931104,69.65573],[30.934022,69.654285],[30.934512,69.653823],[30.934476,69.653338],[30.933582,69.65242],[30.933913,69.65211],[30.93279,69.650056],[30.933748,69.648551],[30.933776,69.647888],[30.935036,69.647068],[30.936193,69.646683],[30.93948,69.646663],[30.939954,69.644817],[30.939177,69.64375],[30.942793,69.64252],[30.942938,69.642198],[30.942752,69.641558],[30.945246,69.640546],[30.945448,69.640227],[30.948523,69.640027],[30.948737,69.639788],[30.948697,69.639002],[30.951797,69.638556],[30.952031,69.638097],[30.952739,69.637646],[30.951728,69.636652],[30.951358,69.635073],[30.952118,69.634242],[30.953455,69.633467],[30.954253,69.63241],[30.953635,69.631012],[30.953868,69.629897],[30.954381,69.629042],[30.951779,69.628184],[30.9517,69.627589],[30.952613,69.626328],[30.951292,69.625569],[30.951092,69.625215],[30.952054,69.623796],[30.950034,69.623043],[30.950374,69.622792],[30.950381,69.621811],[30.94974,69.619887],[30.949154,69.618925],[30.949176,69.618236],[30.949565,69.617553],[30.950675,69.616835],[30.95109,69.616149],[30.952041,69.615647],[30.952195,69.615154],[30.953094,69.61438],[30.952213,69.61301],[30.952041,69.612248],[30.952278,69.611145],[30.949924,69.610187],[30.948344,69.608848],[30.947604,69.607738],[30.947617,69.607497],[30.948513,69.606884],[30.947595,69.605829],[30.948349,69.605309],[30.949059,69.604278],[30.948794,69.603549],[30.949411,69.602977],[30.949216,69.601908],[30.948641,69.601473],[30.948403,69.600874],[30.946447,69.600089],[30.943293,69.599457],[30.942277,69.599007],[30.940793,69.598885],[30.940338,69.598551],[30.94082,69.598211],[30.940002,69.597637],[30.939969,69.597332],[30.938502,69.596629],[30.939866,69.594208],[30.942779,69.593118],[30.946214,69.592612],[30.946529,69.591429],[30.947346,69.590983],[30.946473,69.589894],[30.946574,69.589479],[30.946298,69.588553],[30.945558,69.5882],[30.945885,69.587973],[30.945681,69.587209],[30.946148,69.586044],[30.945218,69.585217],[30.944598,69.583263],[30.943229,69.582167],[30.942922,69.581612],[30.94315,69.581307],[30.944588,69.580939],[30.9442,69.579746],[30.944305,69.578463],[30.94647,69.577513],[30.946491,69.57619],[30.945579,69.575599],[30.941045,69.574066],[30.939312,69.572792],[30.93845,69.57149],[30.938516,69.570668],[30.939455,69.569594],[30.939543,69.569034],[30.939255,69.568343],[30.937898,69.566755],[30.937668,69.565937],[30.937979,69.564806],[30.939497,69.562904],[30.939307,69.562265],[30.939544,69.561995],[30.938943,69.561027],[30.932455,69.560124],[30.932134,69.55968],[30.931377,69.559357],[30.930065,69.55936],[30.929156,69.558939],[30.928206,69.557687],[30.927214,69.557188],[30.925221,69.556617],[30.922198,69.556389],[30.921957,69.556207],[30.922029,69.555868],[30.921648,69.555672],[30.920145,69.555903],[30.916645,69.555155],[30.916865,69.554654],[30.916313,69.554133],[30.914297,69.553501],[30.908573,69.552814],[30.90077,69.552582],[30.89723,69.551283],[30.890503,69.549837],[30.889467,69.549296],[30.887012,69.547],[30.884964,69.545918],[30.878512,69.543781],[30.877568,69.543261],[30.877223,69.542671],[30.875552,69.5428],[30.87192,69.542237],[30.871507,69.541909],[30.8707,69.541783],[30.870408,69.541241],[30.868311,69.540337],[30.868166,69.539986],[30.867391,69.539919],[30.86712,69.540039],[30.867468,69.540241],[30.866743,69.540339],[30.864771,69.540096],[30.863366,69.538858],[30.862953,69.538174],[30.862327,69.537849],[30.860496,69.537703],[30.859147,69.537137],[30.855137,69.537064],[30.851654,69.536421],[30.848893,69.536662],[30.847114,69.535799],[30.839355,69.535211],[30.837725,69.534575],[30.837216,69.534129],[30.837302,69.533936],[30.83613,69.533928],[30.835634,69.533376],[30.833263,69.532613],[30.833034,69.532291],[30.831804,69.532081],[30.830991,69.531609],[30.827341,69.531386],[30.826693,69.530922],[30.82295,69.531404],[30.822657,69.53127],[30.823019,69.530794],[30.822844,69.530496],[30.82,69.530273],[30.81956,69.529893],[30.817697,69.529293],[30.818128,69.528924],[30.816764,69.528739],[30.815115,69.529041],[30.812586,69.528747],[30.810417,69.528813],[30.806021,69.529308],[30.804942,69.528927],[30.803479,69.52886],[30.798207,69.530005],[30.796179,69.530996],[30.794656,69.531445],[30.789045,69.532047],[30.787468,69.532441],[30.783189,69.532205],[30.782172,69.531915],[30.777268,69.532096],[30.771403,69.531677],[30.767752,69.532432],[30.763091,69.532722],[30.762418,69.533372],[30.760356,69.533759],[30.755792,69.533199],[30.75321,69.533444],[30.751824,69.53331],[30.750765,69.533531],[30.74646,69.533183],[30.745206,69.533367],[30.744608,69.532857],[30.708884,69.536593],[30.664221,69.540689],[30.566181,69.54209],[30.515981,69.540421],[30.507559,69.547957],[30.481591,69.559815],[30.474446,69.563516],[30.417716,69.589914],[30.303832,69.628867],[30.224029,69.653121],[30.151672,69.669376],[30.111963,69.663742],[30.085291,69.658097],[30.091285,69.642838],[30.137826,69.64352],[30.138321,69.641851],[30.139283,69.640102],[30.140585,69.638256],[30.145191,69.633158],[30.145818,69.632255],[30.145968,69.630912],[30.148687,69.628861],[30.149266,69.628185],[30.149345,69.624926],[30.151054,69.62182],[30.151775,69.619545],[30.151726,69.616214],[30.154594,69.612999],[30.154321,69.612057],[30.152676,69.610496],[30.152525,69.609676],[30.152796,69.608965],[30.153897,69.608027],[30.157855,69.607161],[30.158593,69.606725],[30.159508,69.604709],[30.160112,69.600686],[30.160817,69.599286],[30.162461,69.597124],[30.168092,69.591298],[30.170688,69.589838],[30.177749,69.587405],[30.179422,69.586457],[30.180207,69.585727],[30.180652,69.58492],[30.180745,69.583951],[30.179205,69.581216],[30.179018,69.580412],[30.179303,69.579136],[30.180392,69.577509],[30.18648,69.57164],[30.187873,69.569871],[30.18824,69.568883],[30.188123,69.565825],[30.18692,69.563193],[30.185494,69.56184],[30.181675,69.560115],[30.180874,69.55939],[30.180606,69.558766],[30.180643,69.557779],[30.181073,69.557046],[30.185357,69.552306],[30.185631,69.551312],[30.185486,69.550224],[30.18419,69.548739],[30.179758,69.545648],[30.179269,69.544448],[30.179017,69.541308],[30.178658,69.540194],[30.176346,69.537219],[30.174101,69.535206],[30.171953,69.533809],[30.169882,69.533139],[30.16791,69.533101],[30.163861,69.533608],[30.161585,69.533553],[30.150342,69.53121],[30.142842,69.526204],[30.14033,69.525513],[30.133445,69.524332],[30.129789,69.522965],[30.125589,69.519972],[30.123087,69.517477],[30.121163,69.515134],[30.119691,69.512636],[30.118612,69.509618],[30.117947,69.506568],[30.117358,69.501153],[30.116575,69.499559],[30.117257,69.496086],[30.117322,69.491845],[30.11842,69.48847],[30.118357,69.487408],[30.117406,69.485965],[30.115119,69.484096],[30.114887,69.482755],[30.11432,69.481626],[30.112441,69.480052],[30.111928,69.479166],[30.112265,69.477641],[30.113052,69.476078],[30.116877,69.472299],[30.117648,69.471031],[30.117573,69.469856],[30.115417,69.468234],[30.112883,69.4669],[30.107849,69.464922],[30.08873,69.458888],[30.083553,69.45672],[30.077002,69.45355],[30.073808,69.45158],[30.070933,69.448903],[30.064984,69.445515],[30.06086,69.442654],[30.050931,69.434497],[30.045482,69.430323],[30.041437,69.427868],[30.033458,69.424216],[30.022413,69.420023],[30.012575,69.416902],[29.994366,69.412476],[29.978994,69.409381],[29.971997,69.407168],[29.967907,69.406126],[29.965257,69.405721],[29.962967,69.405653],[29.957729,69.406331],[29.955285,69.406353],[29.95329,69.406085],[29.951232,69.405387],[29.948147,69.405001],[29.945656,69.405076],[29.937983,69.406029],[29.934251,69.407059],[29.933141,69.408535],[29.930976,69.409946],[29.930869,69.41053],[29.932051,69.411664],[29.932304,69.412198],[29.932183,69.413057],[29.931433,69.413625],[29.929067,69.414581],[29.920636,69.416804],[29.916117,69.418498],[29.912548,69.418771],[29.904977,69.41789],[29.901517,69.417905],[29.899082,69.41834],[29.891967,69.420223],[29.87699,69.423311],[29.868047,69.424088],[29.85993,69.423994],[29.85474,69.423452],[29.849293,69.422506],[29.842612,69.420236],[29.836547,69.417264],[29.826309,69.41405],[29.823157,69.413308],[29.815121,69.412009],[29.807577,69.408922],[29.798007,69.406697],[29.79654,69.405764],[29.796617,69.405296],[29.79719,69.404535],[29.797012,69.404114],[29.793144,69.400989],[29.789095,69.39826],[29.787786,69.397657],[29.778909,69.398107],[29.777887,69.39776],[29.774731,69.395251],[29.771579,69.394252],[29.766684,69.393966],[29.756081,69.393846],[29.75404,69.393384],[29.749896,69.391867],[29.747644,69.391375],[29.742733,69.391033],[29.731773,69.39089],[29.728239,69.390445],[29.723781,69.38947],[29.722097,69.388821],[29.72263,69.388076],[29.722139,69.387479],[29.720312,69.386672],[29.717037,69.385686],[29.713778,69.383529],[29.712897,69.382251],[29.712978,69.380879],[29.708473,69.376793],[29.703236,69.375359],[29.698089,69.371887],[29.696626,69.369132],[29.697557,69.367075],[29.697456,69.365676],[29.696684,69.364491],[29.695068,69.363454],[29.683587,69.359001],[29.664064,69.352411],[29.655946,69.350174],[29.64648,69.348113],[29.642229,69.346837],[29.634743,69.343767],[29.6333,69.342874],[29.629376,69.339613],[29.624974,69.337492],[29.617402,69.33476],[29.607808,69.332028],[29.600523,69.329661],[29.59143,69.325643],[29.579021,69.320618],[29.57361,69.318698],[29.570452,69.317879],[29.562793,69.316768],[29.549409,69.316246],[29.542643,69.316449],[29.537311,69.317334],[29.533606,69.318693],[29.530786,69.320313],[29.529472,69.321393],[29.527668,69.323625],[29.526996,69.327458],[29.526616,69.32843],[29.52588,69.328868],[29.523896,69.329178],[29.520961,69.328966],[29.51591,69.327399],[29.51404,69.327072],[29.511461,69.327334],[29.507555,69.328748],[29.50463,69.328638],[29.50327,69.32817],[29.499454,69.325567],[29.498121,69.32492],[29.485063,69.321928],[29.477629,69.322192],[29.466736,69.321958],[29.457179,69.320844],[29.452564,69.320947],[29.446456,69.321436],[29.437407,69.321349],[29.428182,69.320546],[29.418258,69.318671],[29.415332,69.318379],[29.412781,69.318508],[29.408478,69.319215],[29.407711,69.319524],[29.407405,69.32029],[29.406875,69.32066],[29.400385,69.321687],[29.399236,69.322125],[29.398349,69.323529],[29.396518,69.323694],[29.391277,69.322044],[29.385673,69.321126],[29.382973,69.319199],[29.381717,69.318695],[29.378168,69.31822],[29.373833,69.316779],[29.370321,69.316488],[29.36995,69.316245],[29.37018,69.315647],[29.369927,69.315426],[29.36769,69.314622],[29.3666,69.313767],[29.365461,69.313318],[29.357022,69.3122],[29.347477,69.30931],[29.342475,69.308205],[29.335246,69.307808],[29.332704,69.30651],[29.328265,69.305417],[29.3233,69.303037],[29.319824,69.301841],[29.317286,69.301399],[29.301859,69.299887],[29.294895,69.298609],[29.290465,69.297281],[29.288215,69.295996],[29.286645,69.2947],[29.285573,69.293449],[29.284691,69.291472],[29.284568,69.289212],[29.283868,69.285997],[29.282225,69.280694],[29.281491,69.279978],[29.279072,69.278549],[29.277703,69.277287],[29.276867,69.275951],[29.276007,69.273576],[29.275709,69.2722],[29.275692,69.270534],[29.277457,69.262656],[29.27685,69.25856],[29.27671,69.2532],[29.276971,69.250761],[29.277751,69.249535],[29.278933,69.24849],[29.282561,69.24675],[29.287134,69.245736],[29.292716,69.245186],[29.298397,69.243916],[29.304681,69.242063],[29.30961,69.239778],[29.31254,69.237681],[29.313723,69.236047],[29.314187,69.234359],[29.313986,69.231232],[29.313101,69.230156],[29.309364,69.228422],[29.30646,69.226329],[29.303823,69.22345],[29.301224,69.219221],[29.300666,69.216446],[29.300968,69.21481],[29.302594,69.212258],[29.30572,69.210491],[29.305876,69.210234],[29.305688,69.209784],[29.304547,69.209132],[29.300412,69.208512],[29.294126,69.206692],[29.293166,69.206221],[29.292642,69.205619],[29.292459,69.204803],[29.292821,69.203668],[29.296508,69.197832],[29.296219,69.197073],[29.293183,69.195104],[29.292212,69.193804],[29.293209,69.190646],[29.294493,69.187893],[29.294666,69.186622],[29.293514,69.184426],[29.291613,69.181877],[29.290179,69.178315],[29.289467,69.177365],[29.287541,69.176091],[29.283952,69.175681],[29.282697,69.175248],[29.282954,69.173308],[29.283554,69.171983],[29.286247,69.169746],[29.286493,69.169201],[29.273737,69.166664],[29.26704,69.164191],[29.264718,69.163614],[29.260664,69.162988],[29.251206,69.1624],[29.249261,69.161989],[29.24872,69.161525],[29.248678,69.16089],[29.24913,69.160448],[29.253066,69.158297],[29.257204,69.15553],[29.257759,69.154826],[29.257614,69.154081],[29.256408,69.153079],[29.253448,69.15196],[29.25004,69.149141],[29.246947,69.147102],[29.244956,69.144102],[29.239293,69.138142],[29.239058,69.137425],[29.239277,69.136589],[29.24218,69.133491],[29.244158,69.130424],[29.244246,69.129435],[29.243383,69.128005],[29.242287,69.126948],[29.239162,69.125279],[29.234413,69.125119],[29.232496,69.124592],[29.232162,69.124237],[29.232275,69.122842],[29.231009,69.121685],[29.231128,69.121329],[29.23162,69.12102],[29.235119,69.120245],[29.235977,69.119794],[29.238315,69.116846],[29.242137,69.113019],[29.159711,69.067063],[29.142369,69.063082],[29.094411,69.039519],[29.056654,69.015225],[29.041437,69.01083],[29.019855,69.025185],[28.929294,69.051915],[28.854577,69.076639],[28.80543,69.111156],[28.830312,69.171902],[28.831539,69.224362],[28.930854,69.268321],[29.219339,69.397636],[29.336496,69.478323],[29.28689,69.526692],[29.170537,69.639041],[29.133909,69.69534],[28.917003,69.729761],[28.68859,69.770639],[28.515225,69.800001],[28.404225,69.818425],[28.330476,69.849193],[28.34527,69.880832],[28.160713,69.920994],[28.01788,69.995238],[27.984285,70.013971],[27.982414,70.028212],[27.976994,70.054248],[27.959382,70.0921],[27.955582,70.092293],[27.95144,70.092107],[27.948291,70.091872],[27.9408,70.090566],[27.930719,70.089996],[27.923645,70.088923],[27.917251,70.087461],[27.909549,70.086659],[27.881282,70.085584],[27.870938,70.084682],[27.869082,70.08408],[27.862291,70.082747],[27.859372,70.082345],[27.849417,70.0817],[27.844427,70.080923],[27.841021,70.080024],[27.836146,70.079482],[27.823849,70.079662],[27.797693,70.077306],[27.788666,70.075687],[27.785378,70.074787],[27.780921,70.072749],[27.774042,70.071333],[27.771456,70.07044],[27.767811,70.068732],[27.758421,70.066916],[27.752109,70.065977],[27.747847,70.064654],[27.743791,70.064161],[27.741105,70.064138],[27.737079,70.064749],[27.732224,70.065948],[27.730158,70.06615],[27.726174,70.067279],[27.724244,70.068389],[27.721325,70.069368],[27.718262,70.070003],[27.715106,70.069895],[27.71406,70.070124],[27.709966,70.072372],[27.704112,70.074552],[27.69779,70.075925],[27.692936,70.076585],[27.683688,70.077133],[27.669817,70.077395],[27.665684,70.077231],[27.654305,70.075745],[27.651313,70.075561],[27.645329,70.075382],[27.637433,70.075506],[27.631376,70.074699],[27.623837,70.075019],[27.615987,70.074998],[27.61246,70.07456],[27.598656,70.070982],[27.593287,70.069094],[27.590634,70.06858],[27.581631,70.068238],[27.579119,70.067901],[27.574558,70.066493],[27.573746,70.065702],[27.572955,70.064057],[27.569801,70.062704],[27.564979,70.061483],[27.559517,70.06055],[27.554301,70.058984],[27.552594,70.057681],[27.551417,70.056306],[27.54977,70.053735],[27.545437,70.049091],[27.543833,70.048152],[27.540698,70.045645],[27.540212,70.043834],[27.540404,70.0428],[27.542104,70.040728],[27.543177,70.039811],[27.54351,70.039151],[27.541217,70.034575],[27.540159,70.03332],[27.534515,70.030296],[27.533663,70.029565],[27.533011,70.027504],[27.532003,70.026377],[27.53026,70.025272],[27.52599,70.023464],[27.523709,70.022843],[27.521217,70.022487],[27.515425,70.0221],[27.507227,70.022345],[27.49911,70.021562],[27.493125,70.021287],[27.47693,70.021996],[27.473109,70.021867],[27.461295,70.020163],[27.453915,70.020417],[27.439607,70.020338],[27.434731,70.020029],[27.42856,70.019213],[27.424199,70.017856],[27.416299,70.016193],[27.411524,70.014523],[27.406051,70.013485],[27.40409,70.012898],[27.402803,70.012149],[27.401173,70.010112],[27.398927,70.008831],[27.398677,70.008282],[27.396637,70.007198],[27.391832,70.003766],[27.386285,70.000772],[27.381802,69.999142],[27.374569,69.997672],[27.37223,69.996905],[27.358212,69.991533],[27.347432,69.989438],[27.335694,69.988432],[27.330148,69.98858],[27.326304,69.988263],[27.324906,69.98837],[27.322365,69.989564],[27.31893,69.990474],[27.311923,69.990413],[27.309203,69.990082],[27.305079,69.988566],[27.300498,69.987308],[27.295519,69.986485],[27.290999,69.985365],[27.288793,69.984518],[27.28507,69.982566],[27.276458,69.979304],[27.274716,69.975909],[27.27489,69.975335],[27.275516,69.974791],[27.279981,69.97345],[27.287568,69.972119],[27.289731,69.971448],[27.290852,69.970686],[27.29251,69.967586],[27.29409,69.965933],[27.295347,69.965217],[27.300085,69.964294],[27.30139,69.963749],[27.302997,69.962256],[27.304241,69.960672],[27.30521,69.958868],[27.305484,69.95805],[27.305038,69.956939],[27.302092,69.955217],[27.29909,69.954252],[27.291772,69.952252],[27.275837,69.950726],[27.257682,69.949728],[27.251408,69.949031],[27.237141,69.948414],[27.231873,69.947819],[27.225854,69.946751],[27.216348,69.943972],[27.208464,69.942765],[27.197398,69.940255],[27.183097,69.938465],[27.179054,69.937527],[27.173901,69.935939],[27.167177,69.934614],[27.159303,69.933763],[27.150904,69.932529],[27.135218,69.932629],[27.130836,69.932208],[27.125538,69.930602],[27.123402,69.928773],[27.118129,69.925857],[27.115282,69.923272],[27.113225,69.922019],[27.105067,69.91888],[27.099937,69.917558],[27.09777,69.917233],[27.093326,69.916942],[27.078998,69.918163],[27.069651,69.918157],[27.062161,69.917756],[27.060936,69.917494],[27.056689,69.915438],[27.047679,69.911929],[27.046087,69.911504],[27.037497,69.910391],[27.03288,69.91057],[27.030422,69.911237],[27.024907,69.913887],[27.019388,69.91539],[27.016138,69.916949],[27.011766,69.918574],[27.010382,69.919342],[27.00879,69.920852],[27.005754,69.922688],[27.005071,69.923308],[27.004606,69.924294],[27.003623,69.925421],[26.997964,69.928358],[26.994408,69.930878],[26.989511,69.933028],[26.987049,69.934634],[26.985955,69.935085],[26.979197,69.936662],[26.969728,69.938486],[26.958636,69.939643],[26.955831,69.939796],[26.939307,69.939348],[26.928883,69.939316],[26.926532,69.938761],[26.922326,69.936928],[26.918173,69.935686],[26.9091,69.933954],[26.902334,69.932982],[26.897765,69.932449],[26.890389,69.932109],[26.885582,69.932316],[26.881801,69.932759],[26.878301,69.933415],[26.873555,69.934767],[26.86068,69.93991],[26.859523,69.94058],[26.858585,69.94183],[26.856401,69.943824],[26.855146,69.945818],[26.855372,69.946777],[26.857411,69.948747],[26.858323,69.949948],[26.858245,69.950529],[26.858901,69.951552],[26.858935,69.952083],[26.857786,69.953168],[26.857524,69.953711],[26.857556,69.954444],[26.858829,69.956743],[26.858936,69.957337],[26.858631,69.957928],[26.857047,69.95894],[26.853419,69.959946],[26.851293,69.960135],[26.836082,69.960235],[26.818055,69.958691],[26.805053,69.959093],[26.789359,69.958872],[26.784759,69.958551],[26.764987,69.954939],[26.75325,69.951121],[26.748037,69.949864],[26.740215,69.948599],[26.732377,69.946442],[26.725808,69.945469],[26.718074,69.944987],[26.715474,69.945268],[26.710455,69.946333],[26.701312,69.948944],[26.697208,69.951509],[26.693111,69.955272],[26.68596,69.959728],[26.68341,69.963019],[26.682041,69.963927],[26.680636,69.964457],[26.678691,69.964772],[26.676079,69.96462],[26.672028,69.963452],[26.668819,69.962812],[26.66212,69.962705],[26.654219,69.961761],[26.643724,69.961246],[26.636547,69.960487],[26.617157,69.95916],[26.612466,69.958286],[26.609501,69.957365],[26.59877,69.956256],[26.580758,69.953307],[26.570219,69.951997],[26.564517,69.95088],[26.551266,69.947586],[26.521897,69.945653],[26.503328,69.94587],[26.495245,69.945593],[26.486691,69.944332],[26.485252,69.94394],[26.482846,69.942672],[26.480358,69.941888],[26.466633,69.940196],[26.464351,69.939392],[26.463727,69.938929],[26.462914,69.937581],[26.459965,69.935511],[26.457887,69.932595],[26.457601,69.931615],[26.457803,69.929031],[26.457404,69.926689],[26.458036,69.924109],[26.458114,69.922241],[26.455094,69.918699],[26.451587,69.917033],[26.446481,69.915294],[26.442026,69.913051],[26.43831,69.910857],[26.433565,69.908963],[26.42821,69.90738],[26.421301,69.904813],[26.412114,69.903025],[26.409454,69.902325],[26.407539,69.901482],[26.407411,69.901021],[26.407733,69.899906],[26.40795,69.896888],[26.408614,69.895848],[26.411056,69.894244],[26.417723,69.89061],[26.418303,69.8896],[26.418216,69.889093],[26.415542,69.885963],[26.414926,69.884684],[26.414478,69.88268],[26.413715,69.881538],[26.413109,69.879897],[26.40927,69.876734],[26.404236,69.874241],[26.402298,69.872978],[26.401349,69.871642],[26.401238,69.870973],[26.401856,69.868897],[26.400661,69.866391],[26.398498,69.865178],[26.395881,69.864245],[26.390768,69.860816],[26.389355,69.859477],[26.386997,69.856069],[26.383592,69.854159],[26.378893,69.852317],[26.369467,69.84985],[26.368811,69.849386],[26.367378,69.847546],[26.364736,69.846158],[26.362521,69.845527],[26.361496,69.844974],[26.359023,69.844743],[26.356301,69.844858],[26.352714,69.845808],[26.349808,69.845417],[26.345317,69.844124],[26.342663,69.843107],[26.340989,69.841934],[26.337131,69.840406],[26.33633,69.839864],[26.335659,69.838758],[26.334136,69.837508],[26.331648,69.836229],[26.330026,69.835786],[26.318086,69.833586],[26.315163,69.832692],[26.311031,69.831031],[26.296997,69.827469],[26.292811,69.826713],[26.28346,69.826042],[26.281797,69.825598],[26.277056,69.82334],[26.270921,69.821273],[26.264449,69.819638],[26.252565,69.818106],[26.248858,69.81786],[26.245894,69.817369],[26.24359,69.816682],[26.242626,69.816212],[26.240835,69.813682],[26.240534,69.811743],[26.240912,69.810501],[26.240937,69.808795],[26.241645,69.807694],[26.246178,69.804507],[26.248029,69.802568],[26.248752,69.801383],[26.248853,69.800834],[26.248473,69.800072],[26.248051,69.79799],[26.246663,69.794952],[26.244559,69.793962],[26.242587,69.793671],[26.232709,69.793736],[26.231312,69.793649],[26.228887,69.79298],[26.228014,69.792398],[26.2266,69.788548],[26.225833,69.787187],[26.225044,69.786444],[26.222901,69.785507],[26.21951,69.78474],[26.218674,69.784239],[26.217536,69.78282],[26.21708,69.78114],[26.21491,69.779894],[26.211208,69.779152],[26.204696,69.779298],[26.200141,69.778954],[26.19682,69.778415],[26.192443,69.777065],[26.189175,69.775154],[26.187797,69.773824],[26.185386,69.772523],[26.18513,69.772147],[26.185329,69.771577],[26.184712,69.770994],[26.182613,69.77003],[26.181174,69.769096],[26.180955,69.768719],[26.181162,69.768397],[26.182349,69.767825],[26.185485,69.767073],[26.1855,69.765282],[26.185958,69.764479],[26.185851,69.763559],[26.184975,69.761666],[26.184388,69.760907],[26.183417,69.760246],[26.179287,69.759077],[26.173247,69.758277],[26.168229,69.758154],[26.165509,69.758406],[26.15893,69.757885],[26.153428,69.756852],[26.151184,69.756053],[26.150073,69.755358],[26.148758,69.753857],[26.148077,69.751932],[26.148405,69.749897],[26.148331,69.748531],[26.148025,69.747333],[26.14651,69.744927],[26.142908,69.742577],[26.138949,69.740692],[26.135619,69.738615],[26.124941,69.73489],[26.121881,69.733467],[26.107614,69.729738],[26.090313,69.727811],[26.085543,69.727987],[26.082422,69.727871],[26.079706,69.727477],[26.077936,69.727031],[26.077285,69.72641],[26.071909,69.724249],[26.06848,69.724128],[26.064438,69.724445],[26.058676,69.723644],[26.057128,69.722928],[26.056142,69.722063],[26.054508,69.721156],[26.052233,69.720528],[26.048661,69.72019],[26.041094,69.720268],[26.036231,69.721072],[26.033103,69.721318],[26.026594,69.721301],[26.014178,69.723339],[26.007141,69.722856],[26.005983,69.722476],[26.005073,69.721158],[26.003924,69.720566],[25.999303,69.71939],[25.995853,69.718196],[25.994804,69.717658],[25.994051,69.716287],[25.986423,69.713245],[25.98473,69.712313],[25.983849,69.711474],[25.9814,69.710306],[25.974929,69.707749],[25.970419,69.706942],[25.966051,69.705302],[25.965578,69.704536],[25.966022,69.703812],[25.965545,69.703099],[25.961509,69.699953],[25.960215,69.699253],[25.955852,69.698293],[25.950537,69.696552],[25.949798,69.695997],[25.950147,69.695148],[25.95216,69.693705],[25.952142,69.693031],[25.95157,69.692193],[25.950409,69.691365],[25.946011,69.689924],[25.945067,69.689073],[25.943634,69.685386],[25.942653,69.684564],[25.931226,69.680307],[25.92662,69.679516],[25.920247,69.679335],[25.916918,69.678552],[25.915057,69.677014],[25.912781,69.675599],[25.906116,69.673197],[25.902846,69.67229],[25.895643,69.669477],[25.891493,69.665503],[25.891291,69.663506],[25.892673,69.661944],[25.894741,69.660441],[25.897102,69.659178],[25.900914,69.657951],[25.907661,69.65687],[25.91619,69.656902],[25.929358,69.65558],[25.946634,69.650886],[25.950632,69.649197],[25.9553,69.646528],[25.95591,69.645],[25.955899,69.64411],[25.955342,69.64335],[25.955291,69.642597],[25.956285,69.641332],[25.958927,69.639279],[25.959708,69.638241],[25.96123,69.636962],[25.963329,69.633709],[25.963432,69.633192],[25.963006,69.631872],[25.961503,69.630196],[25.960679,69.628822],[25.96136,69.627705],[25.963923,69.625592],[25.964374,69.624769],[25.964279,69.624369],[25.963013,69.623252],[25.959447,69.621948],[25.958888,69.621215],[25.958957,69.620824],[25.965424,69.617107],[25.970529,69.61559],[25.973526,69.613998],[25.974404,69.613232],[25.975054,69.612069],[25.976571,69.611042],[25.976577,69.610243],[25.97598,69.609613],[25.973049,69.607833],[25.972404,69.606533],[25.972123,69.604697],[25.969685,69.603373],[25.967642,69.600787],[25.967185,69.599289],[25.966732,69.598797],[25.963827,69.597607],[25.954358,69.595523],[25.951885,69.594076],[25.951709,69.593446],[25.952208,69.592223],[25.950927,69.590134],[25.949003,69.588309],[25.946497,69.587237],[25.945761,69.586595],[25.945558,69.58603],[25.94649,69.58493],[25.948455,69.58349],[25.948566,69.583112],[25.948332,69.582715],[25.94683,69.581311],[25.946391,69.579913],[25.945388,69.578762],[25.942146,69.577492],[25.941807,69.576984],[25.941897,69.576442],[25.941011,69.575695],[25.939591,69.574985],[25.939209,69.574305],[25.937492,69.572532],[25.929901,69.570521],[25.924461,69.569728],[25.922208,69.568607],[25.916672,69.567054],[25.913609,69.565861],[25.911118,69.564368],[25.906315,69.562225],[25.898666,69.559844],[25.8967,69.558803],[25.890973,69.558143],[25.88756,69.556854],[25.882827,69.556211],[25.8791,69.554787],[25.874222,69.553579],[25.868143,69.552978],[25.856662,69.553363],[25.846811,69.552719],[25.844177,69.55228],[25.841463,69.551013],[25.841243,69.550343],[25.841903,69.548998],[25.841914,69.547102],[25.841765,69.546611],[25.840026,69.54527],[25.839395,69.54451],[25.839268,69.543619],[25.841286,69.54208],[25.845362,69.541166],[25.849889,69.53958],[25.85843,69.537503],[25.861308,69.53657],[25.868618,69.533508],[25.871353,69.532064],[25.873129,69.531082],[25.874437,69.529947],[25.87607,69.528997],[25.876267,69.528579],[25.875598,69.527982],[25.875671,69.527154],[25.876553,69.525322],[25.876596,69.524499],[25.876156,69.523777],[25.87704,69.522195],[25.876879,69.521939],[25.875476,69.521418],[25.873287,69.519738],[25.871219,69.518529],[25.859964,69.513533],[25.859626,69.512297],[25.860076,69.51127],[25.859929,69.510727],[25.858604,69.509308],[25.856481,69.508098],[25.856869,69.506843],[25.857376,69.506332],[25.859165,69.505356],[25.859969,69.504502],[25.859953,69.504247],[25.858155,69.503509],[25.857553,69.503017],[25.856464,69.501442],[25.849845,69.496912],[25.846883,69.493492],[25.846357,69.492542],[25.847392,69.491921],[25.847663,69.491402],[25.847747,69.490928],[25.847374,69.490272],[25.846525,69.489796],[25.847296,69.489004],[25.850072,69.487795],[25.853409,69.487195],[25.860588,69.485166],[25.862114,69.484429],[25.864111,69.483042],[25.864269,69.482818],[25.864134,69.482051],[25.863862,69.481691],[25.864116,69.480742],[25.862655,69.478064],[25.863601,69.476555],[25.864584,69.475838],[25.864428,69.475325],[25.863664,69.474818],[25.858998,69.473737],[25.840366,69.470312],[25.83615,69.468848],[25.833727,69.467345],[25.833021,69.466306],[25.832146,69.463929],[25.83111,69.462288],[25.830198,69.457388],[25.829424,69.455525],[25.829667,69.453683],[25.829338,69.452994],[25.826345,69.450967],[25.825843,69.450305],[25.82599,69.448734],[25.824426,69.447587],[25.821358,69.446401],[25.818753,69.444721],[25.818286,69.443821],[25.817956,69.442069],[25.817158,69.440022],[25.813255,69.437706],[25.807733,69.435728],[25.806817,69.435262],[25.806481,69.434737],[25.806178,69.433635],[25.805531,69.432922],[25.805643,69.43273],[25.809041,69.431849],[25.810072,69.431344],[25.810924,69.429662],[25.810801,69.428593],[25.809343,69.426394],[25.807185,69.425476],[25.80428,69.425141],[25.80103,69.425162],[25.799432,69.424969],[25.79731,69.424356],[25.794857,69.423154],[25.794324,69.42237],[25.793135,69.42138],[25.79304,69.420909],[25.793926,69.420253],[25.796656,69.419215],[25.797758,69.419062],[25.803386,69.419389],[25.808932,69.419284],[25.817818,69.417512],[25.821962,69.416109],[25.82244,69.415696],[25.823417,69.413929],[25.824181,69.413375],[25.824035,69.413088],[25.823163,69.412682],[25.820714,69.412158],[25.811316,69.411358],[25.809692,69.41076],[25.80908,69.409934],[25.809087,69.409068],[25.80947,69.408729],[25.811528,69.408273],[25.811999,69.406888],[25.811726,69.406501],[25.811969,69.405773],[25.812172,69.405418],[25.812879,69.405228],[25.81708,69.405524],[25.824345,69.40703],[25.827389,69.407415],[25.830274,69.407247],[25.831847,69.406823],[25.835013,69.4046],[25.834984,69.40432],[25.834205,69.403773],[25.83438,69.403545],[25.840008,69.400594],[25.843569,69.39835],[25.844753,69.396161],[25.846551,69.394507],[25.846782,69.394157],[25.846648,69.393835],[25.846101,69.393248],[25.844619,69.392647],[25.838905,69.392403],[25.836947,69.39156],[25.834705,69.39102],[25.833983,69.390155],[25.832993,69.389536],[25.830429,69.388527],[25.830395,69.38763],[25.830893,69.387039],[25.830959,69.386501],[25.83058,69.385415],[25.830649,69.384149],[25.82985,69.38271],[25.828077,69.381399],[25.822868,69.380026],[25.81951,69.379667],[25.818186,69.378117],[25.81464,69.376966],[25.812594,69.375912],[25.812121,69.375194],[25.81204,69.374592],[25.812442,69.374061],[25.814251,69.37357],[25.817665,69.373264],[25.81869,69.372702],[25.818651,69.372278],[25.817796,69.371622],[25.817333,69.369504],[25.816233,69.367578],[25.816003,69.366549],[25.816283,69.365272],[25.818038,69.363203],[25.81845,69.362329],[25.818516,69.36073],[25.817894,69.360208],[25.816846,69.359676],[25.814141,69.358977],[25.807872,69.358285],[25.803571,69.357342],[25.797284,69.356873],[25.793365,69.356986],[25.784857,69.355904],[25.783551,69.355201],[25.782757,69.354427],[25.782362,69.35326],[25.780128,69.352111],[25.778773,69.350749],[25.779075,69.349274],[25.778221,69.348517],[25.77855,69.348111],[25.779736,69.34763],[25.780005,69.347267],[25.779755,69.346922],[25.779881,69.346358],[25.778682,69.345045],[25.777008,69.343915],[25.770451,69.343198],[25.768822,69.342553],[25.765202,69.341794],[25.761081,69.341286],[25.759967,69.340946],[25.759379,69.340379],[25.759309,69.339802],[25.759656,69.338446],[25.760272,69.337077],[25.76099,69.336165],[25.762758,69.334811],[25.76304,69.333884],[25.76218,69.333366],[25.760112,69.333008],[25.759923,69.332335],[25.758496,69.330908],[25.758399,69.330429],[25.758842,69.329201],[25.758951,69.327303],[25.756638,69.326191],[25.756208,69.32575],[25.756011,69.324688],[25.755486,69.324329],[25.752251,69.323588],[25.74873,69.321847],[25.745768,69.320831],[25.741827,69.319065],[25.74103,69.31841],[25.739826,69.315669],[25.738571,69.311329],[25.737767,69.310578],[25.737928,69.31],[25.738998,69.308608],[25.740889,69.306993],[25.74676,69.305469],[25.74758,69.305013],[25.747908,69.304524],[25.747817,69.302057],[25.747513,69.301724],[25.74683,69.301398],[25.742257,69.300421],[25.741811,69.300119],[25.74151,69.299168],[25.736537,69.298671],[25.735814,69.297896],[25.735439,69.296168],[25.73557,69.295593],[25.736012,69.295186],[25.744657,69.292839],[25.745072,69.292285],[25.745031,69.291674],[25.745558,69.290191],[25.746394,69.289335],[25.747536,69.286786],[25.747732,69.286195],[25.746809,69.28546],[25.740724,69.283889],[25.739466,69.283391],[25.7387,69.282797],[25.738347,69.282164],[25.738504,69.281129],[25.742698,69.27813],[25.743181,69.277564],[25.743154,69.276926],[25.741224,69.275321],[25.740569,69.275045],[25.738615,69.274712],[25.733764,69.274425],[25.731264,69.273579],[25.729189,69.272143],[25.728588,69.271496],[25.728397,69.270839],[25.728774,69.269886],[25.732274,69.266108],[25.732501,69.265517],[25.732251,69.264843],[25.730144,69.263507],[25.729173,69.262159],[25.724952,69.261077],[25.723075,69.260209],[25.720498,69.258552],[25.720368,69.258157],[25.720955,69.257472],[25.720386,69.257207],[25.716056,69.256649],[25.711234,69.256705],[25.704247,69.255532],[25.702853,69.254823],[25.702311,69.254276],[25.702042,69.253663],[25.702722,69.252534],[25.702236,69.251365],[25.701289,69.250014],[25.701321,69.249566],[25.701688,69.249162],[25.704004,69.248047],[25.708127,69.244388],[25.707379,69.243204],[25.707223,69.241571],[25.70347,69.240384],[25.702447,69.239773],[25.702328,69.238531],[25.702555,69.237963],[25.704126,69.236375],[25.704293,69.235732],[25.703767,69.234316],[25.700996,69.232096],[25.700697,69.231652],[25.700724,69.231198],[25.700994,69.23084],[25.702671,69.229984],[25.705672,69.228739],[25.709048,69.227601],[25.712246,69.226879],[25.713223,69.226526],[25.713789,69.226044],[25.713857,69.225499],[25.713505,69.22498],[25.711542,69.223262],[25.706844,69.221571],[25.705687,69.22013],[25.705642,69.219548],[25.707034,69.218042],[25.707169,69.216508],[25.708148,69.215064],[25.713328,69.211588],[25.713166,69.211075],[25.712556,69.21065],[25.707666,69.209005],[25.706519,69.208386],[25.704353,69.206979],[25.704138,69.205994],[25.703538,69.205755],[25.700212,69.204746],[25.698538,69.204662],[25.695826,69.204932],[25.69451,69.204527],[25.69364,69.203634],[25.693771,69.203241],[25.69437,69.202764],[25.695562,69.202133],[25.695821,69.201251],[25.695673,69.200304],[25.694712,69.199261],[25.692742,69.198318],[25.693191,69.197764],[25.692915,69.197231],[25.693021,69.196744],[25.693993,69.195438],[25.696351,69.193542],[25.699842,69.191848],[25.703993,69.189351],[25.704595,69.188753],[25.707016,69.187951],[25.707706,69.187463],[25.708068,69.187083],[25.707877,69.186671],[25.706618,69.186098],[25.706591,69.185777],[25.708886,69.185018],[25.710318,69.183865],[25.712912,69.179845],[25.714796,69.178465],[25.71519,69.176795],[25.716042,69.176219],[25.716968,69.174762],[25.718808,69.172844],[25.719468,69.171438],[25.719406,69.170398],[25.719658,69.169964],[25.720377,69.169573],[25.722359,69.169336],[25.723554,69.167058],[25.724536,69.16658],[25.724809,69.166186],[25.724747,69.165685],[25.726209,69.164766],[25.726369,69.163967],[25.726203,69.163699],[25.724141,69.162462],[25.724156,69.162021],[25.725187,69.161208],[25.730328,69.158706],[25.730825,69.157834],[25.730891,69.157227],[25.730635,69.156601],[25.730761,69.155569],[25.731359,69.154804],[25.731391,69.154252],[25.73127,69.153714],[25.729652,69.151662],[25.729742,69.151283],[25.731397,69.150362],[25.735011,69.149508],[25.737755,69.148291],[25.738288,69.147934],[25.738592,69.146982],[25.742347,69.144819],[25.742955,69.144112],[25.74262,69.142832],[25.741293,69.141815],[25.741842,69.140013],[25.743461,69.139273],[25.743392,69.138431],[25.742892,69.137787],[25.743092,69.137247],[25.741432,69.135498],[25.739241,69.134307],[25.739243,69.133744],[25.735934,69.132147],[25.735077,69.130662],[25.732021,69.127809],[25.731638,69.126583],[25.732058,69.124478],[25.731788,69.123016],[25.728136,69.119146],[25.725122,69.11729],[25.723117,69.116353],[25.722254,69.115591],[25.722057,69.114034],[25.721415,69.113031],[25.721384,69.111764],[25.72013,69.109732],[25.720219,69.108799],[25.723084,69.108351],[25.72514,69.107215],[25.727722,69.106971],[25.730317,69.105952],[25.730946,69.105109],[25.73141,69.103772],[25.730505,69.102787],[25.731162,69.102273],[25.731005,69.101777],[25.730421,69.101225],[25.728147,69.100041],[25.72783,69.098373],[25.725614,69.095646],[25.725182,69.093527],[25.725621,69.092206],[25.725563,69.091249],[25.727562,69.09016],[25.727639,69.089303],[25.728497,69.088304],[25.729308,69.086703],[25.729208,69.085095],[25.730432,69.084094],[25.731514,69.082431],[25.730009,69.081844],[25.724908,69.080823],[25.724368,69.080573],[25.724146,69.080114],[25.724291,69.079603],[25.72781,69.075907],[25.728876,69.075117],[25.72949,69.074037],[25.732396,69.072432],[25.733356,69.071088],[25.735558,69.069463],[25.737821,69.067308],[25.748327,69.059921],[25.750932,69.05926],[25.752393,69.058044],[25.75275,69.057321],[25.752547,69.057034],[25.752757,69.056531],[25.752607,69.056324],[25.750072,69.055488],[25.749691,69.055093],[25.750944,69.054239],[25.753803,69.053308],[25.753963,69.052953],[25.749719,69.05105],[25.749348,69.050682],[25.749542,69.049184],[25.749964,69.048402],[25.750816,69.047648],[25.750895,69.04689],[25.750612,69.046173],[25.749165,69.045384],[25.745254,69.044343],[25.744586,69.043974],[25.746094,69.042794],[25.745996,69.041953],[25.745081,69.04101],[25.745266,69.039779],[25.746899,69.038194],[25.747748,69.03776],[25.750412,69.037053],[25.750744,69.035324],[25.749856,69.033876],[25.749937,69.033085],[25.750306,69.032512],[25.751015,69.032132],[25.752715,69.03177],[25.757288,69.02979],[25.763517,69.030064],[25.768524,69.029416],[25.770507,69.028606],[25.770969,69.027305],[25.772044,69.026488],[25.773659,69.024232],[25.774955,69.023587],[25.775781,69.022833],[25.776083,69.021801],[25.775986,69.021069],[25.776777,69.020365],[25.777312,69.019301],[25.777441,69.01828],[25.777266,69.01791],[25.775392,69.016009],[25.775207,69.014643],[25.774279,69.013404],[25.770831,69.010832],[25.770317,69.010146],[25.768245,69.008777],[25.767104,69.007234],[25.764393,69.005768],[25.762738,69.004644],[25.762015,69.003858],[25.760359,69.003571],[25.756038,69.00439],[25.755381,69.004162],[25.751018,69.001902],[25.745806,69.000218],[25.742996,68.998663],[25.740947,68.998009],[25.740444,68.997687],[25.740742,68.997246],[25.740597,68.997034],[25.738268,68.995849],[25.730699,68.99406],[25.725291,68.99079],[25.722843,68.989639],[25.722195,68.988623],[25.722086,68.987361],[25.720184,68.986318],[25.719866,68.985991],[25.719944,68.985447],[25.718864,68.984245],[25.717012,68.982888],[25.715636,68.982553],[25.71305,68.98118],[25.712408,68.980625],[25.711517,68.979089],[25.711822,68.978057],[25.71237,68.977604],[25.712345,68.976718],[25.713454,68.976094],[25.713563,68.975798],[25.713317,68.975295],[25.712277,68.975001],[25.711785,68.974491],[25.712527,68.973864],[25.712409,68.973517],[25.714225,68.972072],[25.712039,68.969112],[25.713277,68.968098],[25.713609,68.966874],[25.709987,68.96464],[25.709743,68.964369],[25.709773,68.963857],[25.709097,68.962845],[25.709058,68.961937],[25.708419,68.961338],[25.706713,68.960929],[25.705677,68.960322],[25.703972,68.958328],[25.699842,68.955408],[25.69945,68.954002],[25.69791,68.953379],[25.694922,68.953428],[25.692069,68.951459],[25.690396,68.948458],[25.69272,68.947717],[25.69294,68.94735],[25.692438,68.946532],[25.69128,68.945664],[25.691342,68.945148],[25.691049,68.944667],[25.689522,68.94383],[25.689063,68.943072],[25.682499,68.938972],[25.680164,68.936385],[25.677337,68.934809],[25.672777,68.931799],[25.6718,68.930778],[25.672762,68.930051],[25.671344,68.928601],[25.666792,68.925272],[25.665067,68.92469],[25.664327,68.923243],[25.662057,68.921933],[25.662072,68.921026],[25.6611,68.920077],[25.660824,68.91915],[25.65863,68.918148],[25.65713,68.916809],[25.657061,68.915513],[25.656367,68.91474],[25.656582,68.9139],[25.656026,68.91301],[25.656255,68.912062],[25.655357,68.909461],[25.653462,68.907823],[25.653478,68.907023],[25.654307,68.906136],[25.65423,68.905874],[25.653354,68.905546],[25.649208,68.905258],[25.646688,68.904497],[25.643451,68.904197],[25.640534,68.903371],[25.63566,68.902638],[25.634802,68.902018],[25.634563,68.901253],[25.633649,68.900617],[25.629866,68.898244],[25.626808,68.896951],[25.627059,68.89587],[25.628269,68.89358],[25.628145,68.893305],[25.626834,68.89269],[25.62416,68.892325],[25.623621,68.891727],[25.621872,68.8911],[25.614139,68.890566],[25.608179,68.888965],[25.604071,68.88749],[25.602881,68.886022],[25.601032,68.885047],[25.593464,68.88366],[25.589378,68.88327],[25.585579,68.883324],[25.57851,68.884653],[25.569009,68.88587],[25.564051,68.885906],[25.561896,68.886423],[25.558869,68.886573],[25.556041,68.887286],[25.55262,68.887399],[25.546081,68.886388],[25.541571,68.886462],[25.534872,68.887262],[25.530542,68.888037],[25.528829,68.888677],[25.525968,68.890401],[25.521183,68.890816],[25.519122,68.891663],[25.515852,68.892281],[25.512315,68.894106],[25.511535,68.894719],[25.510555,68.896155],[25.508961,68.896925],[25.501749,68.8976],[25.493848,68.899467],[25.493348,68.899689],[25.493358,68.90028],[25.494257,68.900825],[25.494805,68.901979],[25.494086,68.903112],[25.49244,68.90391],[25.488867,68.9046],[25.48626,68.904468],[25.484215,68.904754],[25.482003,68.904697],[25.481587,68.905058],[25.481195,68.905075],[25.474803,68.904517],[25.47232,68.903053],[25.466012,68.901951],[25.457221,68.899892],[25.455007,68.898347],[25.444699,68.896975],[25.438632,68.895127],[25.433406,68.893911],[25.430244,68.893735],[25.428394,68.894225],[25.424672,68.893674],[25.422713,68.892956],[25.421757,68.892842],[25.421666,68.892652],[25.422111,68.892112],[25.42115,68.891334],[25.420593,68.891216],[25.418999,68.891251],[25.4111,68.892712],[25.407641,68.892497],[25.402208,68.891351],[25.398559,68.891024],[25.396659,68.890418],[25.398063,68.889306],[25.398293,68.888935],[25.398103,68.888805],[25.398609,68.888395],[25.39855,68.88821],[25.400298,68.887724],[25.401455,68.887273],[25.401602,68.887021],[25.401061,68.886569],[25.396964,68.885185],[25.384966,68.88298],[25.375246,68.880893],[25.375443,68.880353],[25.373316,68.879694],[25.373428,68.879316],[25.372587,68.878298],[25.371762,68.877834],[25.368602,68.877367],[25.362294,68.875741],[25.360292,68.875487],[25.357329,68.874096],[25.354299,68.874055],[25.353506,68.87335],[25.352465,68.872907],[25.345378,68.871319],[25.342407,68.870133],[25.340532,68.869934],[25.33997,68.870171],[25.338955,68.870156],[25.337951,68.869962],[25.334079,68.868921],[25.330217,68.867525],[25.327965,68.867265],[25.326028,68.866161],[25.316538,68.864281],[25.313219,68.863378],[25.313036,68.86304],[25.312227,68.862702],[25.311057,68.86286],[25.309308,68.862626],[25.308132,68.862974],[25.306758,68.862914],[25.296016,68.860972],[25.290259,68.859091],[25.28907,68.858393],[25.287763,68.857977],[25.28784,68.857596],[25.28846,68.857261],[25.288685,68.856837],[25.289847,68.856319],[25.28692,68.85511],[25.285204,68.854779],[25.284506,68.854268],[25.283174,68.853873],[25.279341,68.853672],[25.267702,68.850989],[25.267365,68.850575],[25.264588,68.849192],[25.261757,68.8483],[25.261093,68.847761],[25.25838,68.846795],[25.25539,68.845277],[25.254279,68.844841],[25.248968,68.843787],[25.248457,68.842757],[25.245886,68.842429],[25.242589,68.841092],[25.240794,68.839499],[25.238615,68.839147],[25.238564,68.838855],[25.23954,68.838392],[25.239642,68.838129],[25.239114,68.836894],[25.239376,68.836416],[25.237366,68.835707],[25.236513,68.834951],[25.235562,68.83321],[25.235486,68.832358],[25.2359,68.831739],[25.234389,68.831641],[25.234201,68.831067],[25.23286,68.830328],[25.233651,68.830124],[25.23195,68.829282],[25.232114,68.82742],[25.231784,68.826542],[25.230455,68.825653],[25.229028,68.825361],[25.227667,68.824757],[25.227388,68.824393],[25.2277,68.824084],[25.226913,68.823581],[25.22335,68.823722],[25.222257,68.823285],[25.221585,68.822516],[25.219615,68.821332],[25.21461,68.820446],[25.20945,68.819025],[25.207576,68.818739],[25.206695,68.818085],[25.207194,68.817722],[25.206987,68.816999],[25.207145,68.81638],[25.204235,68.814327],[25.202062,68.813488],[25.198712,68.811577],[25.198284,68.810868],[25.197371,68.810538],[25.196902,68.80973],[25.194181,68.809629],[25.189886,68.808853],[25.184999,68.808414],[25.176391,68.806649],[25.174946,68.806118],[25.173339,68.804476],[25.17156,68.803646],[25.167917,68.802617],[25.168335,68.802463],[25.165442,68.801376],[25.164888,68.800971],[25.163025,68.8013],[25.16197,68.801178],[25.160271,68.800743],[25.160322,68.800545],[25.157127,68.799893],[25.156817,68.799386],[25.156932,68.798762],[25.156418,68.798212],[25.152374,68.79587],[25.151904,68.794943],[25.150166,68.794543],[25.149519,68.794055],[25.149403,68.793139],[25.149071,68.792895],[25.150121,68.792528],[25.150082,68.792195],[25.148377,68.789717],[25.146005,68.789397],[25.145267,68.788468],[25.142205,68.787231],[25.141462,68.78541],[25.141387,68.784582],[25.139591,68.783503],[25.142045,68.782638],[25.14202,68.781717],[25.141597,68.780371],[25.140925,68.779592],[25.141297,68.778774],[25.139296,68.778378],[25.138592,68.777851],[25.139043,68.776488],[25.140177,68.77618],[25.140146,68.775913],[25.139318,68.774983],[25.139315,68.774568],[25.138474,68.773748],[25.137671,68.773376],[25.137428,68.77273],[25.135674,68.771973],[25.134877,68.771356],[25.134422,68.77042],[25.134584,68.769663],[25.134007,68.76859],[25.134131,68.768358],[25.132702,68.767602],[25.132786,68.767309],[25.133256,68.767128],[25.13541,68.766683],[25.135453,68.763839],[25.134827,68.763093],[25.134621,68.761975],[25.132303,68.760867],[25.131547,68.760413],[25.131036,68.759688],[25.128706,68.758756],[25.127486,68.757835],[25.126477,68.758028],[25.126046,68.757633],[25.126051,68.75722],[25.125718,68.756907],[25.125919,68.756453],[25.125801,68.754738],[25.124953,68.754126],[25.124938,68.753537],[25.124421,68.753014],[25.123437,68.752867],[25.123152,68.752046],[25.123875,68.751175],[25.123516,68.750513],[25.12347,68.749644],[25.124123,68.748938],[25.1237,68.74833],[25.123886,68.747912],[25.122971,68.747622],[25.12279,68.746873],[25.121535,68.745924],[25.121086,68.745869],[25.121011,68.745605],[25.121184,68.745182],[25.122398,68.744062],[25.125659,68.742616],[25.125902,68.741543],[25.125679,68.740992],[25.125891,68.740589],[25.125768,68.740172],[25.12624,68.738838],[25.125647,68.738163],[25.126689,68.736252],[25.126671,68.735949],[25.124006,68.734904],[25.124214,68.734256],[25.124028,68.733758],[25.123007,68.732379],[25.123004,68.732064],[25.123409,68.731699],[25.123034,68.730928],[25.123054,68.730456],[25.123451,68.730131],[25.123476,68.729648],[25.123114,68.729039],[25.123257,68.727915],[25.122533,68.726999],[25.122692,68.725458],[25.121796,68.724349],[25.123521,68.722093],[25.123311,68.721295],[25.123503,68.720793],[25.124121,68.720339],[25.124117,68.719923],[25.127376,68.719608],[25.128857,68.719137],[25.1296,68.719228],[25.130321,68.71881],[25.130306,68.718503],[25.131057,68.717689],[25.131305,68.716877],[25.131189,68.71648],[25.130352,68.715944],[25.131022,68.715251],[25.130786,68.714504],[25.130202,68.714161],[25.125295,68.71388],[25.122312,68.713038],[25.120947,68.711387],[25.120723,68.710315],[25.119396,68.708504],[25.118453,68.707929],[25.116104,68.707685],[25.115165,68.707311],[25.114952,68.706461],[25.115864,68.705923],[25.115487,68.705195],[25.114317,68.704961],[25.113352,68.703417],[25.111525,68.70252],[25.112141,68.701017],[25.111357,68.7004],[25.110788,68.699362],[25.111487,68.698865],[25.113287,68.698945],[25.113116,68.697602],[25.114145,68.694484],[25.11431,68.692837],[25.112559,68.688982],[25.110121,68.684933],[25.10945,68.682686],[25.10797,68.681733],[25.107606,68.681008],[25.107085,68.680628],[25.10709,68.679674],[25.108253,68.678455],[25.108442,68.677956],[25.108304,68.677638],[25.111399,68.676623],[25.111012,68.676018],[25.111255,68.674791],[25.110956,68.674344],[25.111082,68.674072],[25.110451,68.673947],[25.110239,68.673435],[25.11102,68.672476],[25.110868,68.671334],[25.111202,68.670827],[25.112131,68.670357],[25.112811,68.668456],[25.113673,68.668024],[25.112893,68.66719],[25.113281,68.666726],[25.114641,68.666087],[25.11359,68.663965],[25.114214,68.662276],[25.113661,68.661992],[25.113268,68.661386],[25.115709,68.659515],[25.114599,68.65914],[25.114268,68.658625],[25.115158,68.65815],[25.114841,68.656487],[25.114055,68.655434],[25.11388,68.653065],[25.114342,68.652472],[25.116754,68.651764],[25.116896,68.651285],[25.117913,68.650732],[25.118004,68.649201],[25.118379,68.648734],[25.118542,68.647685],[25.117905,68.646825],[25.117804,68.646144],[25.116125,68.645296],[25.115938,68.644799],[25.116037,68.644532],[25.117714,68.643506],[25.119318,68.642912],[25.11846,68.642336],[25.11812,68.64162],[25.117791,68.641467],[25.115578,68.641173],[25.116389,68.639588],[25.114878,68.63916],[25.114809,68.639007],[25.11546,68.638878],[25.11406,68.638553],[25.113602,68.638236],[25.114554,68.638096],[25.113196,68.637827],[25.112946,68.637502],[25.108164,68.637242],[25.104202,68.637978],[25.096437,68.635713],[25.09094,68.635503],[25.090339,68.635128],[25.090152,68.634482],[25.088839,68.63386],[25.08859,68.633025],[25.088991,68.632495],[25.088909,68.632035],[25.087188,68.631361],[25.087006,68.630658],[25.086642,68.630488],[25.087186,68.630217],[25.086228,68.62977],[25.086959,68.629457],[25.086431,68.629181],[25.087472,68.628858],[25.087346,68.628664],[25.085321,68.627637],[25.084503,68.62747],[25.084112,68.626889],[25.083446,68.62669],[25.08169,68.626517],[25.080931,68.626825],[25.081128,68.627097],[25.080019,68.627177],[25.079019,68.62706],[25.078203,68.626609],[25.080289,68.625351],[25.080122,68.624882],[25.079517,68.624567],[25.079498,68.624278],[25.080902,68.623916],[25.080967,68.623413],[25.078996,68.622935],[25.078866,68.622582],[25.078375,68.622776],[25.07779,68.622388],[25.076673,68.622203],[25.074064,68.622626],[25.072612,68.622425],[25.071959,68.622587],[25.071081,68.622255],[25.070993,68.622028],[25.069386,68.62195],[25.069322,68.621637],[25.069792,68.621586],[25.06846,68.621309],[25.069616,68.621008],[25.069214,68.620334],[25.069439,68.619932],[25.069131,68.619866],[25.066393,68.620032],[25.06604,68.620253],[25.066027,68.620655],[25.064995,68.621152],[25.062002,68.621141],[25.06161,68.621399],[25.060657,68.621406],[25.060711,68.621648],[25.059388,68.62169],[25.05775,68.622452],[25.057158,68.622385],[25.056724,68.622798],[25.055789,68.623083],[25.055076,68.62376],[25.056118,68.623806],[25.055876,68.624215],[25.054509,68.624184],[25.053085,68.624583],[25.050857,68.625338],[25.050849,68.625922],[25.050164,68.626433],[25.048555,68.626941],[25.047077,68.626983],[25.046103,68.626669],[25.045628,68.626039],[25.044709,68.626017],[25.044493,68.625721],[25.043854,68.625539],[25.041651,68.625443],[25.040886,68.625163],[25.038622,68.625347],[25.037937,68.625009],[25.036544,68.624986],[25.035671,68.624609],[25.03545,68.62429],[25.033322,68.623733],[25.033441,68.62348],[25.033227,68.623257],[25.031924,68.622881],[25.030945,68.623023],[25.031335,68.623291],[25.031244,68.623689],[25.030053,68.623783],[25.029726,68.624101],[25.027359,68.623596],[25.02735,68.623377],[25.027853,68.623158],[25.027424,68.623067],[25.025446,68.623356],[25.024894,68.623644],[25.026024,68.624066],[25.024575,68.624202],[25.021096,68.623652],[25.020363,68.623325],[25.020739,68.623106],[25.015711,68.622045],[25.015337,68.621115],[25.015699,68.620424],[25.016363,68.620226],[25.014911,68.619916],[25.014985,68.619628],[25.01431,68.619639],[25.014134,68.619468],[25.014784,68.619349],[25.013933,68.61883],[25.014213,68.618483],[25.013812,68.61819],[25.014726,68.618071],[25.013581,68.617738],[25.014662,68.617271],[25.013628,68.617062],[25.015153,68.616878],[25.015057,68.616664],[25.015782,68.616738],[25.015568,68.616828],[25.015757,68.61703],[25.016331,68.616753],[25.015534,68.616002],[25.016153,68.615629],[25.01489,68.615701],[25.015055,68.615397],[25.01394,68.615156],[25.012391,68.61521],[25.012055,68.614764],[25.011586,68.614747],[25.011247,68.615036],[25.0105,68.614724],[25.010308,68.614757],[25.010561,68.614916],[25.010257,68.614944],[25.009436,68.614688],[25.009652,68.614611],[25.009393,68.614306],[25.006799,68.614571],[25.006909,68.614175],[25.006709,68.61402],[25.005896,68.614273],[25.005421,68.614121],[25.005785,68.613949],[25.00528,68.613675],[25.002847,68.613994],[25.002507,68.613661],[25.000966,68.613666],[24.999882,68.613324],[25.000354,68.612979],[24.99977,68.612987],[24.999511,68.613239],[24.999229,68.61312],[24.999528,68.61295],[24.999021,68.61299],[24.998547,68.612665],[24.997694,68.612592],[24.997304,68.612977],[24.996249,68.612777],[24.996022,68.612674],[24.996672,68.61265],[24.995875,68.612176],[24.993992,68.612515],[24.993032,68.612417],[24.992802,68.612682],[24.992886,68.61301],[24.992589,68.613068],[24.991126,68.612885],[24.990947,68.612675],[24.988943,68.612942],[24.988975,68.612655],[24.98847,68.612428],[24.986257,68.612972],[24.986604,68.613425],[24.985474,68.614058],[24.985745,68.614476],[24.985088,68.614304],[24.984688,68.614496],[24.983192,68.614148],[24.982911,68.614406],[24.983472,68.614693],[24.983546,68.615022],[24.982793,68.615598],[24.98192,68.615894],[24.982437,68.616079],[24.98181,68.616165],[24.981216,68.616609],[24.980661,68.616457],[24.980733,68.616728],[24.980411,68.617108],[24.97922,68.617377],[24.979494,68.617653],[24.976574,68.617706],[24.976383,68.617613],[24.97664,68.617367],[24.97593,68.617197],[24.976191,68.616891],[24.97594,68.616603],[24.975213,68.616493],[24.974888,68.616746],[24.973835,68.616697],[24.973519,68.616887],[24.97113,68.616338],[24.969703,68.616466],[24.968775,68.616271],[24.967685,68.616538],[24.966016,68.616281],[24.965312,68.616473],[24.964354,68.616001],[24.963734,68.616369],[24.96407,68.616489],[24.962961,68.616802],[24.962418,68.617201],[24.962574,68.617376],[24.961726,68.617633],[24.961303,68.61756],[24.960647,68.616987],[24.959224,68.617473],[24.958299,68.617478],[24.957735,68.616716],[24.957892,68.616334],[24.95684,68.615778],[24.957088,68.615656],[24.956468,68.615631],[24.956749,68.61551],[24.956068,68.615602],[24.956447,68.615311],[24.955478,68.615313],[24.955889,68.615126],[24.953674,68.614931],[24.951773,68.615271],[24.949833,68.615034],[24.947698,68.615444],[24.946458,68.615159],[24.946408,68.614933],[24.947145,68.614721],[24.948643,68.61475],[24.949441,68.614109],[24.947533,68.613748],[24.947359,68.613087],[24.947773,68.612983],[24.947335,68.612804],[24.947701,68.612606],[24.947123,68.612246],[24.945712,68.612286],[24.944077,68.611903],[24.943929,68.611757],[24.944384,68.611647],[24.943769,68.61157],[24.939309,68.612415],[24.938858,68.612371],[24.938787,68.612134],[24.937416,68.612125],[24.93606,68.611719],[24.935783,68.611389],[24.93448,68.61134],[24.934446,68.610869],[24.933356,68.610585],[24.933097,68.610154],[24.932403,68.609844],[24.931093,68.609839],[24.930794,68.609456],[24.929431,68.608822],[24.929331,68.607924],[24.927242,68.607383],[24.924644,68.60778],[24.924472,68.607564],[24.923243,68.607571],[24.922592,68.60715],[24.923441,68.606799],[24.923029,68.606676],[24.92331,68.606531],[24.921001,68.606484],[24.920258,68.606114],[24.920863,68.605771],[24.916924,68.605247],[24.906566,68.581905],[24.903166,68.554592],[24.857166,68.56221],[24.812742,68.607279],[24.783425,68.636235],[24.608388,68.681902],[24.46763,68.699567],[24.30226,68.71735],[24.250965,68.727132],[24.20805,68.745308],[24.152962,68.753591],[24.158551,68.78971],[24.075592,68.779967],[23.983331,68.827143],[23.871461,68.836519],[23.775392,68.818851],[23.731063,68.750751],[23.67352,68.705521],[23.440636,68.692163],[23.363753,68.675225],[23.167582,68.628519],[23.045952,68.689344],[22.800824,68.687548],[22.605767,68.726121],[22.535389,68.744513],[22.374522,68.716667],[22.353716,68.787031],[22.340781,68.827226],[22.191868,68.918774],[22.175763,68.956324],[21.983619,69.072887],[21.8464,69.144159],[21.723342,69.21449],[21.627086,69.276588],[21.441655,69.294559],[21.278821,69.311884],[21.09617,69.260912],[21.003313,69.222338],[20.987575,69.191927],[21.046734,69.139521],[21.055625,69.122085],[21.108675,69.103929],[21.057544,69.03629],[20.8812,69.078861],[20.717322,69.119791],[20.552327,69.060077],[20.303083,69.052658],[20.060047,69.045758],[20.108364,69.021925],[20.237873,68.956075],[20.262907,68.944764],[20.30659,68.926182],[20.321854,68.855605],[20.335873,68.802314],[20.273851,68.740269],[20.202835,68.665924],[20.052247,68.59107],[19.937504,68.557942],[20.025884,68.530814],[20.226544,68.490814],[20.110574,68.44382],[19.977956,68.388155],[19.921397,68.356014],[19.707593,68.393914],[19.653142,68.403292],[19.449348,68.438247],[18.983802,68.516963],[18.740313,68.51045],[18.684955,68.508507],[18.621224,68.506958],[18.552599,68.532784],[18.485534,68.556485],[18.405689,68.581878],[18.299921,68.564542],[18.125924,68.536515],[18.11774,68.489808],[18.103284,68.418151],[18.101092,68.406043],[18.114618,68.340525],[18.126882,68.29445],[18.135748,68.259812],[18.138889,68.249018],[18.151355,68.198789],[18.095806,68.146158],[18.052329,68.108221],[18.034646,68.092286],[17.899763,67.96937],[17.664746,68.038379],[17.495376,68.074835],[17.281524,68.118815],[17.252633,68.101578],[17.180508,68.050459],[17.047239,68.012111],[16.929849,67.977322],[16.833386,67.945218],[16.73812,67.91421],[16.678928,67.824422],[16.637915,67.767013],[16.580517,67.68001],[16.556285,67.647193],[16.494877,67.594461],[16.407568,67.534026],[16.285595,67.52799],[16.158002,67.519158],[16.08983,67.435278],[16.179965,67.371224],[16.32998,67.26205],[16.4041,67.204973],[16.401372,67.180483],[16.398277,67.157883],[16.393645,67.109645],[16.390902,67.084087],[16.387759,67.045461],[16.306397,67.018789],[16.194018,66.982592],[16.038762,66.912447],[15.993639,66.873228],[15.906792,66.807533],[15.807619,66.735484],[15.768107,66.705885],[15.716379,66.66703],[15.621369,66.594335],[15.451058,66.52397],[15.377227,66.484305],[15.430397,66.392215],[15.453937,66.345348],[15.484732,66.282459],[15.305566,66.232737],[15.195411,66.199967],[15.035683,66.153557],[14.917501,66.148566],[14.863723,66.14599],[14.51629,66.132578],[14.528795,66.095559],[14.545557,66.04178],[14.550938,66.022126],[14.573124,65.95786],[14.584405,65.901341],[14.625478,65.811807],[14.600533,65.77941],[14.54147,65.700752],[14.521408,65.612957],[14.498773,65.521297],[14.500698,65.444203],[14.502019,65.373936],[14.506832,65.309729],[14.378798,65.24762],[14.355594,65.193762],[14.325986,65.118915],[14.226989,65.048682],[14.129888,64.978559],[14.0773,64.938936],[14.015227,64.889805],[13.977565,64.859662],[13.931273,64.822121],[13.873382,64.775708],[13.794663,64.711583],[13.705473,64.639957],[13.65426,64.580341],[13.750861,64.550225],[13.891177,64.507133],[14.085233,64.478249],[14.113872,64.462483],[14.129231,64.372418],[14.144706,64.284282],[14.15711,64.195055],[14.070631,64.10796],[14.012247,64.050254],[13.967527,64.00797],[13.715399,64.04629],[13.537684,64.065526],[13.378463,64.079665],[13.298484,64.087362],[13.21111,64.095367],[12.926719,64.057952],[12.834246,64.02628],[12.683568,63.974222],[12.538115,63.862303],[12.480229,63.818761],[12.440798,63.791257],[12.330575,63.715069],[12.299462,63.671979],[12.227252,63.630879],[12.149771,63.593945],[12.18239,63.53392],[12.212878,63.478591],[12.140104,63.410706],[12.08409,63.35558],[12.033833,63.316258],[11.974582,63.269225],[11.998321,63.242582],[12.024127,63.214606],[12.072769,63.161042],[12.14129,63.086309],[12.218233,63.000334],[12.170416,62.967411],[12.074689,62.902546],[12.136385,62.747917],[12.056144,62.611919],[12.105512,62.541076],[12.141318,62.490814],[12.165305,62.457649],[12.181561,62.43415],[12.254667,62.331027],[12.299371,62.267496],[12.277724,62.19628],[12.261241,62.136112],[12.244731,62.086671],[12.18268,61.871103],[12.16125,61.799317],[12.137666,61.723818],[12.275633,61.640245],[12.341224,61.614672],[12.41961,61.562981],[12.4466,61.567121],[12.569318,61.568747],[12.722911,61.461381],[12.805103,61.404473],[12.870849,61.356496],[12.853096,61.308119],[12.833826,61.258465],[12.790349,61.197046],[12.707029,61.143269],[12.694828,61.10143],[12.682584,61.061219],[12.681402,61.059536],[12.671228,61.056523],[12.668424,61.055063],[12.657645,61.052703],[12.651684,61.052168],[12.610338,61.046539],[12.600143,61.046453],[12.598038,61.04703],[12.487594,61.051631],[12.447614,61.050729],[12.2948,61.027152],[12.242455,61.019962],[12.223992,61.013078],[12.284567,60.94383],[12.33279,60.890172],[12.334486,60.852363],[12.349439,60.817896],[12.364557,60.790586],[12.395371,60.733887],[12.461057,60.685217],[12.511017,60.642459],[12.51578,60.600155],[12.549268,60.574912],[12.581861,60.550905],[12.606883,60.512742],[12.60642,60.477264],[12.606054,60.405926],[12.569912,60.370727],[12.545287,60.347349],[12.498796,60.323653],[12.501812,60.299575],[12.504422,60.281211],[12.525016,60.223634],[12.541906,60.193377],[12.5167,60.136321],[12.500643,60.099076],[12.480518,60.073023],[12.448559,60.039177],[12.424846,60.026544],[12.395663,60.015597],[12.341138,59.965672],[12.231043,59.927591],[12.190764,59.901355],[12.174293,59.889811],[12.155282,59.886745],[12.126115,59.893941],[12.099788,59.890658],[12.053459,59.88594],[12.033417,59.888907],[11.986525,59.899108],[11.985176,59.900719],[11.941726,59.889999],[11.940402,59.889079],[11.936949,59.888136],[11.934411,59.886767],[11.930905,59.886133],[11.926974,59.884791],[11.923442,59.882848],[11.921656,59.881337],[11.921413,59.880875],[11.921311,59.879864],[11.922592,59.876511],[11.922298,59.875213],[11.920823,59.874137],[11.917889,59.873104],[11.912747,59.871995],[11.909381,59.872055],[11.908798,59.872512],[11.907862,59.872254],[11.906362,59.872327],[11.904325,59.87189],[11.900543,59.872144],[11.896733,59.871041],[11.895078,59.87121],[11.893459,59.872202],[11.89212,59.872069],[11.891312,59.872357],[11.889848,59.872125],[11.887098,59.87226],[11.884806,59.871769],[11.884146,59.871315],[11.883863,59.870702],[11.882013,59.869303],[11.881411,59.868212],[11.881371,59.867079],[11.881896,59.865978],[11.882836,59.86507],[11.88299,59.864055],[11.883258,59.863775],[11.882986,59.863189],[11.88377,59.86321],[11.883942,59.862731],[11.885353,59.862163],[11.886109,59.861118],[11.887097,59.860527],[11.888428,59.859185],[11.886622,59.857747],[11.886635,59.857536],[11.88496,59.856415],[11.884832,59.85605],[11.878089,59.853549],[11.878055,59.853282],[11.875123,59.852616],[11.872198,59.850905],[11.871176,59.850637],[11.87028,59.84996],[11.866858,59.849109],[11.863949,59.847785],[11.861819,59.847583],[11.860498,59.847024],[11.857686,59.846502],[11.854801,59.845277],[11.854679,59.844913],[11.853776,59.84457],[11.852273,59.844238],[11.85158,59.84454],[11.849444,59.844232],[11.843575,59.84227],[11.840612,59.841878],[11.839761,59.841231],[11.839715,59.840785],[11.841207,59.839352],[11.8413,59.838478],[11.850791,59.832525],[11.853342,59.830247],[11.858153,59.829559],[11.862061,59.829985],[11.865268,59.829605],[11.866213,59.829222],[11.869931,59.828543],[11.870543,59.828765],[11.872123,59.828588],[11.875222,59.828843],[11.878842,59.827451],[11.88122,59.826107],[11.88443,59.824999],[11.886382,59.823575],[11.886604,59.823034],[11.888349,59.822443],[11.888267,59.822269],[11.888629,59.821907],[11.88958,59.821456],[11.889964,59.820956],[11.889877,59.820702],[11.890587,59.820116],[11.890477,59.819706],[11.891249,59.818747],[11.894271,59.816455],[11.894722,59.8158],[11.898386,59.813783],[11.903009,59.812199],[11.904093,59.811616],[11.904704,59.810879],[11.904964,59.809768],[11.905672,59.808881],[11.905399,59.808617],[11.905797,59.806792],[11.906314,59.805963],[11.908365,59.804102],[11.908717,59.803652],[11.908402,59.803459],[11.910043,59.801848],[11.909952,59.801532],[11.910694,59.801542],[11.910972,59.801066],[11.911582,59.800889],[11.911827,59.800545],[11.913211,59.800362],[11.914114,59.799503],[11.916156,59.798289],[11.918316,59.797869],[11.918731,59.797489],[11.919961,59.797266],[11.920134,59.796765],[11.921312,59.795938],[11.924047,59.795002],[11.926022,59.794],[11.926687,59.792337],[11.926978,59.790586],[11.926699,59.788834],[11.925867,59.786922],[11.925841,59.785681],[11.927047,59.78264],[11.927312,59.781023],[11.927693,59.780871],[11.927865,59.780056],[11.929854,59.777448],[11.930029,59.776401],[11.930902,59.775315],[11.931245,59.774427],[11.931102,59.774259],[11.931427,59.77393],[11.931134,59.773751],[11.931377,59.772979],[11.930615,59.77173],[11.93064,59.770523],[11.930842,59.770177],[11.932234,59.770084],[11.932394,59.769863],[11.931718,59.768295],[11.932821,59.767518],[11.932456,59.766269],[11.932575,59.765734],[11.931887,59.765198],[11.931682,59.76445],[11.932313,59.764192],[11.932314,59.763469],[11.931318,59.762926],[11.929705,59.76278],[11.929094,59.762252],[11.929352,59.761856],[11.92992,59.761612],[11.933142,59.76088],[11.933659,59.760187],[11.933085,59.758362],[11.932006,59.756941],[11.929451,59.755063],[11.925371,59.753345],[11.924849,59.752787],[11.924645,59.751983],[11.923094,59.750653],[11.923026,59.74994],[11.925079,59.746999],[11.925018,59.746404],[11.925406,59.745683],[11.928172,59.743506],[11.929219,59.741843],[11.931708,59.740681],[11.932954,59.739728],[11.933529,59.738731],[11.933638,59.738184],[11.933217,59.737061],[11.932225,59.736284],[11.933592,59.735064],[11.933255,59.734622],[11.932584,59.734364],[11.932388,59.733803],[11.933062,59.732241],[11.933868,59.731472],[11.932633,59.730557],[11.932444,59.73036],[11.932569,59.730176],[11.935708,59.72955],[11.937688,59.728411],[11.937663,59.72791],[11.936407,59.727148],[11.936076,59.726624],[11.936225,59.725722],[11.936763,59.725494],[11.936274,59.724246],[11.936735,59.722002],[11.936611,59.720507],[11.936851,59.719847],[11.936832,59.717837],[11.937119,59.71704],[11.936633,59.716774],[11.936261,59.716172],[11.935957,59.714601],[11.936294,59.713104],[11.935777,59.712858],[11.935218,59.711924],[11.933918,59.71173],[11.934011,59.711362],[11.933567,59.710453],[11.936144,59.709805],[11.935834,59.709496],[11.935973,59.70929],[11.937466,59.708651],[11.937429,59.708273],[11.937771,59.707877],[11.937522,59.707003],[11.93669,59.706825],[11.937635,59.705959],[11.937971,59.705231],[11.937898,59.704336],[11.937039,59.702748],[11.937803,59.701737],[11.937047,59.700471],[11.937458,59.70045],[11.938145,59.699651],[11.938887,59.6996],[11.941024,59.700322],[11.942324,59.700255],[11.94325,59.700686],[11.945505,59.700685],[11.946004,59.700461],[11.944714,59.698656],[11.944917,59.698238],[11.942669,59.697899],[11.941802,59.696729],[11.941778,59.695899],[11.939878,59.69458],[11.889217,59.693208],[11.878044,59.682836],[11.875244,59.672491],[11.870301,59.662543],[11.862445,59.652741],[11.855709,59.648295],[11.778892,59.642994],[11.761317,59.637324],[11.720558,59.625488],[11.697964,59.608781],[11.691128,59.589549],[11.728638,59.511175],[11.746889,59.491248],[11.753207,59.479369],[11.759934,59.458184],[11.760946,59.428603],[11.774111,59.414292],[11.779865,59.38646],[11.791593,59.374413],[11.79211,59.373638],[11.789749,59.372015],[11.78983,59.371068],[11.80835,59.353856],[11.816245,59.344744],[11.821529,59.311787],[11.820423,59.304938],[11.825605,59.265377],[11.829796,59.241607],[11.828969,59.239799],[11.826994,59.238243],[11.811901,59.232016],[11.805358,59.227774],[11.80023,59.225014],[11.80035,59.224695],[11.79865,59.223718],[11.798616,59.223504],[11.798896,59.223426],[11.798782,59.22299],[11.797878,59.222429],[11.797314,59.221676],[11.797352,59.221262],[11.795969,59.218843],[11.795401,59.218435],[11.794306,59.218127],[11.793099,59.2171],[11.792029,59.215513],[11.789905,59.214122],[11.788915,59.212806],[11.788129,59.212203],[11.7875,59.211037],[11.786572,59.210185],[11.785685,59.210004],[11.784526,59.209195],[11.783257,59.20725],[11.782868,59.206025],[11.78282,59.202709],[11.782095,59.201885],[11.781963,59.201024],[11.78222,59.200158],[11.783328,59.19897],[11.78341,59.198257],[11.782661,59.197006],[11.783791,59.196067],[11.783929,59.195199],[11.783631,59.194846],[11.7822,59.19446],[11.781536,59.192927],[11.780742,59.187954],[11.776369,59.17763],[11.774688,59.170668],[11.775726,59.166435],[11.776745,59.165453],[11.776441,59.164927],[11.7766,59.163726],[11.776152,59.159318],[11.777062,59.156023],[11.776106,59.14554],[11.777606,59.140174],[11.778015,59.136044],[11.76936,59.12672],[11.766373,59.121407],[11.764942,59.11703],[11.763624,59.114537],[11.766363,59.114307],[11.768051,59.113492],[11.769252,59.111338],[11.773097,59.108937],[11.774522,59.107603],[11.775435,59.106156],[11.775879,59.103413],[11.7765,59.102326],[11.77763,59.101354],[11.780666,59.099912],[11.781018,59.099016],[11.780576,59.098442],[11.779683,59.098031],[11.777995,59.097802],[11.777289,59.097941],[11.776643,59.097648],[11.777018,59.096897],[11.776474,59.096378],[11.776612,59.096103],[11.777132,59.09595],[11.776483,59.095643],[11.776362,59.094749],[11.776868,59.092278],[11.776825,59.090125],[11.776226,59.087994],[11.775393,59.086594],[11.771668,59.085236],[11.771095,59.08382],[11.770024,59.083355],[11.770175,59.083047],[11.769707,59.083247],[11.769477,59.083112],[11.768132,59.081718],[11.767,59.081201],[11.764181,59.079294],[11.760405,59.076136],[11.760247,59.075738],[11.758608,59.074988],[11.757579,59.073861],[11.756367,59.073615],[11.751965,59.069778],[11.749771,59.068224],[11.743817,59.06025],[11.742718,59.058168],[11.739504,59.05495],[11.738892,59.054022],[11.738137,59.053628],[11.738104,59.052392],[11.737291,59.051888],[11.736073,59.051711],[11.736256,59.051581],[11.736147,59.051095],[11.735418,59.050224],[11.730279,59.046939],[11.728378,59.044098],[11.723976,59.042015],[11.722934,59.041018],[11.7223,59.039516],[11.721693,59.038875],[11.71894,59.037924],[11.710516,59.033676],[11.705377,59.015375],[11.703649,59.011389],[11.698295,59.000772],[11.69838,59.000561],[11.698091,59.000139],[11.697014,58.999508],[11.695334,58.998883],[11.69273,58.998358],[11.692459,58.997992],[11.692604,58.997731],[11.693654,58.997244],[11.693978,58.996644],[11.694644,58.996303],[11.694003,58.995994],[11.692607,58.996074],[11.692269,58.99587],[11.693155,58.995044],[11.693217,58.9946],[11.691891,58.993433],[11.691708,58.992872],[11.690067,58.992158],[11.689276,58.991164],[11.688165,58.991272],[11.686431,58.990207],[11.684852,58.990283],[11.683914,58.989999],[11.683848,58.989706],[11.684277,58.989236],[11.684204,58.989053],[11.684776,58.988694],[11.684907,58.98805],[11.684052,58.987808],[11.684331,58.987314],[11.685537,58.987631],[11.685622,58.987336],[11.687263,58.986766],[11.689042,58.986689],[11.688721,58.986345],[11.689389,58.986163],[11.689624,58.985736],[11.69094,58.985801],[11.692015,58.985122],[11.691688,58.984371],[11.691841,58.983227],[11.691646,58.982278],[11.691337,58.982053],[11.690631,58.982189],[11.690551,58.982],[11.691923,58.981264],[11.691624,58.981012],[11.690938,58.981193],[11.69095,58.980987],[11.692266,58.980826],[11.692527,58.980549],[11.692307,58.980422],[11.692851,58.980204],[11.692462,58.979617],[11.69303,58.979359],[11.692409,58.979068],[11.693373,58.978577],[11.693163,58.97831],[11.693641,58.977776],[11.693026,58.97766],[11.693052,58.977263],[11.6918,58.977647],[11.691902,58.977067],[11.69078,58.977277],[11.690504,58.977095],[11.690826,58.976887],[11.690542,58.97675],[11.688917,58.97715],[11.688358,58.976857],[11.688095,58.976204],[11.687378,58.976264],[11.687329,58.976524],[11.686491,58.976175],[11.686407,58.97536],[11.685419,58.97491],[11.685331,58.974672],[11.684704,58.974698],[11.684432,58.974385],[11.684775,58.973907],[11.684624,58.97359],[11.685321,58.972983],[11.687133,58.972772],[11.687826,58.972925],[11.689028,58.972668],[11.689292,58.972388],[11.688668,58.971688],[11.686845,58.970502],[11.686649,58.969894],[11.687347,58.968046],[11.687246,58.965248],[11.687755,58.96336],[11.688036,58.96091],[11.689037,58.958357],[11.689206,58.957349],[11.688823,58.956356],[11.687919,58.955457],[11.68282,58.952508],[11.681645,58.951422],[11.681267,58.950429],[11.681478,58.948958],[11.681987,58.947804],[11.68172,58.947101],[11.680147,58.946078],[11.676601,58.944896],[11.676118,58.944332],[11.676089,58.943641],[11.675675,58.943062],[11.673382,58.941957],[11.673288,58.941014],[11.673721,58.939793],[11.674742,58.938029],[11.675969,58.936543],[11.676067,58.935597],[11.67586,58.935064],[11.675357,58.93483],[11.672196,58.934695],[11.664885,58.934879],[11.663874,58.934552],[11.661349,58.933114],[11.658799,58.932234],[11.658171,58.931762],[11.658202,58.930913],[11.661645,58.9274],[11.660995,58.927105],[11.659314,58.927587],[11.65881,58.927531],[11.657495,58.926876],[11.656802,58.926118],[11.656639,58.925284],[11.657044,58.923906],[11.657009,58.922302],[11.652003,58.906233],[11.630426,58.908615],[11.629939,58.908324],[11.629832,58.907637],[11.626305,58.905478],[11.60707,58.897953],[11.590629,58.890716],[11.587869,58.892153],[11.584847,58.894578],[11.582684,58.894103],[11.581733,58.894714],[11.581869,58.895114],[11.581355,58.895731],[11.579976,58.896003],[11.579358,58.896732],[11.579509,58.896954],[11.577822,58.897494],[11.577866,58.897283],[11.576687,58.896772],[11.576705,58.896375],[11.576165,58.895778],[11.575195,58.891414],[11.574679,58.891151],[11.574433,58.89039],[11.573599,58.889863],[11.573315,58.888461],[11.57278,58.888289],[11.572495,58.887825],[11.570071,58.888564],[11.569908,58.888939],[11.567905,58.889846],[11.565094,58.892064],[11.564177,58.892461],[11.564018,58.893208],[11.563467,58.893917],[11.561418,58.895515],[11.560798,58.896373],[11.558796,58.8972],[11.557666,58.898061],[11.555874,58.898444],[11.555812,58.898797],[11.553399,58.898932],[11.553292,58.898617],[11.552651,58.898342],[11.553067,58.898086],[11.552337,58.897883],[11.551289,58.898231],[11.550429,58.896989],[11.549058,58.896736],[11.549439,58.896118],[11.548905,58.8957],[11.548917,58.89541],[11.547472,58.895642],[11.545336,58.894019],[11.545499,58.893428],[11.546273,58.892925],[11.544829,58.892089],[11.54416,58.89105],[11.543916,58.890075],[11.542736,58.889522],[11.542416,58.888181],[11.542003,58.888056],[11.54061,58.888339],[11.539845,58.887615],[11.540015,58.886816],[11.539867,58.886672],[11.538917,58.886242],[11.537268,58.886156],[11.536239,58.885469],[11.534864,58.885361],[11.534538,58.885592],[11.534656,58.885989],[11.533709,58.886072],[11.533962,58.885225],[11.534359,58.884836],[11.538103,58.8833],[11.538193,58.882911],[11.538649,58.882683],[11.538969,58.880208],[11.538277,58.879558],[11.53861,58.879072],[11.538409,58.878703],[11.537349,58.878139],[11.537413,58.877418],[11.536412,58.877357],[11.535102,58.8785],[11.532929,58.879149],[11.5318,58.878476],[11.5312,58.87854],[11.531346,58.877928],[11.529653,58.877621],[11.529164,58.877082],[11.526371,58.876895],[11.523911,58.878206],[11.521859,58.878328],[11.519306,58.879206],[11.517741,58.879481],[11.516904,58.879836],[11.516507,58.880269],[11.517166,58.881064],[11.516763,58.881394],[11.516135,58.881589],[11.515318,58.881344],[11.514188,58.88176],[11.513787,58.88243],[11.51385,58.882846],[11.512186,58.883325],[11.500115,58.889382],[11.497957,58.888911],[11.491696,58.889119],[11.489271,58.890772],[11.482917,58.891458],[11.460684,58.889656],[11.457448,58.888438],[11.455635,58.889412],[11.456997,58.890963],[11.456964,58.892939],[11.457184,58.893294],[11.456484,58.895039],[11.45626,58.916632],[11.46366,58.933262],[11.459683,58.952488],[11.462325,58.973057],[11.453874,58.985467],[11.456446,58.98617],[11.458123,58.98787],[11.460069,58.988158],[11.464598,58.991152],[11.442607,59.013547],[11.431178,59.027904],[11.414199,59.039695],[11.389333,59.077148],[11.36841,59.098437],[11.339912,59.114979],[11.302503,59.106213],[11.289043,59.099577],[11.25829,59.096099],[11.224859,59.087612],[11.153512,59.079262],[11.117148,59.015059],[11.092381,58.991805],[11.066417,58.977394],[10.983193,58.96045],[10.917908,58.942272],[10.638924,58.892276],[10.593095,58.76096],[10.506694,58.764896],[10.27092,58.775026],[10.252627,58.772335],[10.073833,58.747919],[9.788358,58.672279],[9.668878,58.603304],[9.531649,58.523631],[9.424833,58.461268],[9.299467,58.387682]]]];
 const $=id=>document.getElementById(id),panel=document.querySelector('aside'),mobile=()=>innerWidth<=720;
+let norwegianUI=false;
+try{norwegianUI=localStorage.getItem('norway.language')==='nb'}catch{}
+const bokmal={
+ "Language":"Språk",
+ "Favorite locations":"Favorittsteder",
+ "Favorite":"Favoritt",
+ "Add to favorites":"Legg til i favoritter",
+ "Remove from favorites":"Fjern fra favoritter",
+ "All nine places are saved. Remove one from Favorite locations first.":"Du har ni favoritter. Fjern ett sted fra Favorittsteder først.",
+ "Storage unavailable. Favorites last only while this page is open.":"Lagring er ikke tilgjengelig. Favorittene beholdes bare mens siden er åpen.",
+ "Zoom in on the map, open a bus or train stop and tap the star on its departures board.":"Zoom inn på kartet, velg en bussholdeplass eller togstasjon og trykk på stjernen på avgangstavlen.",
+ "App info":"Om appen",
+ "Close":"Lukk",
+ "Using the map":"Slik bruker du kartet",
+ "Norway":"Norge",
+ "Live transit":"Kollektivtrafikk i sanntid",
+ "Live transit map":"Kart over kollektivtrafikk i sanntid",
+ "Fit vehicles":"Vis kjøretøy",
+ "Toggle vehicle list":"Vis eller skjul kjøretøylisten",
+ "Back to vehicle":"Tilbake til kjøretøy",
+ "Back to departures":"Tilbake til avganger",
+ "Dismiss return to departures":"Skjul snarveien til avgangstavlen",
+ "Line, operator, stop or ID":"Linje, operatør, stopp eller ID",
+ "Filter vehicles":"Filtrer kjøretøy",
+ "Data source":"Datakilde",
+ "Transport mode":"Transportmiddel",
+ "All sources":"Alle kilder",
+ "All modes":"Alle typer",
+ "Punctuality":"Punktlighet",
+ "Filter by schedule deviation in minutes":"Filtrer etter avvik fra rutetiden i minutter",
+ "Thresholds":"Grenser",
+ "Thresholds in minutes":"Grenser i minutter",
+ "The on-time range includes both limits. Longer delays are shown in yellow, orange or red.":"Begge grensene regnes som i rute. Større forsinkelser vises i gult, oransje eller rødt.",
+ "Early by up to":"Inntil så mange minutter før tiden",
+ "Late by up to":"Inntil så mange minutter forsinket",
+ "Yellow up to":"Gul til og med",
+ "Orange up to":"Oransje til og med",
+ "Defaults":"Standardverdier",
+ "Cancel":"Avbryt",
+ "Save":"Lagre",
+ "Follow route":"Følg ruten",
+ "Map speed":"Fart på kartet",
+ "Movement":"Bevegelse",
+ "Direct":"Direkte",
+ "Smooth":"Myk",
+ "Continuous":"Kontinuerlig",
+ "Min. buffer":"Min. buffer",
+ "Time buffer":"Tidsbuffer",
+ "Add up to 30 seconds for late GPS reports":"Legg til opptil 30 sekunder for forsinkede GPS-meldinger",
+ "Every 15 s · GPS < 2 min ·":"Hvert 15. s · GPS < 2 min ·",
+ "Every 15 s":"Hvert 15. s",
+ "Connecting":"Kobler til",
+ "Reconnecting":"Kobler til på nytt",
+ "Departures":"Avganger",
+ "Map":"Kart",
+ "Time in Norway":"Norsk tid",
+ "Change direction":"Bytt retning",
+ "Upcoming departures":"Kommende avganger",
+ "Departures by expected time":"Avganger etter forventet avgangstid",
+ "Scheduled":"Rutetid",
+ "Line":"Linje",
+ "Destination":"Endestasjon",
+ "Expected":"Forventet",
+ "Time to departure":"Tid til avgang",
+ "Track":"Spor",
+ "Platform":"Plattform",
+ "Provider":"Operatør",
+ "* Scheduled time only":"* Kun rutetid",
+ "View on map":"Vis på kartet",
+ "Train":"Tog",
+ "Bus":"Buss",
+ "Tram":"Trikk",
+ "Metro":"T-bane",
+ "Ferry":"Ferge",
+ "Other":"Annet",
+ "Train departures":"Togavganger",
+ "Bus departures":"Bussavganger",
+ "Ruter · no positions":"Ruter · ingen posisjoner",
+ "Vy rail":"Vy tog",
+ "Delay unknown":"Ukjent forsinkelse",
+ "On time · 0 s":"I rute · 0 s",
+ "early":"før tiden",
+ "late":"forsinket",
+ "On time":"I rute",
+ "Unknown":"Ukjent",
+ "Show all ×":"Vis alle ×",
+ "Delay thresholds must increase.":"Grensene for forsinkelse må være stigende.",
+ "Buffering":"Fyller buffer",
+ "unavailable":"utilgjengelig",
+ "route":"rute",
+ "Out of service":"Ikke i trafikk",
+ "Loop service":"Ringrute",
+ "From":"Fra",
+ "To":"Til",
+ "Towards":"Mot",
+ "Previous stop":"Forrige stopp",
+ "At":"På",
+ "Reported stop":"Rapportert stopp",
+ "Next scheduled":"Neste planlagte stopp",
+ "Stop information from live reports and the planned journey":"Stopp fra sanntidsmeldinger og planlagt rute",
+ "GPS · no trip ID":"GPS · mangler tur-ID",
+ "GPS · route off":"GPS · rutevisning av",
+ "GPS · route unavailable":"GPS · ruten er utilgjengelig",
+ "GPS · loading route":"GPS · laster rute",
+ "GPS · planned route in blue":"GPS · planlagt rute i blått",
+ "Following planned route":"Følger planlagt rute",
+ "Route ready · waiting for GPS":"Ruten er klar · venter på GPS",
+ "GPS outside planned route":"GPS utenfor planlagt rute",
+ "Show full route":"Vis hele ruten",
+ "Tap a stop for departures":"Trykk for avganger",
+ "No stops nearby":"Ingen stopp i nærheten",
+ "Hide stops":"Skjul stopp",
+ "Show stops":"Vis stopp",
+ "Bus and train departures":"Buss- og togavganger",
+ "Zoom in for bus and train departures":"Zoom inn for buss- og togavganger",
+ "Finding stops…":"Finner stoppesteder …",
+ "Stops unavailable · retrying":"Stopp utilgjengelige · prøver igjen",
+ "Eastbound":"Østover",
+ "Westbound":"Vestover",
+ "Northbound":"Nordover",
+ "Southbound":"Sørover",
+ "Inbound":"Inngående",
+ "Outbound":"Utgående",
+ "Clockwise":"Med klokken",
+ "Anticlockwise":"Mot klokken",
+ "View vehicle on map":"Vis kjøretøyet på kartet",
+ "No matching live position":"Ingen kjent sanntidsposisjon",
+ "No more departures in this direction. Try changing direction.":"Ingen flere avganger i denne retningen. Prøv å bytte retning.",
+ "No departures found in the next seven days.":"Ingen avganger de neste sju dagene.",
+ "Update failed · Retrying":"Oppdatering mislyktes · prøver igjen",
+ "Departures unavailable. Retrying automatically.":"Kunne ikke hente avganger. Prøver igjen automatisk.",
+ "Loading departures…":"Henter avganger …",
+ "Entur does not provide live Ruter positions for Oslo and Akershus, including local buses in Eidsvoll.":"Entur viser ikke sanntidsposisjoner for Ruter i Oslo og Akershus, heller ikke for lokalbussene i Eidsvoll.",
+ "No vehicles match the filters.":"Ingen kjøretøy passer til filtrene.",
+ "No recent positions in Norway.":"Ingen nye posisjoner i Norge.",
+ "Partial SIRI coverage.":"Delvis SIRI-dekning.",
+ "Zoom in":"Zoom inn",
+ "Zoom out":"Zoom ut",
+ "Entur live data":"Sanntidsdata fra Entur",
+ "Journey Planner":"Reiseplanlegger",
+ "Map and borders":"Kart og grenser",
+ "OpenStreetMap contributors":"Bidragsytere til OpenStreetMap",
+ "Norway Live Transit · Revision 18":"Kollektivtrafikk i Norge · Versjon 18"
+};
+function translate(en){return norwegianUI&&Object.hasOwn(bokmal,en)?bokmal[en]:en}
+// Capture only the original UI, before Leaflet and the transit feeds add place names.
+const translateUI=[];
+for(const el of document.querySelectorAll('body *:not(script,style)')){
+ if(el.hasAttribute('data-nb')){
+  const en=el.innerHTML;
+  translateUI.push(()=>{el.innerHTML=norwegianUI?el.dataset.nb:en});
+  continue
+ }
+ for(const key of ['title','aria-label','placeholder']){
+  const en=el.getAttribute(key);
+  if(en&&Object.hasOwn(bokmal,en))translateUI.push(()=>el.setAttribute(key,translate(en)))
+ }
+ for(const node of el.childNodes){
+  if(node.nodeType!==Node.TEXT_NODE)continue;
+  const original=node.data,en=original.trim();
+  if(Object.hasOwn(bokmal,en))translateUI.push(()=>{node.data=original.replace(en,translate(en))})
+ }
+}
+function translatePage(){
+ document.documentElement.lang=norwegianUI?'nb':'en';
+ $('language').value=document.documentElement.lang;
+ document.title=norwegianUI?'Kollektivtrafikk i Norge · v18':'Norway Live Transit · v18';
+ for(const apply of translateUI)apply()
+}
+translatePage();
 const map=L.map('map',{zoomControl:false,minZoom:3,maxZoom:18,zoomSnap:.25}).setView([64,14],5);
 map.attributionControl.setPrefix(false);
-map.attributionControl.addAttribution('Map and borders © <a href="https://www.kartverket.no/">Kartverket</a>');
 L.control.zoom({position:'topright'}).addTo(map);
+let mapCredits=[];
+function localizeMap(){
+ for(const credit of mapCredits)map.attributionControl.removeAttribution(credit);
+ mapCredits=[translate('Map and borders')+' © <a href="https://www.kartverket.no/">Kartverket</a>'];
+ if(errors>=4)mapCredits.push('© <a href="https://www.openstreetmap.org/copyright">'+translate('OpenStreetMap contributors')+'</a>');
+ for(const credit of mapCredits)map.attributionControl.addAttribution(credit);
+ for(const dir of ['in','out']){
+  const el=document.querySelector('.leaflet-control-zoom-'+dir);
+  el.title=translate('Zoom '+dir);
+  el.setAttribute('aria-label',el.title)
+ }
+}
 const tiles=L.tileLayer('https://cache.kartverket.no/v1/wmts/1.0.0/topo/default/webmercator/{z}/{y}/{x}.png',{maxZoom:18 ,maxNativeZoom:17}).addTo(map);
 let errors=0;
-tiles.on('tileerror',()=>{if(++errors===4){map.attributionControl.addAttribution('© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>');tiles.setUrl('https://tile.openstreetmap.org/{z}/{x}/{y}.png')}});
+localizeMap();
+tiles.on('tileerror',()=>{if(++errors===4){localizeMap();tiles.setUrl('https://tile.openstreetmap.org/{z}/{x}/{y}.png')}});
 function inside([y,x],ring){
  let ok=false;
  for(let i=0,j=ring.length-1;i<ring.length;j=i++){
@@ -1038,7 +1259,7 @@ try{
 playback.value=styleMode;buffer.value=lag/1000;
 function controls(){
  $('delayline').hidden=styleMode!=='continuous';
- $('buflabel').textContent=adaptive.checked?'Min. buffer':'Time buffer';
+ $('buflabel').textContent=adaptive.checked?translate('Min. buffer'):translate('Time buffer');
  $('seconds').textContent=buffer.value+' s'
 }
 controls();buffer.oninput=controls;
@@ -1137,9 +1358,9 @@ function estimateSpeed(b,now){
  return {kmh:Math.round(metres*3.6/seconds),seconds,routed:!!match}
 }
 function speedLimit(mode){return mode==='Rail'?105:mode==='Ferry'?42:52}
-function speedText(s){return s?'≈ '+s.kmh+' km/h':'unavailable'}
+function speedText(s){return s?'≈ '+s.kmh+(norwegianUI?' km/t':' km/h'):translate('unavailable')}
 function speedDetail(s){
- return 'Est. speed '+speedText(s)+(s?' · '+Math.round(s.seconds)+' s · '+(s.routed?'route':'GPS'):'')
+ return (norwegianUI?'Beregnet fart ':'Est. speed ')+speedText(s)+(s?' · '+Math.round(s.seconds)+' s · '+(s.routed?translate('route'):'GPS'):'')
 }
 function updateSpeed(m,now){
  const card=m.item.id===selected&&$('estimatedSpeed');
@@ -1205,11 +1426,11 @@ function frame(ms){
 function timing(b){
  if(styleMode!=='continuous')return '';
  const h=tracks.get(b.id),now=Date.now(),t=playTime(h,now);
- if(!h?.length)return 'Buffering';
+ if(!h?.length)return translate('Buffering');
  const last=h[h.length-1].time;
- if(t<h[0].time)return 'Buffering · '+Math.ceil((h[0].time-t)/1000)+' s left';
- if(t>=last)return 'Waiting for GPS · last fix '+Math.max(0,Math.floor((now-last)/1000))+' s ago';
- return (adaptive.checked?'Auto delay · ':'Map delay · ')+Math.round((now-t)/1000)+' s'
+ if(t<h[0].time)return translate('Buffering')+' · '+Math.ceil((h[0].time-t)/1000)+(norwegianUI?' s igjen':' s left');
+ if(t>=last)return (norwegianUI?'Venter på GPS · siste posisjon for ':'Waiting for GPS · last fix ')+Math.max(0,Math.floor((now-last)/1000))+(norwegianUI?' s siden':' s ago');
+ return (norwegianUI?(adaptive.checked?'Autoforsinkelse · ':'Kartforsinkelse · '):(adaptive.checked?'Auto delay · ':'Map delay · '))+Math.round((now-t)/1000)+' s'
 }
 const punctual=$('punctual'),bands=$('bands'),palette=['#195cc0','#087744','#facc31','#e66b09','#bd2134','#667482'];
 const defaults=[1,2,5,10];
@@ -1231,15 +1452,15 @@ function band(d){
  return d< -cuts[0]*60?0:d<=cuts[1]*60?1:d<=cuts[2]*60?2:d<=cuts[3]*60?3:4
 }
 function deviation(d){
- if(!Number.isFinite(d))return 'Delay unknown';
- if(!d)return 'On time · 0 s';
+ if(!Number.isFinite(d))return translate('Delay unknown');
+ if(!d)return translate('On time · 0 s');
  const n=Math.abs(d);
- return (n>=60?Math.floor(n/60)+' min ':'')+(n%60||n<60?n%60+' s ':'')+(d<0?'early':'late')
+ return (n>=60?Math.floor(n/60)+' min ':'')+(n%60||n<60?n%60+' s ':'')+(d<0?translate('early'):translate('late'))
 }
 function legend(pool){
  bands.hidden=!punctual.checked;
  if(bands.hidden)return;
- const [a,b,c,d]=cuts,labels=['Early > '+a,'On time','+'+b+'–'+c,'+'+c+'–'+d,'Over '+d,'Unknown'];
+ const [a,b,c,d]=cuts,labels=[(norwegianUI?'Tidlig > ':'Early > ')+a,translate('On time'),'+'+b+'–'+c,'+'+c+'–'+d,'Over '+d,translate('Unknown')];
  const counts=labels.map(()=>0);pool.forEach(v=>counts[v.band]++);
  $('keys').replaceChildren(...labels.map((label,i)=>{
   const btn=document.createElement('button');
@@ -1248,7 +1469,7 @@ function legend(pool){
   btn.onclick=()=>{filter=filter===String(i)?'':String(i);change()};
   return btn
  }));
- $('range').textContent=filter===''?'On time from −'+a+' to +'+b+' min':'Show all ×';
+ $('range').textContent=filter===''?(norwegianUI?'I rute fra −':'On time from −')+a+(norwegianUI?' til +':' to +')+b+' min':translate('Show all ×');
  $('range').disabled=filter==='';
 }
 $('range').onclick=()=>{filter='';change()};
@@ -1260,7 +1481,7 @@ $('dismiss').onclick=()=>$('limits').close();
 $('settings').onsubmit=e=>{
  e.preventDefault();
  const vals=defaults.map((_,i)=>$('cut'+i).valueAsNumber);
- if(!valid(vals)){$('validation').textContent='Delay thresholds must increase.';return}
+ if(!valid(vals)){$('validation').textContent=translate('Delay thresholds must increase.');return}
  cuts=vals;save();$('limits').close();change()
 };
 function ring(cell){
@@ -1416,14 +1637,14 @@ function updateStops(b,el){
  el.dataset.key=key;el.replaceChildren();
  if(!ends&&!nearby.length)return;
  if(ends&&!ends.reported&&ends.from&&ends.from===ends.to){
-  const ring=document.createElement('span');ring.textContent='Loop service';ring.style.gridColumn='1 / -1';el.append(ring)
+  const ring=document.createElement('span');ring.textContent=translate('Loop service');ring.style.gridColumn='1 / -1';el.append(ring)
  }
  for(const [tag,name] of [...nearby,['From',ends?.from],['To',ends?.to]]){
   if(!name)continue;
   const label=document.createElement('span'),place=document.createElement('b');
-  label.textContent=tag;place.textContent=name;el.append(label,place)
+  label.textContent=translate(tag);place.textContent=name;el.append(label,place)
  }
- el.title='Stop information from live reports and the planned journey';
+ el.title=translate('Stop information from live reports and the planned journey');
  if(map.hasLayer(popup))popup.update()
 }
 function routeStatus(){
@@ -1451,7 +1672,7 @@ function routeStatus(){
   }
  }
  if(r&&!candidates(r,b).length)text='GPS outside planned route';
- if(el.textContent!==text)el.textContent=text;
+ if(el.textContent!==translate(text))el.textContent=translate(text);
  const st=$('stations'),full=$('fullroute');
  updateStops(b,st);
  if(full){
@@ -1525,9 +1746,9 @@ useRoute.onchange=()=>{overview(false);
  draw();scheduleRoutes(0)
 };
 const names={RUT:'Ruter · no positions',SJN:'SJ Nord',AKT:'Agder · AKT',ATB:'Trøndelag · AtB',BRA:'Buskerud · Brakar',FIN:'Finnmark · Snelandia',FLT:'Flytoget',GOA:'Go-Ahead',INN:'Innlandstrafikk',KOL:'Rogaland · Kolumbus',MOR:'Møre og Romsdal · FRAM',NBU:'Connect Bus Flybuss',NOR:'Nordland',NSB:'Vy',OST:'Østfold',SKY:'Vestland · Skyss',TEL:'Telemark · Farte',TRO:'Troms',VKT:'Vestfold · VKT',VOT:'Vestfold og Telemark',VYB:'Vy Buss (SE)',VYG:'Vy rail',VYX:'Vy Buss (NO)'};
-const operators=c=>names[c]||c;
+const operators=c=>translate(names[c]||c);
 const colors={Bus:'#007569',Rail:'#154fb2',Ferry:'#087398',Tram:'#883fa3',Metro:'#ab460e',Other:'#485b76'};
-function modeName(m){return ({Rail:'Train',Bus:'Bus',Tram:'Tram',Metro:'Metro',Ferry:'Ferry',Other:'Other'})[m]||m}
+function modeName(m){return translate(({Rail:'Train',Bus:'Bus',Tram:'Tram',Metro:'Metro',Ferry:'Ferry',Other:'Other'})[m]||m)}
 function modeOf(b){
  const m=b.mode?.toLowerCase();
  return ({rail:'Rail',train:'Rail',bus:'Bus',coach:'Bus',tram:'Tram',ferry:'Ferry',water:'Ferry',metro:'Metro',underground:'Metro',lightRail:'Tram',lightrail:'Tram'})[m]||
@@ -1594,7 +1815,7 @@ function merge(now){
   const dead=b.journey.includes(':DeadRun:'),short=b.lineRef.split(':').pop();
   b.line=dead?'—':b.line||(short.length<=9&&short)||b.code;
   const trainNo=b.mode==='Rail'&&b.code!=='FLT'&&b.journey?.match(/:(?:Dated)?ServiceJourney:(\d+)(?:_|-)/)?.[1];
-  b.dest=dead?'Out of service':b.dest||(trainNo?'Train '+trainNo+' · '+operators(b.code):operators(b.code));
+  b.dest=dead?translate('Out of service'):b.dest||(trainNo?translate('Train')+' '+trainNo+' · '+operators(b.code):operators(b.code));
   if(dead)b.delay=null;
   b.band=band(b.delay);b.ink=punctual.checked&&[2,3].includes(b.band)?'#142840':'white';
   b.color=punctual.checked?palette[b.band]:dead?'#56657b':colors[b.mode]||colors.Other;
@@ -1620,13 +1841,16 @@ function updateFilters(){
   counts.set(b.code,(counts.get(b.code)||0)+1);
   if(!provider.value||provider.value===b.code)modes.set(b.mode,(modes.get(b.mode)||0)+1)
  }
- options(provider,counts,'All sources',k=>names[k]?k+' · '+names[k].replace(' · '+k,''):k);
- options(mode,modes,'All modes',modeName)
+ options(provider,counts,translate('All sources'),k=>names[k]?k+' · '+operators(k).replace(' · '+k,''):k);
+ options(mode,modes,translate('All modes'),modeName)
 }
 function details(b){
  const point=markers.get(b.id)?.getLatLng()||b.pos;
- const card=document.createElement('div');card.innerHTML=badge(b)+' <b>'+esc(modeName(b.mode))+'</b><strong>'+(b.mode==='Bus'&&b.endName?'Towards · ':'')+esc(b.dest)+'</strong><div class="deviation" style="--dot:'+palette[b.band]+'">'+deviation(b.delay)+'</div><div id="estimatedSpeed">'+speedDetail(estimateSpeed(b,Date.now()))+'</div>'+esc(b.code)+' · '+esc(operators(b.code))+'<div id="stations"></div><small>Vehicle '+esc(b.ref)+'<br>'+esc(b.feed)+' · GPS '+clock(b.time)+'<br><span id="playtime">'+timing(b)+'</span><span id="routeStatus"></span></small><button id="fullroute" hidden>Show full route</button>';popup.setLatLng(point).setContent(card);
- if(!map.hasLayer(popup))popup.openOn(map);routeStatus()
+ const card=document.createElement('div');card.innerHTML=badge(b)+' <b>'+esc(modeName(b.mode))+'</b><strong>'+(b.mode==='Bus'&&b.endName?translate('Towards')+' · ':'')+esc(b.dest)+'</strong><div class="deviation" style="--dot:'+palette[b.band]+'">'+deviation(b.delay)+'</div><div id="estimatedSpeed">'+speedDetail(estimateSpeed(b,Date.now()))+'</div>'+esc(b.code)+' · '+esc(operators(b.code))+'<div id="stations"></div><small>'+(norwegianUI?'Kjøretøy ':'Vehicle ')+esc(b.ref)+'<br>'+esc(b.feed)+' · GPS '+clock(b.time)+'<br><span id="playtime">'+timing(b)+'</span><span id="routeStatus"></span></small><button id="fullroute" hidden>'+translate('Show full route')+'</button>';popup.setLatLng(point).setContent(card);
+ if(!map.hasLayer(popup))popup.openOn(map);
+ const close=popup.getElement()?.querySelector('.leaflet-popup-close-button');
+ if(close){close.title=translate('Close');close.setAttribute('aria-label',close.title)}
+ routeStatus()
 }
 function mapVehicle(id){
  return (boardReturn?.vehicleId===id?fleet:shown).find(b=>b.id===id)
@@ -1679,7 +1903,7 @@ function draw(){
  for(const bucket of cells.values())for(const {cell,center} of bucket){
   if(cell.length===1){visible.push(cell[0]);continue}
   const points=cell.map(displayed),size=cell.length>=100?44:36;
-  const cluster=L.marker(map.unproject(center),{title:cell.length+' vehicles · Zoom in',icon:L.divIcon({className:'cluster',iconSize:[size,size],html:String(cell.length)})}).addTo(groups).on('click',()=>{
+  const cluster=L.marker(map.unproject(center),{title:cell.length+(norwegianUI?' kjøretøy · Zoom inn':' vehicles · Zoom in'),icon:L.divIcon({className:'cluster',iconSize:[size,size],html:String(cell.length)})}).addTo(groups).on('click',()=>{
    if(mobile())collapse(true);
    fit(points,Math.min(15,z+4))
   });if(punctual.checked)cluster.getElement().style.cssText+=';'+ring(cell)
@@ -1701,7 +1925,7 @@ function draw(){
  scheduleRoutes()
 }
 map.on('moveend',draw);
-function age(b){return Math.max(0,Math.floor((Date.now()-b.time)/1000))+' s ago'}
+function age(b){return Math.max(0,Math.floor((Date.now()-b.time)/1000))+(norwegianUI?' s siden':' s ago')}
 function rows(){
  const scroll=list.scrollTop,frag=document.createDocumentFragment();
  for(const b of shown.slice(0,limit)){
@@ -1710,17 +1934,17 @@ function rows(){
   frag.append(row)
  }
  if(shown.length>limit){
-  const more=document.createElement('button');more.textContent='Show more vehicles ('+(shown.length-limit)+')';more.onclick=()=>{limit+=80;rows()};frag.append(more)
+  const more=document.createElement('button');more.textContent=(norwegianUI?'Vis flere kjøretøy (':'Show more vehicles (')+(shown.length-limit)+')';more.onclick=()=>{limit+=80;rows()};frag.append(more)
  }
  list.replaceChildren(frag);list.scrollTop=scroll
 }
 function statusText(){
  const last=Math.max(...sources.map(s=>s.last||0)),failed=sources.filter(s=>s.error),partial=sources.some(s=>s.partial);
- const status=last?shown.length.toLocaleString('en')+(shown.length===1?' vehicle':' vehicles'):failed.length===2?'Reconnecting':'Connecting';
+ const status=last?shown.length.toLocaleString(norwegianUI?'nb-NO':'en')+(norwegianUI?' kjøretøy':shown.length===1?' vehicle':' vehicles'):failed.length===2?translate('Reconnecting'):translate('Connecting');
  $('count').textContent=status;$('count').classList.toggle('warn',!!failed.length||!last||partial);
- $('subtitle').textContent=panel.classList.contains('closed')?status+(styleMode==='continuous'?' · '+lag/1000+(adaptive.checked?' s min. buffer':' s buffer'):''):'Live · '+new Set(fleet.map(b=>b.code)).size+' active sources';
- $('stamp').textContent=last?(failed.length===2?'Last sync ':'Updated ')+clock(last):'Every 15 s';
- $('message').textContent=(provider.value==='RUT'||$('search').value.trim().toLowerCase()==='ruter')&&!fleet.some(b=>b.code==='RUT')?'Entur does not provide live Ruter positions for Oslo and Akershus, including local buses in Eidsvoll.':failed.length?failed.map(s=>s.name+' unavailable'+s.error).join(' · ')+'. Retrying.':partial?'Partial SIRI coverage.':!last||shown.length?'':fleet.length?'No vehicles match the filters.':'No recent positions in Norway.'
+ $('subtitle').textContent=panel.classList.contains('closed')?status+(styleMode==='continuous'?' · '+lag/1000+(adaptive.checked?' s min. buffer':' s buffer'):''):(norwegianUI?'Sanntid · ':'Live · ')+new Set(fleet.map(b=>b.code)).size+(norwegianUI?' aktive kilder':' active sources');
+ $('stamp').textContent=last?(norwegianUI?(failed.length===2?'Sist synkronisert ':'Oppdatert '):(failed.length===2?'Last sync ':'Updated '))+clock(last):translate('Every 15 s');
+ $('message').textContent=(provider.value==='RUT'||$('search').value.trim().toLowerCase()==='ruter')&&!fleet.some(b=>b.code==='RUT')?translate('Entur does not provide live Ruter positions for Oslo and Akershus, including local buses in Eidsvoll.'):failed.length?failed.map(s=>s.name+(norwegianUI?' er utilgjengelig':' unavailable')+s.error).join(' · ')+(norwegianUI?'. Prøver igjen.':'. Retrying.'):partial?translate('Partial SIRI coverage.'):!last||shown.length?'':fleet.length?translate('No vehicles match the filters.'):translate('No recent positions in Norway.')
 }
 function render(){
  fleet=merge(Date.now());remember(fleet,Date.now());updateFilters();
@@ -1765,7 +1989,14 @@ function poll(){
 const guide=$('guide');
 $('infoBtn').onclick=()=>{
  const [early,green,yellow,orange]=cuts;
- const labels=[
+ const labels=norwegianUI?[
+  'Blå · Mer enn '+early+' min før tiden',
+  'Grønn · Fra '+early+' min før tiden til '+green+' min forsinket',
+  'Gul · Over '+green+' og opptil '+yellow+' min forsinket',
+  'Oransje · Over '+yellow+' og opptil '+orange+' min forsinket',
+  'Rød · Mer enn '+orange+' min forsinket',
+  'Grå · Ukjent forsinkelse eller ikke i trafikk'
+ ]:[
   'Blue · More than '+early+' min early',
   'Green · From '+early+' min early to '+green+' min late',
   'Yellow · Over '+green+' and up to '+yellow+' min late',
@@ -1829,7 +2060,7 @@ async function journeyQuery(query,variables,controller){
 const stopLayer=L.layerGroup().addTo(map),stopZoom=14;
 let stopTimer,stopRequest,stopBounds,stopsEnabled=true;
 function addStop(place,rail,offset){
- const mode=rail?'rail':'bus',label=place.name+' · '+(rail?'Train':'Bus')+' departures';
+ const mode=rail?'rail':'bus',label=place.name+' · '+translate(rail?'Train departures':'Bus departures');
  const icon=L.divIcon({className:'stopMarker '+mode,iconSize:[28,28],iconAnchor:[14+offset,41],
   html:'<svg class="stopSign" aria-hidden="true"><use href="#'+mode+'Sign"/></svg>'});
  const marker=L.marker([place.latitude,place.longitude],{icon,title:label,keyboard:true,riseOnHover:true,zIndexOffset:500})
@@ -1840,21 +2071,21 @@ function addStop(place,rail,offset){
 function showStopHint(){
  const bounds=map.getBounds();
  const nearby=stopLayer.getLayers().some(m=>bounds.contains(m.getLatLng()));
- $('stopText').textContent=nearby?'Tap a stop for departures':'No stops nearby'
+ $('stopText').textContent=nearby?translate('Tap a stop for departures'):translate('No stops nearby')
 }
 function scheduleStops(){
  clearTimeout(stopTimer);
  stopRequest?.abort();stopRequest=null;
  const close=map.getZoom()>=stopZoom,toggle=$('stopToggle'),hint=$('stopText');
  toggle.hidden=!close;
- toggle.textContent=stopsEnabled?'Hide stops':'Show stops';
+ toggle.textContent=stopsEnabled?translate('Hide stops'):translate('Show stops');
  if(!close||!stopsEnabled){
   stopLayer.clearLayers();stopBounds=null;
-  hint.textContent=close?'Bus and train departures':'Zoom in for bus and train departures';
+  hint.textContent=close?translate('Bus and train departures'):translate('Zoom in for bus and train departures');
   return
  }
  if(stopBounds?.contains(map.getBounds()))return showStopHint();
- hint.textContent='Finding stops…';
+ hint.textContent=translate('Finding stops…');
  stopTimer=setTimeout(loadStops,300)
 }
 async function loadStops(){
@@ -1878,7 +2109,7 @@ async function loadStops(){
   showStopHint()
  }catch{
   if(stopRequest!==controller)return;
-  $('stopText').textContent='Stops unavailable · retrying';
+  $('stopText').textContent=translate('Stops unavailable · retrying');
   stopTimer=setTimeout(scheduleStops,30000)
  }finally{if(stopRequest===controller)stopRequest=null}
 }
@@ -1953,7 +2184,7 @@ function directionText(rows,axis,side){
  const destinations=[...new Set(rows.map(r=>r.end))];
  const common=axis!=='route'&&destinations.length>1&&rows.every(r=>r.next===rows[0].next)?rows[0].next:null;
  const towards=common||destinations.slice(0,2).join(' / ')+(destinations.length>2?' …':'');
- return (label?label+' · ':'')+'Towards '+towards
+ return (label?translate(label)+' · ':'')+translate('Towards')+' '+towards
 }
 function countdown(expected,now){
  const seconds=Math.max(0,Math.ceil((expected-now)/1000));
@@ -1981,13 +2212,14 @@ function matchDeparture(row,vehicles,now){
  return match
 }
 const board=$('board'),departures=$('departures');
-const osloDay=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Oslo',weekday:'short',day:'numeric'});
+const dayFormats=['en-GB','nb-NO'].map(locale=>new Intl.DateTimeFormat(locale,{timeZone:'Europe/Oslo',weekday:'short',day:'numeric'}));
+const osloDay=t=>dayFormats[Number(norwegianUI)].format(t);
 let activeBoard,boardReturn;
 function timeCell(t,now,live=true){
  if(!Number.isFinite(t))return '—';
- const day=osloDay.format(t),time=clock(t);
+ const day=osloDay(t),time=clock(t);
  const seconds=time.endsWith(':00')?'':'<span class="seconds">'+time.slice(5)+'</span>';
- return time.slice(0,5)+seconds+(live?'':'<sup>*</sup>')+(day===osloDay.format(now)?'':'<span class="day">'+day+'</span>')
+ return time.slice(0,5)+seconds+(live?'':'<sup>*</sup>')+(day===osloDay(now)?'':'<span class="day">'+day+'</span>')
 }
 function boardRow(row,now,rail){
  const delay=row.expected-row.scheduled;
@@ -2014,7 +2246,7 @@ function updateLocations(state,now){
   tr.dataset.vehicle=b?.id||'';
   tr.classList.toggle('locatable',!!b);
   button.disabled=!b;
-  tr.title=b?'View vehicle on map':'No matching live position';
+  tr.title=b?translate('View vehicle on map'):translate('No matching live position');
   button.setAttribute('aria-label',row.line+' · '+row.end+' · '+tr.title)
  });
  $('pinKey').hidden=!available
@@ -2024,7 +2256,7 @@ function paintBoard(state,now){
  const canReverse=state.groups[1-state.side].some(r=>r.expected>now);
  const focused=state.visible?.[document.activeElement.closest('#departures tr')?.sectionRowIndex];
  state.visible=rows;
- state.day=osloDay.format(now);
+ state.day=osloDay(now);
  departures.innerHTML=rows.map(r=>boardRow(r,now,state.rail)).join('');
  updateLocations(state,now);
  if(focused){
@@ -2034,13 +2266,13 @@ function paintBoard(state,now){
  $('direction').textContent=directionText(rows,state.axis,state.side);
  $('reverse').disabled=!canReverse;
  $('boardMessage').textContent=rows.length?'':canReverse?
-  'No more departures in this direction. Try changing direction.':'No departures found in the next seven days.'
+  translate('No more departures in this direction. Try changing direction.'):translate('No departures found in the next seven days.')
 }
 function tickBoard(state){
  const now=Date.now();
  $('boardClock').textContent=clock(now);
  if(state.visible){
-  if(state.visible[0]?.expected<=now||state.day!==osloDay.format(now))paintBoard(state,now);
+  if(state.visible[0]?.expected<=now||state.day!==osloDay(now))paintBoard(state,now);
   else{
    state.visible.forEach((r,i)=>departures.rows[i].cells[4].textContent=countdown(r.expected,now));
    updateLocations(state,now)
@@ -2065,7 +2297,7 @@ async function refreshBoard(state){
   state.axis=axis;state.groups=groups;state.side??=0;
   paintBoard(state,now);
   $('boardStatus').className='';
-  $('boardStatus').textContent='Entur · Updated '+clock(now);
+  $('boardStatus').textContent=(norwegianUI?'Entur · Oppdatert ':'Entur · Updated ')+clock(now);
   // Widen the sample at stops where one direction runs much less often.
   if(calls.length===state.limit&&state.limit<144&&groups.some(g=>g.length<10)){
    state.limit=144;
@@ -2074,8 +2306,8 @@ async function refreshBoard(state){
  }catch{
   if(state!==activeBoard)return;
   $('boardStatus').className='stale';
-  $('boardStatus').textContent='Update failed · Retrying';
-  if(!state.visible?.length)$('boardMessage').textContent='Departures unavailable. Retrying automatically.'
+  $('boardStatus').textContent=translate('Update failed · Retrying');
+  if(!state.visible?.length)$('boardMessage').textContent=translate('Departures unavailable. Retrying automatically.')
  }finally{
   if(state===activeBoard){
    state.pending=null;
@@ -2083,17 +2315,97 @@ async function refreshBoard(state){
   }
  }
 }
+const favoriteKey='norway.favorites',maxFavorites=9;
+function parseFavorites(raw){
+ const valid=[];
+ try{
+  for(const item of JSON.parse(raw||'[]')){
+   const p=item?.place;
+   if(typeof p?.id!=='string'||!p.id||typeof p.name!=='string'||typeof item.rail!=='boolean'||
+      !Number.isFinite(p.latitude)||!Number.isFinite(p.longitude)||favoriteIndex(valid,item)>=0)continue;
+   const {axis,side}=item;
+   const known=['route','x','y'].includes(axis)||typeof axis?.firstQuay==='string';
+   valid.push({place:p,rail:item.rail,...(known&&(side===0||side===1)?{axis,side}:{})});
+   if(valid.length===maxFavorites)break
+  }
+ }catch{}
+ return valid
+}
+function favoriteIndex(items,{place,rail}){
+ return items.findIndex(f=>f.place.id===place.id&&f.rail===rail)
+}
+let favorites=[],temporary=false;
+try{favorites=parseFavorites(localStorage.getItem(favoriteKey))}catch{temporary=true}
+function saveFavorites(){
+ try{localStorage.setItem(favoriteKey,JSON.stringify(favorites));temporary=false}catch{temporary=true}
+}
+function updateStar(){
+ const saved=favoriteIndex(favorites,activeBoard)>=0,button=$('favorite');
+ button.setAttribute('aria-pressed',saved);
+ button.title=translate(saved?'Remove from favorites':'Add to favorites');
+ button.setAttribute('aria-label',button.title)
+}
+$('favorite').onclick=()=>{
+ const {place,rail,axis,side}=activeBoard,index=favoriteIndex(favorites,activeBoard);
+ if(index>=0)favorites.splice(index,1);
+ else if(favorites.length<maxFavorites)favorites.push({place,rail,axis,side});
+ else{
+  $('favoriteNotice').textContent=translate('All nine places are saved. Remove one from Favorite locations first.');
+  return
+ }
+ saveFavorites();updateStar();
+ $('favoriteNotice').textContent=temporary?translate('Storage unavailable. Favorites last only while this page is open.'):''
+};
+function openFavorite(item){
+ const {place,rail}=item;
+ $('favorites').close();map.closePopup();
+ first=false;
+ if(mobile())collapse(true);
+ const point=map.project([place.latitude,place.longitude],16).subtract([mobile()?0:165,0]);
+ map.setView(map.unproject(point,16),16,{animate:false});
+ openBoard(place,rail,item)
+}
+function listFavorites(){
+ $('favoriteCount').textContent=favorites.length+' / '+maxFavorites;
+ $('favoriteEmpty').hidden=!!favorites.length;
+ $('storageNote').hidden=!temporary;
+ $('favoriteList').replaceChildren(...favorites.map((item,i)=>{
+  const {place,rail}=item,mode=modeName(rail?'Rail':'Bus');
+  const row=document.createElement('div');
+  row.innerHTML='<button class="favoriteLink '+(rail?'rail':'bus')+'"><svg class="stopSign" aria-hidden="true"><use href="#'+(rail?'railSign':'busSign')+'"/></svg><span><b>'+esc(place.name)+'</b><small>'+mode+'</small></span></button>'+
+   '<button class="unstar"><svg class="stopSign" aria-hidden="true"><use href="#starIcon"/></svg></button>';
+  row.firstElementChild.onclick=()=>openFavorite(item);
+  const remove=row.lastElementChild;
+  remove.title=translate('Remove from favorites');
+  remove.setAttribute('aria-label',remove.title+' · '+place.name+' · '+mode);
+  remove.onclick=()=>{
+   favorites.splice(i,1);saveFavorites();listFavorites();
+   ($('favoriteList').children[Math.min(i,favorites.length-1)]?.firstElementChild||$('closeFavorites')).focus()
+  };
+  return row
+ }))
+}
+$('favoriteBtn').onclick=()=>{listFavorites();$('favorites').showModal()};
+$('closeFavorites').onclick=()=>$('favorites').close();
+window.addEventListener('storage',event=>{
+ if(event.key!==favoriteKey&&event.key!==null)return;
+ favorites=parseFavorites(event.newValue);
+ if(activeBoard)updateStar();
+ if($('favorites').open)listFavorites()
+});
 function openBoard(place,rail,previous){
  first=false;
  const state=activeBoard={place,rail,limit:48,axis:previous?.axis,side:previous?.side};
+ $('favoriteNotice').textContent='';
+ updateStar();
  boardReturn=null;
  $('boardReturn').hidden=true;
  $('pinKey').hidden=true;
  board.classList.toggle('bus',!rail);
  $('boardSign').setAttribute('href',rail?'#railSign':'#busSign');
  $('stopName').textContent=place.name;
- $('trackTitle').textContent=rail?'Track':'Platform';
- $('boardMessage').textContent='Loading departures…';
+ $('trackTitle').textContent=rail?translate('Track'):translate('Platform');
+ $('boardMessage').textContent=translate('Loading departures…');
  $('boardStatus').textContent='Entur';
  $('boardStatus').className='';
  $('direction').textContent='';
@@ -2147,6 +2459,16 @@ board.addEventListener('close',()=>{
 document.addEventListener('visibilitychange',()=>{
  if(activeBoard&&!document.hidden){tickBoard(activeBoard);refreshBoard(activeBoard)}
 });
+$('language').onchange=()=>{
+ norwegianUI=$('language').value==='nb';
+ try{localStorage.setItem('norway.language',$('language').value)}catch{}
+ translatePage();
+ localizeMap();
+ controls();
+ render();
+ stopBounds=null;
+ scheduleStops()
+};
 fit();poll();
 setInterval(()=>{if(document.hidden)return;if(selected)routeStatus();refreshSpeeds();if($('playtime')&&selected&&markers.has(selected))$('playtime').textContent=timing(markers.get(selected).item);if(fleet.some(b=>!fresh(b,Date.now())))render();else list.querySelectorAll('small').forEach((el,i)=>el.textContent=age(shown[i]))},1000);
 document.addEventListener('visibilitychange',()=>{render();poll()})

@@ -8,6 +8,8 @@ Download [index.html](index.html) and open it in a modern browser, or serve this
 
 ## Map controls
 
+Choose **English** or **Norsk** in the map panel to switch between English and Norwegian Bokmål. The app remembers your choice in this browser. Stop names and operator names stay as supplied by Entur.
+
 Open **App info** at the top of the map for a three-step walkthrough and eight expandable topics. The color legend reflects your saved punctuality thresholds.
 
 - **Punctuality** colors vehicles by schedule deviation. Select a color to filter, or change the thresholds in minutes. Gray means no usable delay was reported.
@@ -19,7 +21,9 @@ Open **App info** at the top of the map for a three-step walkthrough and eight e
 
 Zoom in to level 14 or closer and select a round bus or train sign. The map loads stops independently of vehicle filters and live GPS coverage. Use **Hide stops** to clear the signs, or **Show stops** to restore them.
 
-The board opens in the direction of the next expected departure. **Change direction** switches to the other side when service is available. **Map** or Escape returns to the same view.
+When opened from the map, the board starts in the direction of the next expected departure. **Change direction** switches to the other side when service is available. **Map** or Escape returns to the map.
+
+Tap the **star** on the board to save a location and its current direction. Open **Favorite locations** on the map and select a stop to return to its board. Tap a filled star in either view to remove the favorite. Bus and train boards are separate favorites, even when their names match. You can save up to nine in this browser. If browser storage is blocked, favorites last only until the page closes or reloads.
 
 - A small blue pin beside the line number marks a clickable departure. Select any part of that row, or focus its line number and press Enter, to see the vehicle on the map. **Back to departures** restores the station, direction and original map view. Your vehicle filters stay in place.
 - A pin requires a single recent vehicle position matching the dated journey or the scheduled journey and service day. When the feed omits the service day, the app uses the Norwegian date of the report. Rows without a pin stay on the board. A live departure estimate can be available even when a vehicle position is missing.
@@ -29,7 +33,7 @@ The board opens in the direction of the next expected departure. **Change direct
 - At two-sided bus stops the boarding quay determines the direction. At larger bus terminals the board uses route directions where available. For trains and services with unknown directions, it groups departures by the main north–south or east–west direction of onward travel. Several branches can share a direction at junctions.
 - The board looks up to seven days ahead. It starts with 48 calls and can request up to 144 at busy stops with uneven service, with a limit of 24 per line and destination display. Infrequent services and one-way stops can have fewer than nine departures.
 
-Run `node test-departures.cjs` to check ordering, direction grouping, via stops, countdowns and vehicle matching.
+Run `node test-departures.cjs` to check ordering, direction grouping, via stops, countdowns and vehicle matching. Run `node test-favorites.cjs` to check favorite storage, limits and duplicate handling.
 
 ## Data and limitations
 
