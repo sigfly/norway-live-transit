@@ -24,9 +24,15 @@ Phones open on **Stops** with **Live vehicles** off. Turn it on under **Vehicles
 
 Stop searches, departures, favorites, map tiles and walking routes work independently and still use data. Vehicle pins on the departure board require recent live vehicle data. When active, the two position feeds cover all of Norway every 15 seconds, even if only a few vehicles are visible. Run `node test-mobile.cjs` to check the phone defaults, polling rules and walking route handling.
 
+### Map cache
+
+Open **App info → Map cache** to see storage use, choose a limit or clear the cache. The app keeps up to 8 MB of recent map images in memory. It saves viewed Kartverket tiles in this browser up to **100 MB** by default. Choose 25, 50, 100, 250 or 500 MB, or **Memory only** to remove saved tiles and stop saving new ones. Browser storage may be unavailable or evicted. Saved images can reveal which areas you viewed.
+
+Each zoom level uses different tiles. New areas and expired tiles still need an internet connection. The app respects Kartverket’s cache lifetime up to four days and keeps up to 16 nearby stop areas in memory for 30 minutes each. **Clear map cache** removes the app’s saved tiles and in-memory caches. The current map stays visible. Favorites, language, live data and the browser’s own HTTP cache are separate. Run `node test-cache.cjs` to check expiration and eviction.
+
 ### Vehicle controls
 
-Open **App info** at the top of the map for a three-step walkthrough and eight expandable topics. The color legend reflects your saved punctuality thresholds.
+Open **App info** at the top of the map for a three-step walkthrough and expandable topics. The color legend reflects your saved punctuality thresholds.
 
 - **Vehicles** filters live vehicles by line, operator or vehicle ID. A stop name can also match a vehicle’s reported stop or known endpoints.
 - **Stops** searches across Norway as you type, independently of vehicle filters and map zoom. Select a result to open its departure board. Train and bus results have separate icons and include the municipality when available. Use the arrow keys to move through the results and Enter to open one. Switching tabs preserves both search fields.
@@ -41,7 +47,7 @@ Search under **Stops**, or zoom in to level 14 or closer and select a round bus 
 
 When opened from the map, the board starts in the direction of the next expected departure. **Change direction** switches to the other side when service is available. **Map** or Escape returns to the map.
 
-Open **Destinations**, check one or more end stops and choose **Apply filter**. The board shows up to nine matching departures, ordered by expected time. **Show all** clears the filter for that direction. Each direction keeps its own selection through live updates and **Back to departures**. Opening a board from the map, search or favorites starts with all destinations.
+Open **Destinations**, search for one or more intermediate or final stops, check them and choose **Apply filter**. The board shows up to nine departures serving any selected stop, ordered by expected time. The list excludes cancelled calls and stops where passengers cannot get off. Matching intermediate stops take priority in **Via**, and the destination column still shows where the service ends. **Show all** clears the filter for that direction. Each direction keeps its own selection through live updates and **Back to departures**. Opening a board from the map, search or favorites starts with all destinations.
 
 Tap the **star** on the board to save a location and its current direction. Open **Favorite locations** on the map and select a stop to return to its board. Tap a filled star in either view to remove the favorite. Bus and train boards are separate favorites, even when their names match. You can save up to nine in this browser. If browser storage is blocked, favorites last only until the page closes or reloads.
 

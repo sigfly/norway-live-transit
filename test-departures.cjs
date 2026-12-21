@@ -4,8 +4,8 @@ const logic=source.slice(source.indexOf('function viaStops('),source.indexOf("co
 const fresh=source.slice(source.indexOf('function fresh('),source.indexOf('function merge('));
 const language=source.slice(source.indexOf('const bokmal='),source.indexOf('// Capture only the original UI'));
 const load=new Function('norwegianUI',language+fresh+logic+
- ';return {departureRows,splitDirections,directionText,countdown,matchDeparture,destinationOptions,matchingDepartures}');
-const {departureRows,splitDirections,directionText,countdown,matchDeparture,destinationOptions,matchingDepartures}=load(false);
+ ';return {departureRows,splitDirections,directionText,countdown,matchDeparture,destinationOptions,matchingDepartures,displayedVia}');
+const {departureRows,splitDirections,directionText,countdown,matchDeparture,destinationOptions,matchingDepartures,displayedVia}=load(false);
 
 const now=Date.parse('2026-01-01T23:55:00+01:00');
 const at=seconds=>new Date(now+seconds*1000).toISOString();
@@ -54,7 +54,8 @@ assert.deepEqual(splitDirections([],false).groups,[[],[]]);
 const branches=Array.from({length:30},(_,i)=>({
  expected:now+i*1000,end:i<10?'Oslo S':i%2?'Ås':'Ski',y:1
 }));
-const [north,south]=splitDirections([...branches,{end:'Moss',y:-1}],true,'y').groups;
+for(const row of branches)row.destinations=[row.end];
+const [north,south]=splitDirections([...branches,{end:'Moss',destinations:['Moss'],y:-1}],true,'y').groups;
 const all=new Set(),selected=new Set(['Ski','Ås']);
 assert.deepEqual(destinationOptions(north,all).map(o=>o.name),['Oslo S','Ski','Ås']);
 assert.deepEqual(destinationOptions(south,all),[{name:'Moss',available:true}]);
@@ -62,8 +63,18 @@ assert.deepEqual(matchingDepartures(north,all),branches.slice(0,9));
 assert.deepEqual(matchingDepartures(north,selected),branches.slice(10,19));
 assert.deepEqual(matchingDepartures(north,new Set(['Ski'])),branches.filter(r=>r.end==='Ski').slice(0,9));
 assert.deepEqual(matchingDepartures(south,selected),[]);
-assert.deepEqual(destinationOptions([{end:'—'}],new Set(['Ski'])),[{name:'Ski',available:false}]);
+assert.deepEqual(destinationOptions([{end:'—',destinations:[]}],new Set(['Ski'])),[{name:'Ski',available:false}]);
 assert.deepEqual(matchingDepartures(rows,new Set(['Last'])).map(r=>r.expected-now),[250000,330000,500000]);
+const express=call(80);
+express.serviceJourneyEstimatedCalls.next[2].forAlighting=false;
+const mixed=departureRows([express,call(110)],place,now);
+assert.deepEqual(destinationOptions(mixed,all).map(o=>o.name),['Hub','Junction','Last','Local','North']);
+assert.deepEqual(matchingDepartures(mixed,new Set(['Local'])),[mixed[1]]);
+assert.deepEqual(matchingDepartures(mixed,new Set(['Local','Last'])),mixed);
+assert.deepEqual(matchingDepartures(mixed,new Set(['Skipped','Centre'])),[]);
+assert.ok(displayedVia(mixed[1],new Set(['Local'])).includes('Local'));
+assert.equal(displayedVia(mixed[1],new Set(['Local'])).length,3);
+assert.deepEqual(departureRows([{...call(90),serviceJourneyEstimatedCalls:null}],place,now)[0].destinations,['Different headsign']);
 
 for(const [seconds,text] of [[-60,'-01:00'],[-59,'-00:59'],[-1,'-00:01'],[0,'00:00'],[0.1,'00:01'],[65,'01:05'],[3599,'59:59'],
  [3600,'1:00:00'],[3661,'1:01:01'],[90000,'25:00:00']]){

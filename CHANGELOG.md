@@ -4,6 +4,7 @@ Revisions appear newest first. Each entry corresponds to a Git commit.
 
 | Revision | Changes |
 | --- | --- |
+| 24 | Reuse viewed map tiles and nearby stops, manage map storage, and search intermediate and final stops in the departure filter |
 | 23 | Start phones with live vehicle downloads off, pause them when zoomed out, center on the user and show walking routes to the closest bus stop or train station |
 | 22 | Filter departures by one or more destinations, with separate selections for each direction |
 | 21 | Search Norwegian stops by name and open bus or train departures independently of live vehicle filters |
