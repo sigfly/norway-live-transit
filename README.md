@@ -10,6 +10,22 @@ Download [index.html](index.html) and open it in a modern browser, or serve this
 
 Choose **English** or **Norsk** in the map panel to switch between English and Norwegian Bokmål. The app remembers your choice in this browser. Stop names and operator names stay as supplied by Entur.
 
+### Location and walking directions
+
+Allow location access to start near your current position. The crosshairs recenter the map. Approximate fixes, including Wi-Fi locations, also work for centering. Browsers report accuracy without reliably identifying the source. A blue dot and accuracy circle appear for fixes accurate to 50 metres or better. Location access requires a secure browser context, normally HTTPS or localhost. You can still use the map manually if permission is denied.
+
+Choose **Closest bus stop** or **Closest train station** to send the current coordinates to Entur Journey Planner. The app looks for the nearest matching boarding point within 50 km and requests a walking route to the bus platform or station. The dotted path, distance and estimated walking time refer to the position when you pressed the button. Press it again to recalculate. **Departures** opens that location’s board. If routing fails, the app can still show the stop without drawing an invented path.
+
+The app watches for position changes while visible and does not save your current coordinates. The displayed area determines which map tiles and nearby stops are requested.
+
+### Mobile data
+
+Phones open on **Stops** with **Live vehicles** off. Turn it on under **Vehicles** to download positions at zoom level 13 or closer. Zooming out pauses those requests. Desktops and tablets start with live vehicles on at all zoom levels. You can turn them off there too. The app uses browser device hints and touch screen dimensions to identify phones.
+
+Stop searches, departures, favorites, map tiles and walking routes work independently and still use data. Vehicle pins on the departure board require recent live vehicle data. When active, the two position feeds cover all of Norway every 15 seconds, even if only a few vehicles are visible. Run `node test-mobile.cjs` to check the phone defaults, polling rules and walking route handling.
+
+### Vehicle controls
+
 Open **App info** at the top of the map for a three-step walkthrough and eight expandable topics. The color legend reflects your saved punctuality thresholds.
 
 - **Vehicles** filters live vehicles by line, operator or vehicle ID. A stop name can also match a vehicle’s reported stop or known endpoints.
@@ -46,7 +62,7 @@ The **Stops** tab sends the search text to [Entur Geocoder](https://developer.en
 
 The [Norwegian SIRI-VM profile](https://entur.atlassian.net/wiki/spaces/PUBLIC/pages/637370425/) defines MonitoredCall as the previous or current stop. The popup reads StopPointName and VehicleAtStop from that record. The app matches the reported quay to the ordered journey stops. When a usable SIRI match is missing, it can use a GTFS-RT stop ID with stop sequence and status. Ambiguous matches leave neighbouring stops hidden. Next scheduled is a planned call and can be skipped. Stop information follows the live report even during delayed playback. These fields do not indicate passenger stop requests.
 
-The map requests [Entur’s SIRI VM and GTFS Realtime feeds](https://developer.entur.no/open-data/realtime) every 15 seconds while visible. Positions older than two minutes expire. Coverage varies by operator. Ruter local bus positions are absent from these feeds, including the Eidsvoll area.
+With live vehicles active, the map requests [Entur’s SIRI VM and GTFS Realtime feeds](https://developer.entur.no/open-data/realtime) every 15 seconds while visible. Positions older than two minutes expire. Coverage varies by operator. Ruter local bus positions are absent from these feeds, including the Eidsvoll area.
 
 [Entur Journey Planner](https://developer.entur.org/pages-journeyplanner-journeyplanner/) supplies planned geometry, stop locations, timetables and estimated departures. Positions between GPS reports are estimates. The map falls back to straight-line interpolation when route matching fails. A vehicle can stop moving on screen while awaiting another report.
 

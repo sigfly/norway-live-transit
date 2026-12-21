@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Norway Live Transit · v22</title>
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Norway Live Transit · v23</title>
 <style>/* required styles */
 
 .leaflet-pane,
@@ -892,6 +892,27 @@ aside header{gap:8px;padding-inline:14px}aside header>div{flex:1;min-width:0}#su
 #searchTabs button[aria-selected=true]{background:#153e65;color:white}
 #searchTabs button[aria-selected=false]:hover{background:#dce8f3}
 #vehiclePanel:not([hidden]){display:contents}
+#nearby{display:grid;grid-template-columns:40px 1fr 1fr;gap:6px;margin:0 15px 12px}
+#nearby button{background:#e5f5f2;color:#005e56;display:flex;justify-content:center;align-items:center;gap:5px;padding:8px 5px;border-radius:10px;font-weight:650;font-size:12px;line-height:1.2}
+#nearby button:hover{background:#c9eee6}
+#nearby #locateMe{background:#e6f0ff;color:#164a92}
+#nearby #locateMe:hover{background:#d1e4ff}
+#nearby button[aria-pressed=true]{background:#007569;color:white}
+#walkCard:not([hidden]){display:flex;align-items:center;gap:6px;margin:0 15px 12px;padding:10px;border-radius:11px;background:#edf4fb}
+#walkCard>div{flex:1;min-width:0;overflow-wrap:anywhere}
+#walkCard small{display:block;margin-top:3px;line-height:1.4;color:#405975}
+#walkCard button{border-radius:8px;padding:9px;color:#164a7c;font-weight:650}
+#walkCard #walkBoard{background:#153e65;color:white;font-size:12px}
+aside.walking :is(#searchTabs,#stopPanel,#vehiclePanel){display:none}
+#liveLabel{justify-content:space-between;font-weight:650;font-size:13px;color:#142840;cursor:pointer}
+#liveVehicles{flex:none;width:20px;height:20px;accent-color:#007569;margin:0;cursor:pointer}
+#vehicleControls:not([hidden]){display:contents}
+#liveHint{padding:0 17px 14px;font-size:13px;color:#405975;line-height:1.45}
+#liveHint:empty,#fit[hidden]{display:none}
+.myPosition{background:#1466dc;border:3px solid white;border-radius:50%;box-shadow:0 0 0 1px #1466dc,0 2px 6px #16385a66;pointer-events:none}
+.walkingEnd{display:grid;place-items:center;background:#006858;border:2px solid white;color:white;border-radius:50%;box-shadow:0 2px 7px #07253b80}
+.walkingEnd.rail{background:#103f99}
+@media(max-width:720px){#nearby{margin:0 14px 8px}#nearby button{min-height:42px}}
 #stopPanel:not([hidden]){display:flex;min-height:0;flex-direction:column}
 #stopSearchStatus{font-size:13px;color:#50657b;padding:0 18px 14px;line-height:1.45}
 #retrySearch:not([hidden]){background:#edf4fb;color:#164a7c;align-self:flex-start;font-weight:600;padding:8px 12px;border-radius:8px;margin:0 17px 14px}
@@ -906,13 +927,15 @@ aside header{gap:8px;padding-inline:14px}aside header>div{flex:1;min-width:0}#su
 @media(max-width:720px){#searchTabs{margin:0 14px 8px}#stopSearch{font-size:16px}#stopResults button{padding:9px 14px}}
 </style>
 <dialog id="guide" aria-labelledby="guideTitle">
-<div class="guideHead"><div><small>Norway Live Transit · Revision 22</small><h2 id="guideTitle">App info</h2></div><button id="closeGuide" autofocus>Close</button></div>
+<div class="guideHead"><div><small>Norway Live Transit · Revision 23</small><h2 id="guideTitle">App info</h2></div><button id="closeGuide" autofocus>Close</button></div>
 <div class="guideBody" tabindex="0" aria-label="Using the map">
 <section><h3 data-nb="Finn et kjøretøy i tre trinn">Find a vehicle in three steps</h3>
 <ol><li data-nb="Velg en kilde som <b>AKT</b>, eller filtrer kjøretøy etter linje, operatør eller kjøretøy-ID.">Pick a source such as <b>AKT</b>, or filter vehicles by line, operator or vehicle ID.</li>
 <li data-nb="Trykk på en sirkel med tall for å zoome inn. Velg en linje på kartet eller i listen for å se detaljer.">Tap a numbered circle to zoom in. Tap a line marker or a list entry to open the vehicle details.</li>
 <li data-nb="Velg <b>Vis hele ruten</b> når knappen er tilgjengelig. Trykk på <b>Tilbake til kjøretøy</b> for å gå tilbake.">Choose <b>Show full route</b> when available. Use <b>Back to vehicle</b> to return.</li></ol></section>
 <details><summary data-nb="Kart, søk og filtre">Map, search and filters</summary>
+<p data-nb="På telefonen er <b>Direkteposisjoner</b> av for å spare data. Slå på under <b>Kjøretøy</b> og zoom inn til gatenivå. Når du zoomer ut, stopper nedlasting av kjøretøyposisjoner. Du kan fortsatt søke etter stopp og se avganger.">On phones, <b>Live vehicles</b> starts off to save data. Enable it under <b>Vehicles</b> and zoom in to street level. Zooming out pauses vehicle downloads. Stop search and departures still work.</p>
+<p data-nb="Tillat posisjon for å starte kartet i nærheten av deg. En blå prikk viser en presis posisjon. Trykk på siktekorset for å sentrere på nytt. Velg nærmeste busstopp eller togstasjon for å sende posisjonen til Entur og se gangruten og avgangene.">Allow location access to start near you. A blue dot marks a precise location. Use the crosshairs to recenter. Choose the closest bus stop or train station to send your location to Entur and see the walking route and departures.</p>
 <p data-nb="Dra for å flytte kartet. Zoom med to fingre, rullehjulet eller + og −. Trykk på pilen ved Norge for å skjule listen. Innstillingene beholdes når du åpner den igjen.">Drag to pan. Pinch, scroll or use + and − to zoom. Tap the chevron beside Norway to hide the list. The controls stay available when you reopen it.</p>
 <p data-nb="Kombiner kilde, transportmiddel og søkeord. Prøv <b>Vy</b> og <b>Tog</b>. Under <b>Kjøretøy</b> kan et stedsnavn gi treff på kjøretøy som har meldt inn stedet. Velg <b>Stoppesteder</b> for å søke etter navn i hele Norge. Velg buss eller tog i trefflisten for å åpne avgangstavlen.">Combine a source, transport mode and search terms to narrow the list. Try <b>Vy</b> with <b>Train</b>. In <b>Vehicles</b>, a stop name can match a vehicle’s reported stop or known endpoints. Choose <b>Stops</b> to search by name anywhere in Norway. Select the bus or train result to open its departure board.</p>
 <p data-nb="Antallet inkluderer kjøretøy utenfor kartutsnittet. Trykk på <b>Vis kjøretøy</b> for å se alle treffene. Tøm søkefeltet og velg <b>Alle kilder</b> og <b>Alle typer</b> for å utvide søket. Trykk på en valgt farge igjen for å fjerne punktlighetsfilteret.">The count covers all matching vehicles, even those outside the view. <b>Fit vehicles</b> brings them into view. Clear the search and return the menus to <b>All sources</b> and <b>All modes</b> to broaden your results. If a punctuality filter is active, tap it again to clear it.</p>
@@ -998,7 +1021,7 @@ aside header{gap:8px;padding-inline:14px}aside header>div{flex:1;min-width:0}#su
  <div id="favoriteList"></div>
  <div id="storageNote" hidden>Storage unavailable. Favorites last only while this page is open.</div>
 </dialog>
-<button id="infoBtn" aria-haspopup="dialog" aria-controls="guide"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10" cy="10" r="8.3"/><path d="M10 9v5m0-9v2"/></svg>App info <span aria-hidden="true">v22</span></button><button id="backroute" hidden>Back to vehicle</button><button id="fit"><svg width="19" height="19" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/><circle cx="12" cy="12" r="3"/></svg>Fit vehicles</button>
+<button id="infoBtn" aria-haspopup="dialog" aria-controls="guide"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10" cy="10" r="8.3"/><path d="M10 9v5m0-9v2"/></svg>App info <span aria-hidden="true">v23</span></button><button id="backroute" hidden>Back to vehicle</button><button id="fit"><svg width="19" height="19" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/><circle cx="12" cy="12" r="3"/></svg>Fit vehicles</button>
 <aside>
 <div id="boardReturn" hidden>
  <button id="backBoard"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>Back to departures</button>
@@ -1006,6 +1029,15 @@ aside header{gap:8px;padding-inline:14px}aside header>div{flex:1;min-width:0}#su
 </div>
 <header><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="2" width="16" height="18" rx="4"/><path d="M4 6h16M4 13h16M7 16.5h2m6 0h2M7 20v3m10-3v3"/></svg><div><h1>Norway</h1><small id="subtitle">Live transit</small></div><select id="language" aria-label="Language"><option lang="en" value="en">English</option><option lang="nb" value="nb">Norsk</option></select><button id="toggle" aria-label="Toggle search panel" aria-expanded="true"><svg width="19" height="19" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="2"><path d="m4 13 6-6 6 6"/></svg></button></header>
 <div id="body">
+<div id="nearby">
+ <button id="locateMe" aria-label="My location" title="My location"><svg class="stopSign" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></svg></button>
+ <button id="closestBus" aria-pressed="false"><svg class="stopSign" aria-hidden="true"><use href="#busSign"/></svg>Closest bus stop</button>
+ <button id="closestTrain" aria-pressed="false"><svg class="stopSign" aria-hidden="true"><use href="#railSign"/></svg>Closest train station</button>
+</div>
+<div id="walkCard" hidden>
+ <div role="status"><strong id="walkName"></strong><small id="walkText"></small></div>
+ <button id="walkBoard" hidden>Departures</button><button id="closeWalk" aria-label="Close">✕</button>
+</div>
 <div id="searchTabs" role="tablist" aria-label="Search">
  <button id="vehiclesTab" role="tab" aria-controls="vehiclePanel" aria-selected="true">Vehicles</button>
  <button id="stopsTab" role="tab" aria-controls="stopPanel" aria-selected="false" tabindex="-1">Stops</button>
@@ -1017,6 +1049,9 @@ aside header{gap:8px;padding-inline:14px}aside header>div{flex:1;min-width:0}#su
  <div id="stopResults"></div>
 </div>
 <div id="vehiclePanel" role="tabpanel" aria-labelledby="vehiclesTab">
+<label id="liveLabel">Live vehicles<input type="checkbox" role="switch" id="liveVehicles" autocomplete="off"></label>
+<div id="liveHint" role="status"></div>
+<div id="vehicleControls">
 <div id="stats" role="status"><span id="count" class="warn">Connecting</span><span id="stamp">Every 15 s</span></div>
 <label><svg width="17" height="17" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="2"><circle cx="8" cy="8" r="6"/><path d="m13 13 6 6"/></svg><input type="search" id="search" placeholder="Filter live vehicles" aria-label="Filter vehicles" title="Filter vehicles by line, operator or vehicle ID"></label>
 <div id="filters"><select id="provider" aria-label="Data source"><option value="">All sources</option></select><select id="mode" aria-label="Transport mode"><option value="">All modes</option></select></div><div id="timing">
@@ -1033,7 +1068,7 @@ aside header{gap:8px;padding-inline:14px}aside header>div{flex:1;min-width:0}#su
 <div id="stopHint"><svg class="stopSign" aria-hidden="true"><use href="#busSign"/></svg><span id="stopText">Zoom in for bus and train departures</span><button id="stopToggle" hidden>Hide stops</button></div>
 <p id="message"></p><div id="list"></div>
 <footer><div class="switches"><label id="routeControl">Follow route<input id="useRoute" type="checkbox" role="switch" checked></label><label>Map speed<input id="showSpeed" type="checkbox" role="switch"></label></div><label id="motion">Movement<select id="playback"><option value="direct">Direct</option><option value="soft">Smooth</option><option value="continuous">Continuous</option></select></label>
-<div id="delayline"><label id="autolabel" title="Add up to 30 seconds for late GPS reports"><input id="adaptive" type="checkbox" checked>Auto</label><label for="buffer" id="buflabel">Min. buffer</label><input id="buffer" type="range" min="15" max="60" step="1" value="20"><output for="buffer" id="seconds">20 s</output></div>Every 15 s · GPS &lt; 2 min · <a href="https://developer.entur.no/open-data/realtime" target="_blank" rel="noopener">Entur</a> · SIRI + GTFS</footer></div></div></aside>
+<div id="delayline"><label id="autolabel" title="Add up to 30 seconds for late GPS reports"><input id="adaptive" type="checkbox" checked>Auto</label><label for="buffer" id="buflabel">Min. buffer</label><input id="buffer" type="range" min="15" max="60" step="1" value="20"><output for="buffer" id="seconds">20 s</output></div>Every 15 s · GPS &lt; 2 min · <a href="https://developer.entur.no/open-data/realtime" target="_blank" rel="noopener">Entur</a> · SIRI + GTFS</footer></div></div></div></aside>
 <script>/*BSD 2-Clause License
 
 Copyright (c) 2010-2023, Volodymyr Agafonkin
@@ -1073,6 +1108,26 @@ const $=id=>document.getElementById(id),panel=document.querySelector('aside'),mo
 let norwegianUI=false;
 try{norwegianUI=localStorage.getItem('norway.language')==='nb'}catch{}
 const bokmal={
+ "My location":"Min posisjon",
+ "Closest bus stop":"Nærmeste busstopp",
+ "Closest train station":"Nærmeste togstasjon",
+ "Live vehicles":"Direkteposisjoner",
+ "Live vehicles off":"Direkteposisjoner av",
+ "Live vehicles paused":"Direkteposisjoner på pause",
+ "Zoom in to see live vehicles.":"Zoom inn for å se kjøretøy i sanntid.",
+ "Off to save data. Stop search and departures still work.":"Av for å spare data. Du kan fortsatt søke etter stopp og se avganger.",
+ "Downloads nationwide positions every 15 seconds.":"Laster ned posisjoner for hele landet hvert 15. sekund.",
+ "Finding your location…":"Finner posisjonen din …",
+ "Allow location access in your browser and try again.":"Tillat posisjon i nettleseren og prøv igjen.",
+ "Location unavailable. Try again.":"Posisjon utilgjengelig. Prøv igjen.",
+ "Finding a walking route…":"Finner gangrute …",
+ "No bus stop found nearby.":"Fant ingen busstopp i nærheten.",
+ "No train station found nearby.":"Fant ingen togstasjon i nærheten.",
+ "Could not find nearby stops. Try again.":"Kunne ikke finne stopp i nærheten. Prøv igjen.",
+ "Walking route unavailable.":"Gangrute er utilgjengelig.",
+ "You’re at the stop.":"Du er ved stoppet.",
+ "Approximate location":"Omtrentlig posisjon",
+ "min walk":"min å gå",
  "Language":"Språk",
  "Favorite locations":"Favorittsteder",
  "Favorite":"Favoritt",
@@ -1229,7 +1284,7 @@ const bokmal={
  "Journey Planner":"Reiseplanlegger",
  "Map and borders":"Kart og grenser",
  "OpenStreetMap contributors":"Bidragsytere til OpenStreetMap",
- "Norway Live Transit · Revision 22":"Kollektivtrafikk i Norge · Versjon 22"
+ "Norway Live Transit · Revision 23":"Kollektivtrafikk i Norge · Versjon 23"
 };
 function translate(en){return norwegianUI&&Object.hasOwn(bokmal,en)?bokmal[en]:en}
 // Capture only the original UI, before Leaflet and the transit feeds add place names.
@@ -1253,7 +1308,7 @@ for(const el of document.querySelectorAll('body *:not(script,style)')){
 function translatePage(){
  document.documentElement.lang=norwegianUI?'nb':'en';
  $('language').value=document.documentElement.lang;
- document.title=norwegianUI?'Kollektivtrafikk i Norge · v22':'Norway Live Transit · v22';
+ document.title=norwegianUI?'Kollektivtrafikk i Norge · v23':'Norway Live Transit · v23';
  for(const apply of translateUI)apply()
 }
 translatePage();
@@ -1902,7 +1957,16 @@ function merge(now){
  }
  return result.sort((a,b)=>(a.line==='—')-(b.line==='—')||collator.compare(a.line,b.line)||collator.compare(a.dest,b.dest)||collator.compare(a.id,b.id))
 }
-let fleet=[],shown=[],selected=null,limit=80,first=true;
+function isPhone(ua,mobileHint,shortEdge,touch){
+ if(/iPad|Tablet/i.test(ua))return false;
+ return !!mobileHint||/iPhone|iPod|Android.*Mobile|Windows Phone/i.test(ua)||(touch&&shortEdge<600)
+}
+function allowVehicles(enabled,phone,zoom){return enabled&&(!phone||zoom>=13)}
+const phone=isPhone(navigator.userAgent,navigator.userAgentData?.mobile,Math.min(screen.width,screen.height),navigator.maxTouchPoints>0);
+const liveVehicles=$('liveVehicles');
+liveVehicles.checked=!phone;
+let vehiclesActive=!phone;
+let fleet=[],shown=[],selected=null,limit=80,first=!phone;
 const groups=L.layerGroup().addTo(map),list=$('list'),provider=$('provider'),mode=$('mode');
 function options(select,values,label,format){
  const chosen=select.value;
@@ -1949,10 +2013,10 @@ function fit(points=shown.map(displayed),maxZoom=15){
 function collapse(flag){
  panel.classList.toggle('closed',flag);$('toggle').setAttribute('aria-expanded',!flag);statusText()
 }
-$('fit').onclick=()=>{map.closePopup();fit()};
+$('fit').onclick=()=>{autoCenter=false;map.closePopup();fit()};
 $('toggle').onclick=()=>collapse(!panel.classList.contains('closed'));
 function change(){
- limit=80;list.scrollTop=0;render();if(shown.length)fit()
+ limit=80;list.scrollTop=0;render();if(shown.length&&!phone)fit()
 }
 provider.onchange=()=>{mode.value='';change()};mode.onchange=change;
 $('search').oninput=change;
@@ -2017,6 +2081,14 @@ function rows(){
  list.replaceChildren(frag);list.scrollTop=scroll
 }
 function statusText(){
+ $('vehicleControls').hidden=!vehiclesActive;
+ $('fit').hidden=!vehiclesActive;
+ $('liveHint').textContent=!liveVehicles.checked?translate('Off to save data. Stop search and departures still work.'):
+  !vehiclesActive?translate('Zoom in to see live vehicles.'):phone?translate('Downloads nationwide positions every 15 seconds.'):'';
+ if(!vehiclesActive){
+  $('subtitle').textContent=translate(liveVehicles.checked?'Live vehicles paused':'Live vehicles off');
+  return
+ }
  const last=Math.max(...sources.map(s=>s.last||0)),failed=sources.filter(s=>s.error),partial=sources.some(s=>s.partial);
  const status=last?shown.length.toLocaleString(norwegianUI?'nb-NO':'en')+(norwegianUI?' kjøretøy':shown.length===1?' vehicle':' vehicles'):failed.length===2?translate('Reconnecting'):translate('Connecting');
  $('count').textContent=status;$('count').classList.toggle('warn',!!failed.length||!last||partial);
@@ -2034,22 +2106,21 @@ function render(){
  statusText();rows();draw();if(chosen)details(chosen)
 }
 async function fetchSource(source){
- const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),14000);
+ const ctrl=source.pending=new AbortController(),timer=setTimeout(()=>ctrl.abort(),14000);
  try{
   const r=await fetch('https://api.entur.io/realtime/v1/'+source.path,{headers:{'ET-Client-Name':'norway-transitmap'},signal:ctrl.signal});
   if(!r.ok)throw Error('HTTP '+r.status);
   const data=source===sources[0]?siri(await r.text()):{rows:gtfs(new Uint8Array(await r.arrayBuffer()))};
-  Object.assign(source,data,{last:Date.now(),error:''})
- }catch(e){source.error=e.message.startsWith('HTTP')?' ('+e.message+')':' '}
- finally{clearTimeout(timer)}
+  if(source.pending===ctrl)Object.assign(source,data,{last:Date.now(),error:''})
+ }catch(e){if(source.pending===ctrl)source.error=e.message.startsWith('HTTP')?' ('+e.message+')':' '}
+ finally{clearTimeout(timer);if(source.pending===ctrl)source.pending=null}
 }
 async function sync(){
  // Paint each feed as soon as it is available. Fit only after the first pair.
  await Promise.all(sources.map(async source=>{
   if(source.pending)return;
-  source.pending=true;
-  try{await fetchSource(source)}finally{source.pending=false}
-  if(!document.hidden)render()
+  await fetchSource(source);
+  if(vehiclesActive&&!document.hidden)render()
  }));
  if(first&&fleet.length&&!selected&&!document.hidden){first=false;fit()}
 }
@@ -2057,13 +2128,32 @@ const refreshMs=15000;
 let nextRequest=0,pollTimer;
 function poll(){
  clearTimeout(pollTimer);
- if(document.hidden)return;
+ if(document.hidden||!vehiclesActive)return;
  if(performance.now()>=nextRequest){
   nextRequest=performance.now()+refreshMs;
   sync()
  }
  pollTimer=setTimeout(poll,Math.ceil(nextRequest-performance.now()))
 }
+function updateLiveVehicles(){
+ const active=allowVehicles(liveVehicles.checked,phone,map.getZoom());
+ if(vehiclesActive===active){statusText();return}
+ vehiclesActive=active;
+ if(!active){
+  const keepRoute=routeOnly&&liveVehicles.checked;
+  for(const source of sources){
+   source.pending?.abort();
+   source.pending=null;
+   if(!keepRoute)Object.assign(source,{rows:[],last:0,error:'',partial:false})
+  }
+  // Keep a full route visible while zoomed out, without polling the feeds.
+  if(!keepRoute){map.closePopup();render()}
+  else statusText()
+ }else{nextRequest=0;render()}
+ poll()
+}
+liveVehicles.onchange=updateLiveVehicles;
+map.on('zoomend',updateLiveVehicles);
 const guide=$('guide');
 $('infoBtn').onclick=()=>{
  const [early,green,yellow,orange]=cuts;
@@ -2209,7 +2299,7 @@ function selectSearchTab(stops,focusField){
   if(!searchMatches.length)scheduleStopSearch();
   else showSearchResults()
  }else cancelStopSearch();
- const target=focusField?(stops?stopSearch:$('search')):$(stops?'stopsTab':'vehiclesTab');
+ const target=focusField?(stops?stopSearch:vehiclesActive?$('search'):liveVehicles):$(stops?'stopsTab':'vehiclesTab');
  target.focus({preventScroll:true})
 }
 $('vehiclesTab').onclick=()=>selectSearchTab(false,true);
@@ -2309,6 +2399,169 @@ async function loadStops(){
 }
 map.on('moveend',scheduleStops);
 $('stopToggle').onclick=()=>{stopsEnabled=!stopsEnabled;scheduleStops()};
+
+// Browser fixes expose accuracy, not whether the receiver used GPS or Wi-Fi.
+const preciseMetres=50;
+const nearestQuery=`query Nearby($lat:Float!,$lon:Float!,$modes:[TransportMode!]!){
+ nearest(latitude:$lat,longitude:$lon,maximumDistance:50000,maximumResults:1,
+         filterByPlaceTypes:[quay],filterByModes:$modes){
+  edges{node{distance place{... on Quay{id name publicCode latitude longitude
+   stopPlace{id name latitude longitude parent{id name}}}}}}
+ }
+}`;
+const walkQuery=`query Walk($lat:Float!,$lon:Float!,$id:String!){
+ trip(from:{coordinates:{latitude:$lat,longitude:$lon}},to:{place:$id},
+      modes:{directMode:foot,transportModes:[]},numTripPatterns:1){
+  tripPatterns{duration legs{mode distance pointsOnLink{points}}}
+ }
+}`;
+function walkingPath(trip){
+ const pattern=trip?.tripPatterns?.find(p=>p.legs?.length&&p.legs.every(l=>l.mode==='foot'));
+ if(!pattern||!Number.isFinite(pattern.duration))return null;
+ const points=[],legs=pattern.legs;
+ let metres=0;
+ for(const leg of legs){
+  const route=decodeRoute(leg.pointsOnLink?.points);
+  if(!route)return null;
+  points.push(...route.points);
+  metres+=leg.distance??route.total
+ }
+ return {points,metres:Math.round(metres),minutes:Math.max(1,Math.round(pattern.duration/60))}
+}
+const positionLayer=L.layerGroup().addTo(map),walkLayer=L.layerGroup().addTo(map);
+let watchId,fix,autoCenter=true,walk;
+function focusLocation({point,accuracy}){
+ first=false;
+ const z=Math.max(4,Math.min(15,map.getBoundsZoom(point.toBounds(Math.max(accuracy*3,300)))));
+ const offset=mobile()?[0,-Math.min(panel.offsetHeight/2,innerHeight*.18)]:[165,0];
+ map.setView(map.unproject(map.project(point,z).subtract(offset),z),z,{animate:false})
+}
+function updatePosition(position){
+ const {latitude,longitude,accuracy}=position.coords;
+ const point=L.latLng(latitude,longitude);
+ const refine=fix&&fix.accuracy>preciseMetres&&accuracy<=preciseMetres;
+ const center=autoCenter&&(!fix||refine)&&!activeBoard&&!selected&&!walk;
+ fix={point,accuracy,time:position.timestamp};
+ positionLayer.clearLayers();
+ if(accuracy<=preciseMetres){
+  L.circle(point,{radius:accuracy,color:'#1466dc',weight:1,opacity:.45,fillOpacity:.12,interactive:false}).addTo(positionLayer);
+  L.marker(point,{icon:L.divIcon({className:'myPosition',iconSize:[18,18]}),interactive:false,keyboard:false,zIndexOffset:1500}).addTo(positionLayer)
+ }
+ if(center){
+  autoCenter=accuracy>preciseMetres;
+  focusLocation(fix)
+ }
+ return fix
+}
+function stopWatching(){
+ if(watchId!=null)navigator.geolocation.clearWatch(watchId);
+ watchId=null
+}
+function watchLocation(){
+ if(!navigator.geolocation||watchId!=null||document.hidden)return;
+ watchId=navigator.geolocation.watchPosition(updatePosition,error=>{
+  if(error.code===1)stopWatching();
+  if(error.code===1||Date.now()-fix?.time>60000){fix=null;positionLayer.clearLayers()}
+ },{enableHighAccuracy:true,maximumAge:15000,timeout:20000})
+}
+function currentPosition(){
+ if(fix&&Date.now()-fix.time<15000)return Promise.resolve(fix);
+ return new Promise((resolve,reject)=>{
+  if(!navigator.geolocation)return reject(new Error('Location unavailable'));
+  navigator.geolocation.getCurrentPosition(position=>{
+   resolve(updatePosition(position));watchLocation()
+  },reject,{enableHighAccuracy:true,timeout:15000,maximumAge:10000})
+ })
+}
+function walkStatus(){
+ const card=$('walkCard');
+ card.hidden=!walk;
+ panel.classList.toggle('walking',!!walk?.place);
+ $('closestBus').setAttribute('aria-pressed',walk?.rail===false);
+ $('closestTrain').setAttribute('aria-pressed',walk?.rail===true);
+ if(!walk)return;
+ const {place,platform,path,message,approximate}=walk;
+ $('walkName').textContent=place?place.name+(platform?' · '+platform:''):translate(message);
+ const distance=path&&(path.metres<1000?path.metres+' m':(path.metres/1000).toLocaleString(norwegianUI?'nb-NO':'en',{maximumFractionDigits:1})+' km');
+ const detail=path?distance+' · '+path.minutes+' '+translate('min walk'):place?translate(message):'';
+ $('walkText').textContent=[detail,approximate?translate('Approximate location'):''].filter(Boolean).join(' · ');
+ $('walkBoard').hidden=!place
+}
+function clearWalk(){
+ walk?.controller.abort();
+ walk=null;walkLayer.clearLayers();walkStatus()
+}
+function showWalk(state){
+ const {place,rail,point,path,quay}=state;
+ const end=path?.points.at(-1)||[quay.latitude,quay.longitude];
+ if(path){
+  const style={interactive:false,lineCap:'round',smoothFactor:.25};
+  L.polyline(path.points,{...style,color:'white',weight:9}).addTo(walkLayer);
+  L.polyline(path.points,{...style,color:'#006756',weight:6,dashArray:'5 9'}).addTo(walkLayer)
+ }
+ const icon=L.divIcon({className:'walkingEnd '+(rail?'rail':'bus'),iconSize:[32,32],
+  html:'<svg class="stopSign" aria-hidden="true"><use href="#'+(rail?'railSign':'busSign')+'"/></svg>'});
+ L.marker(end,{icon,title:place.name,zIndexOffset:1800}).addTo(walkLayer).on('click',()=>openBoard(place,rail));
+ walkStatus();
+ const small=mobile(),bottom=small?Math.min(panel.offsetHeight+55,innerHeight*.56):40;
+ map.fitBounds(L.latLngBounds([point,end,...(path?.points||[])]),{
+  paddingTopLeft:[small?42:380,small?Math.min(142,innerHeight*.24):100],paddingBottomRight:[small?70:90,bottom],maxZoom:17,animate:false
+ })
+}
+async function locate(rail){
+ autoCenter=false;
+ first=false;
+ clearWalk();
+ map.closePopup();
+ const state=walk={rail,message:'Finding your location…',controller:new AbortController()};
+ walkStatus();
+ let position;
+ try{position=await currentPosition()}catch(error){
+  if(state!==walk)return;
+  state.message=error.code===1?'Allow location access in your browser and try again.':'Location unavailable. Try again.';
+  walkStatus();return
+ }
+ if(state!==walk)return;
+ if(rail===undefined){clearWalk();focusLocation(position);return}
+ state.point=position.point;
+ state.approximate=position.accuracy>preciseMetres;
+ state.message='Finding a walking route…';walkStatus();
+ const {lat,lng:lon}=position.point;
+ try{
+  const {nearest}=await journeyQuery(nearestQuery,{lat,lon,modes:rail?['rail']:busModes},state.controller);
+  if(state!==walk)return;
+  const nearestStop=nearest.edges[0]?.node;
+  const quay=nearestStop?.place;
+  if(!quay?.stopPlace){
+   state.message=rail?'No train station found nearby.':'No bus stop found nearby.';
+   walkStatus();return
+  }
+  state.quay=quay;
+  state.place=quay.stopPlace;
+  state.platform=!rail&&quay.publicCode;
+  const {trip}=await journeyQuery(walkQuery,{lat,lon,id:rail?state.place.id:quay.id},state.controller);
+  if(state!==walk)return;
+  state.path=walkingPath(trip);
+  if(!state.path)state.message=nearestStop.distance<15?'You’re at the stop.':'Walking route unavailable.'
+ }catch{
+  if(state!==walk)return;
+  state.message=state.place?'Walking route unavailable.':'Could not find nearby stops. Try again.'
+ }
+ if(state.place)showWalk(state);
+ else walkStatus()
+}
+$('locateMe').onclick=()=>locate();
+$('closestBus').onclick=()=>locate(false);
+$('closestTrain').onclick=()=>locate(true);
+$('closeWalk').onclick=clearWalk;
+$('walkBoard').onclick=()=>openBoard(walk.place,walk.rail);
+map.on('dragstart',()=>{autoCenter=false});
+map.getContainer().addEventListener('pointerdown',()=>{autoCenter=false});
+map.getContainer().addEventListener('wheel',()=>{autoCenter=false});
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden)stopWatching();
+ else watchLocation()
+});
 
 function viaStops(stops,displayVia,origin,lines){
  const end=stops.at(-1)?.name,seen=new Set([origin,end]),choices=[];
@@ -2681,6 +2934,7 @@ window.addEventListener('storage',event=>{
  if($('favorites').open)listFavorites()
 });
 function openBoard(place,rail,previous){
+ autoCenter=false;
  first=false;
  const state=activeBoard={place,rail,limit:previous?.limit||48,axis:previous?.axis,side:previous?.side,
   filters:previous?.filters||[new Set(),new Set()]};
@@ -2755,6 +3009,7 @@ $('language').onchange=()=>{
  norwegianUI=$('language').value==='nb';
  try{localStorage.setItem('norway.language',$('language').value)}catch{}
  translatePage();
+ walkStatus();
  if(!$('stopPanel').hidden)showSearchResults();
  localizeMap();
  controls();
@@ -2762,7 +3017,8 @@ $('language').onchange=()=>{
  stopBounds=null;
  scheduleStops()
 };
-fit();poll();
+if(phone)selectSearchTab(true,false);
+statusText();fit();poll();watchLocation();
 setInterval(()=>{if(document.hidden)return;if(selected)routeStatus();refreshSpeeds();if($('playtime')&&selected&&markers.has(selected))$('playtime').textContent=timing(markers.get(selected).item);if(fleet.some(b=>!fresh(b,Date.now())))render();else list.querySelectorAll('small').forEach((el,i)=>el.textContent=age(shown[i]))},1000);
 document.addEventListener('visibilitychange',()=>{render();poll()})
 
