@@ -25,6 +25,8 @@ Search under **Stops**, or zoom in to level 14 or closer and select a round bus 
 
 When opened from the map, the board starts in the direction of the next expected departure. **Change direction** switches to the other side when service is available. **Map** or Escape returns to the map.
 
+Open **Destinations**, check one or more end stops and choose **Apply filter**. The board shows up to nine matching departures, ordered by expected time. **Show all** clears the filter for that direction. Each direction keeps its own selection through live updates and **Back to departures**. Opening a board from the map, search or favorites starts with all destinations.
+
 Tap the **star** on the board to save a location and its current direction. Open **Favorite locations** on the map and select a stop to return to its board. Tap a filled star in either view to remove the favorite. Bus and train boards are separate favorites, even when their names match. You can save up to nine in this browser. If browser storage is blocked, favorites last only until the page closes or reloads.
 
 - A small blue pin beside the line number marks a clickable departure. Select any part of that row, or focus its line number and press Enter, to see the vehicle on the map. **Back to departures** restores the station, direction and original map view. Your vehicle filters stay in place.
@@ -34,7 +36,7 @@ Tap the **star** on the board to save a location and its current direction. Open
 - The countdown turns red at `00:00` and continues through `-01:00`. The row then leaves the board. A negative value shows time since the expected departure and does not confirm whether the vehicle has left.
 - The board shows the current track or bus platform when available. Via stops follow the journey order. Selection favors advertised via points, priority interchanges and stops served by several lines.
 - At two-sided bus stops the boarding quay determines the direction. At larger bus terminals the board uses route directions where available. For trains and services with unknown directions, it groups departures by the main north–south or east–west direction of onward travel. Several branches can share a direction at junctions.
-- The board looks up to seven days ahead. It starts with 48 calls and can request up to 144 at busy stops with uneven service, with a limit of 24 per line and destination display. Infrequent services and one-way stops can have fewer than nine departures.
+- The board looks up to seven days ahead. It starts with 48 calls and can request up to 144 when you open the destination filter or service is uneven, with a limit of 24 per line and destination display. The filter lists destinations in those calls for the current direction, including ones beyond the first nine rows. Infrequent services may have fewer than nine matches.
 
 Run `node test-departures.cjs` to check ordering, direction grouping, via stops, countdowns and vehicle matching. Run `node test-favorites.cjs` to check favorite storage, limits and duplicate handling.
 

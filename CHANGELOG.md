@@ -4,6 +4,7 @@ Revisions appear newest first. Each entry corresponds to a Git commit.
 
 | Revision | Changes |
 | --- | --- |
+| 22 | Filter departures by one or more destinations, with separate selections for each direction |
 | 21 | Search Norwegian stops by name and open bus or train departures independently of live vehicle filters |
 | 20 | Clarify in English and Norwegian that the search field filters live vehicles |
 | 19 | Turn departure countdowns red at zero and keep rows visible through −01:00 |
