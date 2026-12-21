@@ -8,12 +8,26 @@ Download [index.html](index.html) and open it in a modern browser, or serve this
 
 ## Map controls
 
-Open **App info** at the top of the map for a three-step walkthrough and seven expandable topics. The color legend reflects your saved punctuality thresholds.
+Open **App info** at the top of the map for a three-step walkthrough and eight expandable topics. The color legend reflects your saved punctuality thresholds.
 
 - **Punctuality** colors vehicles by schedule deviation. Select a color to filter, or change the thresholds in minutes. Gray means no usable delay was reported.
 - **Follow route** loads planned paths for selected vehicles and nearby vehicles when zoomed in. Use **Show full route** for the entire journey.
 - **Estimated speed** appears in the vehicle popup. Enable **Map speed** to add labels to individual markers. Estimates use matched route distance or straight-line GPS distance over 2–60 seconds. Movement under 7 metres counts as zero. Direct and Smooth use the latest pair until the last fix is 45 seconds old. Continuous uses the displayed segment and hides speed while waiting.
 - **Movement** defaults to Direct and remembers your selection. Smooth adds short transitions. Continuous playback defaults to **Auto** with a 20-second minimum. Each vehicle adapts to the age and arrival times of its own GPS fixes. Auto can target up to 30 seconds beyond the selected minimum. Turn it off for a fixed playback delay. Select a vehicle to see its current playback delay or the age of the last fix during a gap.
+
+## Departures
+
+Zoom in to level 14 or closer and select a round bus or train sign. The map loads stops independently of vehicle filters and live GPS coverage. Use **Hide stops** to clear the signs, or **Show stops** to restore them.
+
+The board opens in the direction of the next expected departure. **Change direction** switches to the other side when service is available. **Map** or Escape returns to the same view.
+
+- Each direction shows up to nine boardable departures in expected time order. Yellow highlights delays and blue highlights early departures. An asterisk marks timetable times without a live prediction. A dash indicates missing information or no intermediate stops.
+- The clock uses Norwegian local time. The countdown uses minutes and seconds below one hour and hours, minutes and seconds from one hour onward. The board checks for new estimates every 15 seconds while visible.
+- The board shows the current track or bus platform when available. Via stops follow the journey order. Selection favors advertised via points, priority interchanges and stops served by several lines.
+- At two-sided bus stops the boarding quay determines the direction. At larger bus terminals the board uses route directions where available. For trains and services with unknown directions, it groups departures by the main north–south or east–west direction of onward travel. Several branches can share a direction at junctions.
+- The board looks up to seven days ahead. It starts with 48 calls and can request up to 144 at busy stops with uneven service, with a limit of 24 per line and destination display. Infrequent services and one-way stops can have fewer than nine departures.
+
+Run `node test-departures.cjs` to check ordering, direction grouping, via stops and countdowns.
 
 ## Data and limitations
 
@@ -21,7 +35,7 @@ The [Norwegian SIRI-VM profile](https://entur.atlassian.net/wiki/spaces/PUBLIC/p
 
 The map requests [Entur’s SIRI VM and GTFS Realtime feeds](https://developer.entur.no/open-data/realtime) every 15 seconds while visible. Positions older than two minutes expire. Coverage varies by operator. Ruter local bus positions are absent from these feeds, including the Eidsvoll area.
 
-[Entur Journey Planner](https://developer.entur.no/docs/open-services/journey-planner) supplies planned geometry and stop names. Positions between GPS reports are estimates. The map falls back to straight-line interpolation when route matching fails. A vehicle can stop moving on screen while awaiting another report.
+[Entur Journey Planner](https://developer.entur.org/pages-journeyplanner-journeyplanner/) supplies planned geometry, stop locations, timetables and estimated departures. Positions between GPS reports are estimates. The map falls back to straight-line interpolation when route matching fails. A vehicle can stop moving on screen while awaiting another report.
 
 Map tiles and the simplified Norwegian mainland coverage boundary come from [Kartverket](https://www.kartverket.no/). The fallback map uses [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). The page embeds [Leaflet](https://leafletjs.com/) and its BSD 2-Clause license.
 

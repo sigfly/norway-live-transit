@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Norway Live Transit · v15</title>
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Norway Live Transit · v16</title>
 <style>/* required styles */
 
 .leaflet-pane,
@@ -728,8 +728,98 @@ aside header{gap:8px;padding-inline:14px}aside header>div{flex:1;min-width:0}#su
 @media(max-width:720px){#infoBtn,.routeOnly #infoBtn{left:12px;top:12px;right:auto}#backroute{right:12px;left:auto;transform:none;top:12px;padding:12px 10px;font-size:13px}}
 @media(max-height:580px){aside,aside:has(#punctual:checked){max-height:calc(100dvh - 92px)}}
 </style>
+<style>
+.stopSign,.boardBar svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#stopHint{display:flex;align-items:center;gap:6px;padding:0 15px 10px;color:#405975;font-size:12px}
+#stopHint .stopSign{color:#007569;width:17px}
+#stopToggle{margin-left:auto;color:#17549c;padding:4px;font-weight:650;border-radius:5px}
+.stopMarker{color:#006858;background:white;border:2px solid;border-radius:50%;box-shadow:0 1px 4px #0a223965;display:grid;place-items:center}
+.stopMarker.rail{color:#103f99}
+.stopMarker:after{content:'';position:absolute;width:2px;height:13px;top:100%;background:currentColor;box-shadow:0 0 0 1px white;pointer-events:none}
+.stopMarker:hover,.stopMarker:focus-visible{background:#ffed96;outline:3px solid white}
+.stopMarker .stopSign{pointer-events:none}
+#board{inset:0;width:100%;height:100dvh;max-height:none;max-width:none;padding:0;margin:0;overflow:hidden;background:#06090e;color:white;border-radius:0;font-variant-numeric:tabular-nums;--pad:clamp(14px,2.1vw,56px)}
+#board[open]{display:flex;flex-direction:column}
+.boardTop,.boardBar,.boardFoot{display:flex;align-items:center;gap:1.4vw;padding-inline:var(--pad)}
+.boardTop{background:#073483;padding-block:1.7dvh;font-size:clamp(25px,min(3.35vw,5.6dvh),92px)}
+.boardTop .stopSign{width:1.45em;height:1.45em;border:2px solid;border-radius:50%;padding:.2em;stroke-width:1.65}
+#boardTitle{font-size:inherit;line-height:1.13;letter-spacing:-.025em;overflow-wrap:anywhere}
+#boardTitle span{font-weight:350;margin-right:.3em}
+#boardClock{margin-left:auto;white-space:nowrap;font-size:1.14em;font-weight:650;line-height:1}
+.boardBar{padding-block:1dvh;background:#0d2753;font-size:clamp(14px,1.12vw,30px)}
+.boardBar button{white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:.6em;background:#ffffff12;border:1px solid #ffffff69;font-weight:600;padding:.52em .95em}
+.boardBar button:hover{background:#ffffff30}
+.boardBar button:disabled{opacity:.5;cursor:default}
+.boardBar svg{width:1.2em;height:1.2em}
+#direction{font-size:1.2em;font-weight:600;flex:1}
+#boardScroll{flex:1;overflow:auto;position:relative;outline-offset:-3px}
+#board table{border-collapse:separate;border-spacing:0;text-align:left;table-layout:fixed;width:100%}
+#board th{position:sticky;top:0;background:#151f2f;color:#ccdaef;z-index:1;font-size:clamp(12px,1.05vw,28px);font-weight:550;padding-block:1dvh}
+#board td,#board th{padding-inline:.5vw;overflow-wrap:anywhere}
+#board tr>:first-child{padding-left:var(--pad);width:11%}
+#board tr>:nth-child(2){width:8%}
+#board tr>:nth-child(3){width:20%}
+#board tr>:nth-child(4){width:11%}
+#board tr>:nth-child(5){width:12%;text-align:center}
+#board tr>:nth-child(6){width:8%;text-align:center}
+#board tr>:last-child{width:11%;text-align:right;padding-right:var(--pad)}
+#board td{border-bottom:1px solid #37414c;font-size:clamp(18px,min(2.18vw,3.6dvh),65px);font-weight:650;line-height:1.12;padding-block:.4dvh}
+#board tr{height:var(--row-height,8dvh)}
+#board thead tr{height:auto}
+#board td:nth-child(3){font-size:clamp(17px,min(1.92vw,3.3dvh),58px)}
+#board td:nth-child(5){font-weight:500;color:#abe3ff}
+#board td:nth-child(7),#board td:last-child{font-size:clamp(13px,min(1.21vw,2.15dvh),32px);line-height:1.25;font-weight:450}
+#board td:last-child{color:#d2ddeb;font-weight:600}
+#board .service{display:inline-block;text-align:center;min-width:2.8em;max-width:100%;padding:.17em .26em;color:#07131c;background:#9ed446;font-size:.79em;vertical-align:middle;font-weight:750}
+#board.bus .service{background:#64e1bd}
+#board .late{color:#ffda24}
+#board .early{color:#78cbff}
+#board sup{font-size:.5em;vertical-align:top}
+#board .seconds{font-size:.68em;font-weight:550}
+#board td:is(:first-child,:nth-child(4),:nth-child(5)){white-space:nowrap}
+#board .day{display:block;color:#bbd1ec;font-size:max(11px,.53em);line-height:1.2}
+#boardMessage{text-align:center;color:#c5d6f2;font-size:clamp(17px,1.45vw,32px);margin:12dvh 1em}
+#boardMessage:empty{display:none}
+.boardFoot{justify-content:space-between;background:#101a2a;color:#b6c7de;font-size:clamp(12px,.98vw,24px);padding-block:.8dvh}
+#boardStatus{text-align:right}
+#boardStatus.stale{color:#ffda24}
+@media(max-width:960px){
+ #board th{font-size:11px}
+ #board td{font-size:16px}
+ #board td:nth-child(7),#board td:last-child{font-size:12px}
+}
+@media(max-width:760px){
+ #board{--pad:12px}
+ .boardTop,.boardBar{gap:10px}
+ #boardTitle{font-size:21px}
+ #boardTitle span{display:block;font-size:14px;margin-bottom:2px}
+ #boardClock{font-size:clamp(20px,5.6vw,30px)}
+ .boardBar{font-size:13px;flex-wrap:wrap}
+ .boardBar button{padding:8px 10px}
+ #direction{order:3;flex-basis:100%;font-size:14px}
+ #reverse{margin-left:auto}
+ #board table,#board thead,#board tbody{display:block}
+ #board thead{position:sticky;top:0;z-index:1;background:#151f2f}
+ #board tr{display:grid;grid-template-columns:23% 25% 33% 19%;height:auto;align-items:center;padding:0 var(--pad)}
+ #board tbody tr{padding-block:10px;border-bottom:1px solid #45505d;row-gap:7px}
+ #board tr>*:nth-child(n){width:auto;text-align:left;padding:0;border:0}
+ #board th:nth-child(n){padding-block:8px;font-size:clamp(10px,2.6vw,14px)}
+ #board th:is(:nth-child(2),:nth-child(3),:nth-child(7),:last-child){position:absolute;clip-path:inset(50%);height:1px}
+ #board td:nth-child(n){font-size:clamp(16px,4.5vw,22px)}
+ #board tr>:nth-child(5){text-align:center}
+ #board tr>:nth-child(6){text-align:right}
+ #board td:nth-child(2){grid-area:2 / 1}
+ #board td:nth-child(3){grid-area:2 / 2 / 3 / 4;font-size:17px;padding-right:4px}
+ #board td:nth-child(7){grid-area:3 / 1 / 4 / 5;font-size:13px;color:#d1dcec}
+ #board td:nth-child(7):before{content:'Via ';color:#9bb1cd}
+ #board td:last-child{grid-area:2 / 4;text-align:right;font-size:12px}
+ .boardFoot{font-size:11px}
+}
+@media(max-height:510px){.boardTop{font-size:20px}.boardBar{font-size:12px}#direction{font-size:12px}.boardFoot{padding-block:2px}}
+@media(min-width:520px) and (max-height:510px){.boardBar{flex-wrap:nowrap}#direction{order:0;flex-basis:auto}}
+</style>
 <dialog id="guide" aria-labelledby="guideTitle">
-<div class="guideHead"><div><small>Norway Live Transit · Revision 15</small><h2 id="guideTitle">App info</h2></div><button id="closeGuide" autofocus>Close</button></div>
+<div class="guideHead"><div><small>Norway Live Transit · Revision 16</small><h2 id="guideTitle">App info</h2></div><button id="closeGuide" autofocus>Close</button></div>
 <div class="guideBody" tabindex="0" aria-label="Using the map">
 <section><h3>Find a vehicle in three steps</h3>
 <ol><li>Pick a source such as <b>AKT</b>, or search for a line, operator, known stop or vehicle ID.</li>
@@ -740,6 +830,10 @@ aside header{gap:8px;padding-inline:14px}aside header>div{flex:1;min-width:0}#su
 <p>Combine a source, transport mode and search terms to narrow the list. Try <b>Vy</b> with <b>Train</b>. Search uses the stop names available for each vehicle, including endpoints already loaded. It does not search every stop along a route.</p>
 <p>The count covers all matching vehicles, even those outside the view. <b>Fit vehicles</b> brings them into view. Clear the search and return the menus to <b>All sources</b> and <b>All modes</b> to broaden your results. If a punctuality filter is active, tap it again to clear it.</p>
 <p>By default, colors identify transport modes. The arrow shows the direction of travel when known. A numbered circle groups nearby vehicles. Zoom in to see individual lines.</p></details>
+<details><summary>Bus and train departures</summary>
+<p>Zoom in to street level and tap a round bus or train sign. Stops appear even when there are no live vehicles nearby. The vehicle filters do not limit departures.</p>
+<p>The board shows the next nine departures in one direction, earliest expected first. Use <b>Change direction</b> to see the other way. At a junction, several routes can share a direction. Check the destination and via stops before boarding.</p>
+<p>The countdown includes hours for waits of an hour or more. Yellow times indicate a delay. An asterisk marks a timetable time without a live prediction. All times follow the local clock in Norway. Choose <b>Map</b> or press Escape to return.</p></details>
 <details><summary>Reading the vehicle details</summary>
 <p><b>Towards</b> is the reported direction. <b>From</b> and <b>To</b> show the first and last scheduled stops when available. The app uses reported names while it looks them up. A loop service can end where it started.</p>
 <p><b>Previous stop</b> is the last stop reported while travelling. <b>At</b> means the vehicle was there when it reported. If Entur omits the at-stop flag, you’ll see <b>Reported stop</b>. <b>Next scheduled</b> is the following stop on the planned journey. It can be skipped and does not indicate a passenger stop request. The app matches the live report to the stop list and omits uncertain neighbours. At the start or end of a trip only one neighbour may exist. The report can be newer than the position in buffered playback. The card also shows the source, vehicle ID and GPS time in Norway.</p>
@@ -769,8 +863,32 @@ aside header{gap:8px;padding-inline:14px}aside header>div{flex:1;min-width:0}#su
 <p><a href="https://developer.entur.no/open-data/realtime" target="_blank" rel="noopener">Entur live data</a> · <a href="https://developer.entur.no/docs/open-services/journey-planner" target="_blank" rel="noopener">Journey Planner</a> · <a href="https://www.kartverket.no/" target="_blank" rel="noopener">Kartverket</a></p>
 <p>Leaflet displays the map. Kartverket provides tiles and boundary data. OpenStreetMap contributors supply the fallback map.</p></details>
 </div></dialog>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="railSign" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="16" rx="4"/><path d="M5 11h14M5 7h14M9 14h.5m5 0h.5M9 18l-3 4m9-4 3 4M8 20h8"/></symbol>
+<symbol id="busSign" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="16" rx="3"/><path d="M4 7h16M4 13h16M8 16h.5m7 0h.5M7 19v2m10-2v2M2 9v2m20-2v2"/></symbol>
+</defs></svg>
+<dialog id="board" aria-labelledby="boardTitle">
+ <div class="boardTop">
+  <svg class="stopSign" aria-hidden="true"><use id="boardSign" href="#railSign"/></svg>
+  <h2 id="boardTitle"><span>Departures</span> <b id="stopName"></b></h2>
+  <time id="boardClock" aria-label="Time in Norway"></time>
+ </div>
+ <div class="boardBar">
+  <button id="closeBoard" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>Map</button>
+  <strong id="direction" aria-live="polite"></strong>
+  <button id="reverse"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18l-5-5M21 17H3l5 5"/></svg>Change direction</button>
+ </div>
+ <div id="boardScroll" tabindex="0" aria-label="Upcoming departures">
+  <table aria-label="Departures by expected time">
+   <thead><tr><th>Scheduled</th><th>Line</th><th>Destination</th><th>Expected</th><th>Time to departure</th><th id="trackTitle">Track</th><th>Via</th><th>Provider</th></tr></thead>
+   <tbody id="departures"></tbody>
+  </table>
+  <p id="boardMessage" role="status"></p>
+ </div>
+ <div class="boardFoot"><span>* Scheduled time only</span><span id="boardStatus" role="status"></span></div>
+</dialog>
 <div id="map" aria-label="Live transit map"></div>
-<button id="infoBtn" aria-haspopup="dialog" aria-controls="guide"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10" cy="10" r="8.3"/><path d="M10 9v5m0-9v2"/></svg>App info <span aria-hidden="true">v15</span></button><button id="backroute" hidden>Back to vehicle</button><button id="fit"><svg width="19" height="19" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/><circle cx="12" cy="12" r="3"/></svg>Fit vehicles</button>
+<button id="infoBtn" aria-haspopup="dialog" aria-controls="guide"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10" cy="10" r="8.3"/><path d="M10 9v5m0-9v2"/></svg>App info <span aria-hidden="true">v16</span></button><button id="backroute" hidden>Back to vehicle</button><button id="fit"><svg width="19" height="19" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/><circle cx="12" cy="12" r="3"/></svg>Fit vehicles</button>
 <aside><header><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="2" width="16" height="18" rx="4"/><path d="M4 6h16M4 13h16M7 16.5h2m6 0h2M7 20v3m10-3v3"/></svg><div><h1>Norway</h1><small id="subtitle">Live transit</small></div><button id="toggle" aria-label="Toggle vehicle list" aria-expanded="true"><svg width="19" height="19" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="2"><path d="m4 13 6-6 6 6"/></svg></button></header>
 <div id="body"><div id="stats" role="status"><span id="count" class="warn">Connecting</span><span id="stamp">Every 15 s</span></div>
 <label><svg width="17" height="17" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="2"><circle cx="8" cy="8" r="6"/><path d="m13 13 6 6"/></svg><input type="search" id="search" placeholder="Line, operator, stop or ID" aria-label="Filter vehicles"></label>
@@ -785,6 +903,7 @@ aside header{gap:8px;padding-inline:14px}aside header>div{flex:1;min-width:0}#su
 <label>Yellow up to<input id="cut2" type="number" required min="0" max="180"></label>
 <label>Orange up to<input id="cut3" type="number" required min="0" max="180"></label>
 <p id="validation" role="alert"></p><button id="reset" type="button">Defaults</button><button type="button" id="dismiss">Cancel</button><button type="submit">Save</button></form></dialog>
+<div id="stopHint"><svg class="stopSign" aria-hidden="true"><use href="#busSign"/></svg><span id="stopText">Zoom in for bus and train departures</span><button id="stopToggle" hidden>Hide stops</button></div>
 <p id="message"></p><div id="list"></div>
 <footer><div class="switches"><label id="routeControl">Follow route<input id="useRoute" type="checkbox" role="switch" checked></label><label>Map speed<input id="showSpeed" type="checkbox" role="switch"></label></div><label id="motion">Movement<select id="playback"><option value="direct">Direct</option><option value="soft">Smooth</option><option value="continuous">Continuous</option></select></label>
 <div id="delayline"><label id="autolabel" title="Add up to 30 seconds for late GPS reports"><input id="adaptive" type="checkbox" checked>Auto</label><label for="buffer" id="buflabel">Min. buffer</label><input id="buffer" type="range" min="15" max="60" step="1" value="20"><output for="buffer" id="seconds">20 s</output></div>Every 15 s · GPS &lt; 2 min · <a href="https://developer.entur.no/open-data/realtime" target="_blank" rel="noopener">Entur</a> · SIRI + GTFS</footer></div></aside>
@@ -1637,6 +1756,286 @@ guide.addEventListener('close',()=>{
  $('infoBtn').focus({preventScroll:true})
 });
 
+// Stop and departure data comes from Journey Planner, independent of live vehicles.
+const stopQuery=`query MapStops($s:Float!,$w:Float!,$n:Float!,$e:Float!){
+ stopPlacesByBbox(minimumLatitude:$s,minimumLongitude:$w,maximumLatitude:$n,maximumLongitude:$e,
+                  multiModalMode:child,filterByInUse:true){
+  id name latitude longitude transportMode parent{id name}
+ }
+}`;
+const departureQuery=`query Board($id:String!,$modes:[TransportModes!]!,$limit:Int!){
+ stopPlace(id:$id){
+  estimatedCalls(numberOfDepartures:$limit,numberOfDeparturesPerLineAndDestinationDisplay:24,
+                 timeRange:604800,arrivalDeparture:departures,
+                 includeCancelledTrips:false,filters:[{select:[{transportModes:$modes}]}]){
+   aimedDepartureTime expectedDepartureTime actualDepartureTime realtime forBoarding cancellation
+   destinationDisplay{frontText via} quay{id publicCode}
+   serviceJourney{directionType publicCode operator{name} line{publicCode name authority{name}}}
+   serviceJourneyEstimatedCalls{next{cancellation forAlighting quay{name latitude longitude stopPlace{stopInterchangePriority}}}}
+  }
+ }
+}`;
+const busModes=['bus','coach','trolleybus'];
+async function journeyQuery(query,variables,controller){
+ const timer=setTimeout(()=>controller.abort(),14000);
+ try{
+  const res=await fetch('https://api.entur.io/journey-planner/v3/graphql',{
+   method:'POST',headers:{'Content-Type':'application/json','ET-Client-Name':'norway-transitmap'},
+   body:JSON.stringify({query,variables}),signal:controller.signal
+  });
+  if(!res.ok)throw Error('HTTP '+res.status);
+  const {data,errors}=await res.json();
+  if(!data||errors?.length)throw Error(errors?.[0]?.message||'No data');
+  return data
+ }finally{clearTimeout(timer)}
+}
+
+const stopLayer=L.layerGroup().addTo(map),stopZoom=14;
+let stopTimer,stopRequest,stopBounds,stopsEnabled=true;
+function addStop(place,rail,offset){
+ const mode=rail?'rail':'bus',label=place.name+' · '+(rail?'Train':'Bus')+' departures';
+ const icon=L.divIcon({className:'stopMarker '+mode,iconSize:[28,28],iconAnchor:[14+offset,41],
+  html:'<svg class="stopSign" aria-hidden="true"><use href="#'+mode+'Sign"/></svg>'});
+ const marker=L.marker([place.latitude,place.longitude],{icon,title:label,keyboard:true,riseOnHover:true,zIndexOffset:500})
+  .addTo(stopLayer).on('click',()=>openBoard(place,rail));
+ marker.getElement().setAttribute('aria-label',label);
+ marker.getElement().setAttribute('aria-haspopup','dialog')
+}
+function showStopHint(){
+ const bounds=map.getBounds();
+ const nearby=stopLayer.getLayers().some(m=>bounds.contains(m.getLatLng()));
+ $('stopText').textContent=nearby?'Tap a stop for departures':'No stops nearby'
+}
+function scheduleStops(){
+ clearTimeout(stopTimer);
+ stopRequest?.abort();stopRequest=null;
+ const close=map.getZoom()>=stopZoom,toggle=$('stopToggle'),hint=$('stopText');
+ toggle.hidden=!close;
+ toggle.textContent=stopsEnabled?'Hide stops':'Show stops';
+ if(!close||!stopsEnabled){
+  stopLayer.clearLayers();stopBounds=null;
+  hint.textContent=close?'Bus and train departures':'Zoom in for bus and train departures';
+  return
+ }
+ if(stopBounds?.contains(map.getBounds()))return showStopHint();
+ hint.textContent='Finding stops…';
+ stopTimer=setTimeout(loadStops,300)
+}
+async function loadStops(){
+ const area=map.getBounds().pad(.2),controller=stopRequest=new AbortController();
+ try{
+  const {stopPlacesByBbox:places}=await journeyQuery(stopQuery,{
+   s:area.getSouth(),w:area.getWest(),n:area.getNorth(),e:area.getEast()
+  },controller);
+  if(stopRequest!==controller)return;
+  stopLayer.clearLayers();
+  const locations=new Map();
+  for(const place of places){
+   const modes=place.transportMode||[];
+   const key=place.latitude+','+place.longitude;
+   if(!locations.has(key))locations.set(key,[]);
+   if(modes.includes('rail'))locations.get(key).push({place,rail:true});
+   if(modes.some(m=>busModes.includes(m)))locations.get(key).push({place,rail:false})
+  }
+  for(const stops of locations.values())stops.forEach(({place,rail},i)=>addStop(place,rail,30*(i-(stops.length-1)/2)));
+  stopBounds=area;
+  showStopHint()
+ }catch{
+  if(stopRequest!==controller)return;
+  $('stopText').textContent='Stops unavailable · retrying';
+  stopTimer=setTimeout(scheduleStops,30000)
+ }finally{if(stopRequest===controller)stopRequest=null}
+}
+map.on('moveend',scheduleStops);
+$('stopToggle').onclick=()=>{stopsEnabled=!stopsEnabled;scheduleStops()};
+
+function viaStops(stops,displayVia,origin,lines){
+ const end=stops.at(-1)?.name,seen=new Set([origin,end]),choices=[];
+ stops.slice(0,-1).forEach(({name,stopPlace},index)=>{
+  if(!name||seen.has(name))return;
+  seen.add(name);
+  const priority=stopPlace?.stopInterchangePriority;
+  const score=displayVia.includes(name)?4:priority==='preferred'?3:priority==='recommended'?2:
+   /\b(stasjon|terminal|sentrum|knutepunkt|lufthavn)\b|terminal$/i.test(name)?1:0;
+  choices.push({name,score,index,connections:lines.get(name).size})
+ });
+ // Spread equally important stops across the journey, then restore travel order.
+ const picks=[];
+ for(let i=1;i<=3&&choices.length;i++){
+  const target=(stops.length*i/4)-1;
+  choices.sort((a,b)=>b.score-a.score||b.connections-a.connections||Math.abs(a.index-target)-Math.abs(b.index-target));
+  picks.push(choices.shift())
+ }
+ return picks.sort((a,b)=>a.index-b.index).map(s=>s.name)
+}
+function departureRows(calls,place,now){
+ const rows=[],lines=new Map();
+ for(const c of calls){
+  const scheduled=Date.parse(c.aimedDepartureTime),expected=Date.parse(c.expectedDepartureTime||c.aimedDepartureTime);
+  if(c.cancellation||c.forBoarding===false||c.actualDepartureTime||!(expected>now))continue;
+  const journey=c.serviceJourney||{},line=journey.line||{},display=c.destinationDisplay||{};
+  const onward=(c.serviceJourneyEstimatedCalls?.next||[]).filter(n=>!n.cancellation&&n.forAlighting!==false&&n.quay?.name).map(n=>n.quay);
+  for(const {name} of onward){
+   if(!lines.has(name))lines.set(name,new Set());
+   lines.get(name).add(line.publicCode||line.name)
+  }
+  const next=onward.find(q=>q.name!==place.name) || onward[0];
+  const dx=(next?.longitude-place.longitude)*Math.cos(place.latitude*Math.PI/180),dy=next?.latitude-place.latitude;
+  const length=Math.hypot(dx,dy);
+  rows.push({scheduled,expected,live:!!(c.realtime&&c.expectedDepartureTime),track:c.quay?.publicCode||'—',
+   line:line.publicCode||journey.publicCode||line.name||'—',provider:journey.operator?.name||line.authority?.name||'—',
+   end:onward.at(-1)?.name||display.frontText||'—',onward,displayVia:display.via||[],
+   direction:journey.directionType,quay:c.quay?.id,next:next?.name,x:length?dx/length:0,y:length?dy/length:0})
+ }
+ for(const row of rows)row.via=viaStops(row.onward,row.displayVia,place.name,lines);
+ return rows.sort((a,b)=>a.expected-b.expected||a.scheduled-b.scheduled)
+}
+// A route's inbound label can point the other way on a different line.
+// Use boarding sides at two-quay bus stops, and the main onward axis for trains.
+function splitDirections(rows,rail,axis){
+ if(!axis&&rows.length){
+  const quays=new Set(rows.map(r=>r.quay));
+  const named=rows.every(r=>['inbound','outbound','clockwise','anticlockwise'].includes(r.direction));
+  const horizontal=rows.reduce((s,r)=>s+Math.abs(r.x)-Math.abs(r.y),0)>0;
+  if(!rail&&quays.size===2&&!quays.has(undefined))axis={firstQuay:rows[0].quay};
+  else axis=!rail&&named?'route':horizontal?'x':'y'
+ }
+ const groups=[[],[]];
+ for(const row of rows){
+  const reverse=axis.firstQuay?row.quay!==axis.firstQuay:
+   axis==='route'?['outbound','anticlockwise'].includes(row.direction):row[axis]<0;
+  groups[Number(reverse)].push(row)
+ }
+ return {axis,groups}
+}
+function directionText(rows,axis,side){
+ if(!rows.length)return '';
+ const labels={x:['Eastbound','Westbound'],y:['Northbound','Southbound'],route:['Inbound','Outbound']};
+ const loop=rows.every(r=>['clockwise','anticlockwise'].includes(r.direction));
+ const label=axis.firstQuay?'':axis==='route'&&loop?['Clockwise','Anticlockwise'][side]:labels[axis][side];
+ const destinations=[...new Set(rows.map(r=>r.end))];
+ const common=axis!=='route'&&destinations.length>1&&rows.every(r=>r.next===rows[0].next)?rows[0].next:null;
+ const towards=common||destinations.slice(0,2).join(' / ')+(destinations.length>2?' …':'');
+ return (label?label+' · ':'')+'Towards '+towards
+}
+function countdown(expected,now){
+ const seconds=Math.max(0,Math.ceil((expected-now)/1000));
+ const hours=Math.floor(seconds/3600);
+ const mm=String(Math.floor(seconds/60)%60).padStart(2,'0');
+ return (hours?hours+':':'')+mm+':'+String(seconds%60).padStart(2,'0')
+}
+const board=$('board'),departures=$('departures');
+const osloDay=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Oslo',weekday:'short',day:'numeric'});
+let activeBoard;
+function timeCell(t,now,live=true){
+ if(!Number.isFinite(t))return '—';
+ const day=osloDay.format(t),time=clock(t);
+ const seconds=time.endsWith(':00')?'':'<span class="seconds">'+time.slice(5)+'</span>';
+ return time.slice(0,5)+seconds+(live?'':'<sup>*</sup>')+(day===osloDay.format(now)?'':'<span class="day">'+day+'</span>')
+}
+function boardRow(row,now,rail){
+ const delay=row.expected-row.scheduled;
+ const style=delay>0?'late':delay<0?'early':'';
+ const via=rail?row.via.map(name=>name.replace(/ stasjon$/i,'')):row.via;
+ return '<tr><td>'+timeCell(row.scheduled,now)+'</td><td><span class="service">'+esc(row.line)+'</span></td>'+
+  '<td>'+esc(row.end)+'</td><td class="'+style+'">'+timeCell(row.expected,now,row.live)+'</td>'+
+  '<td>'+countdown(row.expected,now)+'</td><td>'+esc(row.track)+'</td>'+
+  '<td>'+esc(via.join(' · ')||'—')+'</td><td>'+esc(row.provider)+'</td></tr>'
+}
+function sizeBoard(){
+ const scroll=$('boardScroll');
+ board.style.setProperty('--row-height',Math.floor((scroll.clientHeight-scroll.querySelector('thead').offsetHeight)/9)+'px')
+}
+new ResizeObserver(sizeBoard).observe($('boardScroll'));
+function paintBoard(state,now){
+ const rows=state.groups[state.side].filter(r=>r.expected>now).slice(0,9);
+ const canReverse=state.groups[1-state.side].some(r=>r.expected>now);
+ state.visible=rows;
+ state.day=osloDay.format(now);
+ departures.innerHTML=rows.map(r=>boardRow(r,now,state.rail)).join('');
+ $('direction').textContent=directionText(rows,state.axis,state.side);
+ $('reverse').disabled=!canReverse;
+ $('boardMessage').textContent=rows.length?'':canReverse?
+  'No more departures in this direction. Try changing direction.':'No departures found in the next seven days.'
+}
+function tickBoard(state){
+ const now=Date.now();
+ $('boardClock').textContent=clock(now);
+ if(state.visible){
+  if(state.visible[0]?.expected<=now||state.day!==osloDay.format(now))paintBoard(state,now);
+  else state.visible.forEach((r,i)=>departures.rows[i].cells[4].textContent=countdown(r.expected,now))
+ }
+}
+async function refreshBoard(state){
+ if(state!==activeBoard||state.pending||document.hidden)return;
+ clearTimeout(state.refresh);
+ const {place,rail}=state;
+ const id=place.parent?.name===place.name?place.parent.id:place.id;
+ const modes=(rail?['rail']:busModes).map(transportMode=>({transportMode}));
+ state.pending=new AbortController();
+ let wait=refreshMs;
+ try{
+  const {stopPlace}=await journeyQuery(departureQuery,{id,modes,limit:state.limit},state.pending);
+  if(state!==activeBoard)return;
+  const calls=stopPlace.estimatedCalls,now=Date.now();
+  const rows=departureRows(calls,place,now);
+  const {axis,groups}=splitDirections(rows,rail,state.axis);
+  if(!state.axis&&rows.length)state.side=groups[0][0]===rows[0]?0:1;
+  state.axis=axis;state.groups=groups;state.side??=0;
+  paintBoard(state,now);
+  $('boardStatus').className='';
+  $('boardStatus').textContent='Entur · Updated '+clock(now);
+  // Widen the sample at stops where one direction runs much less often.
+  if(calls.length===state.limit&&state.limit<144&&groups.some(g=>g.length<10)){
+   state.limit=144;
+   wait=0
+  }
+ }catch{
+  if(state!==activeBoard)return;
+  $('boardStatus').className='stale';
+  $('boardStatus').textContent='Update failed · Retrying';
+  if(!state.visible?.length)$('boardMessage').textContent='Departures unavailable. Retrying automatically.'
+ }finally{
+  if(state===activeBoard){
+   state.pending=null;
+   state.refresh=setTimeout(()=>refreshBoard(state),wait)
+  }
+ }
+}
+function openBoard(place,rail){
+ first=false;
+ const state=activeBoard={place,rail,limit:48};
+ board.classList.toggle('bus',!rail);
+ $('boardSign').setAttribute('href',rail?'#railSign':'#busSign');
+ $('stopName').textContent=place.name;
+ $('trackTitle').textContent=rail?'Track':'Platform';
+ $('boardMessage').textContent='Loading departures…';
+ $('boardStatus').textContent='Entur';
+ $('boardStatus').className='';
+ $('direction').textContent='';
+ $('reverse').disabled=true;
+ departures.replaceChildren();
+ board.showModal();
+ $('boardScroll').scrollTop=0;
+ sizeBoard();tickBoard(state);
+ state.tick=setInterval(()=>tickBoard(state),1000);
+ refreshBoard(state)
+}
+$('reverse').onclick=()=>{
+ const state=activeBoard;
+ state.side=1-state.side;
+ $('boardScroll').scrollTop=0;
+ paintBoard(state,Date.now())
+};
+$('closeBoard').onclick=()=>board.close();
+board.addEventListener('close',()=>{
+ const state=activeBoard;
+ activeBoard=null;
+ clearInterval(state.tick);clearTimeout(state.refresh);state.pending?.abort()
+});
+document.addEventListener('visibilitychange',()=>{
+ if(activeBoard&&!document.hidden){tickBoard(activeBoard);refreshBoard(activeBoard)}
+});
 fit();poll();
 setInterval(()=>{if(document.hidden)return;if(selected)routeStatus();refreshSpeeds();if($('playtime')&&selected&&markers.has(selected))$('playtime').textContent=timing(markers.get(selected).item);if(fleet.some(b=>!fresh(b,Date.now())))render();else list.querySelectorAll('small').forEach((el,i)=>el.textContent=age(shown[i]))},1000);
 document.addEventListener('visibilitychange',()=>{render();poll()})

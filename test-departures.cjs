@@ -1,0 +1,53 @@
+const assert=require('node:assert/strict');
+const source=require('node:fs').readFileSync('index.html','utf8');
+const logic=source.slice(source.indexOf('function viaStops('),source.indexOf("const board=$('board')"));
+const {departureRows,splitDirections,directionText,countdown}=new Function(logic+
+ ';return {departureRows,splitDirections,directionText,countdown}')();
+
+const now=Date.parse('2026-01-01T23:55:00+01:00');
+const at=seconds=>new Date(now+seconds*1000).toISOString();
+const place={name:'Centre',latitude:60,longitude:10};
+function call(seconds,lat=61){
+ return {
+  aimedDepartureTime:at(seconds),expectedDepartureTime:at(seconds),realtime:true,forBoarding:true,
+  quay:{id:'A',publicCode:'4'},serviceJourney:{directionType:'unknown',operator:{name:'VY'},line:{publicCode:'L1'}},
+  serviceJourneyEstimatedCalls:{next:['North','Centre','Local','Hub','Junction','Skipped','Last'].map(name=>({
+   cancellation:name==='Skipped',quay:{name,latitude:lat,longitude:10,
+    stopPlace:{stopInterchangePriority:name==='Hub'?'preferred':name==='Junction'?'recommended':'allowed'}}
+  }))},
+  destinationDisplay:{frontText:'Different headsign',via:['North']}
+ }
+}
+const delayed={...call(-60),expectedDepartureTime:at(330)};
+const rows=departureRows([delayed,call(250),call(0),call(-1),
+ {...call(80),forBoarding:false},{...call(70),cancellation:true},{...call(60),actualDepartureTime:at(-2)},
+ {...call(500,59),expectedDepartureTime:null,realtime:false}],place,now);
+assert.deepEqual(rows.map(r=>r.expected-now),[250000,330000,500000]);
+assert.equal(rows[1].scheduled,now-60000);
+assert.equal(rows[2].live,false);
+assert.deepEqual(rows[0].via,['North','Hub','Junction']);
+assert.equal(rows[0].end,'Last');
+assert.equal(rows[0].line,'L1');
+assert.equal(rows[0].provider,'VY');
+assert.equal(rows[0].track,'4');
+const rail=splitDirections(rows,true);
+assert.equal(rail.axis,'y');
+assert.deepEqual(rail.groups.map(g=>g.length),[2,1]);
+assert.match(directionText(rail.groups[1],rail.axis,1),/Southbound/);
+
+const short=call(90);
+short.serviceJourneyEstimatedCalls.next=short.serviceJourneyEstimatedCalls.next.slice(-1);
+assert.deepEqual(departureRows([short],place,now)[0].via,[]);
+const buses=rows.map((r,i)=>({...r,quay:i===1?'B':'A',direction:'inbound'}));
+const split=splitDirections(buses,false);
+assert.deepEqual(split.groups.map(g=>g.length),[2,1]);
+assert.deepEqual(splitDirections(buses.slice(1),false,split.axis).groups,[[buses[2]],[buses[1]]]);
+const terminal=buses.map((r,i)=>({...r,quay:String(i),direction:i?'outbound':'inbound'}));
+assert.deepEqual(splitDirections(terminal,false).groups.map(g=>g.length),[1,2]);
+assert.deepEqual(splitDirections([],false).groups,[[],[]]);
+
+for(const [seconds,text] of [[-1,'00:00'],[0.1,'00:01'],[65,'01:05'],[3599,'59:59'],
+ [3600,'1:00:00'],[3661,'1:01:01'],[90000,'25:00:00']]){
+ assert.equal(countdown(now+seconds*1000,now),text)
+}
+console.log('Departure checks passed');
