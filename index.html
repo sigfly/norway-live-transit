@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Norway Live Transit · v18</title>
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Norway Live Transit · v19</title>
 <style>/* required styles */
 
 .leaflet-pane,
@@ -768,6 +768,7 @@ aside header{gap:8px;padding-inline:14px}aside header>div{flex:1;min-width:0}#su
 #board thead tr{height:auto}
 #board td:nth-child(3){font-size:clamp(17px,min(1.92vw,3.3dvh),58px)}
 #board td:nth-child(5){font-weight:500;color:#abe3ff}
+#board td:nth-child(5).elapsed{color:#ff6262}
 #board td:nth-child(7),#board td:last-child{font-size:clamp(13px,min(1.21vw,2.15dvh),32px);line-height:1.25;font-weight:450}
 #board td:last-child{color:#d2ddeb;font-weight:600}
 #board .service{display:inline-block;text-align:center;min-width:2.8em;max-width:100%;padding:.17em .26em;color:#07131c;background:#9ed446;font-size:.79em;vertical-align:middle;font-weight:750}
@@ -867,7 +868,7 @@ aside header{gap:8px;padding-inline:14px}aside header>div{flex:1;min-width:0}#su
 @media(max-width:370px){#language{max-width:70px}aside header>svg{display:none}.boardBar button{padding-inline:7px}}
 </style>
 <dialog id="guide" aria-labelledby="guideTitle">
-<div class="guideHead"><div><small>Norway Live Transit · Revision 18</small><h2 id="guideTitle">App info</h2></div><button id="closeGuide" autofocus>Close</button></div>
+<div class="guideHead"><div><small>Norway Live Transit · Revision 19</small><h2 id="guideTitle">App info</h2></div><button id="closeGuide" autofocus>Close</button></div>
 <div class="guideBody" tabindex="0" aria-label="Using the map">
 <section><h3 data-nb="Finn et kjøretøy i tre trinn">Find a vehicle in three steps</h3>
 <ol><li data-nb="Velg en kilde som <b>AKT</b>, eller søk etter linje, operatør, stoppested eller kjøretøy-ID.">Pick a source such as <b>AKT</b>, or search for a line, operator, known stop or vehicle ID.</li>
@@ -883,7 +884,7 @@ aside header{gap:8px;padding-inline:14px}aside header>div{flex:1;min-width:0}#su
 <p data-nb="Trykk på stjernen for å lagre stoppestedet og retningen. Velg <b>Favorittsteder</b> på kartet for å åpne tavlen igjen. Du kan lagre ni steder i denne nettleseren. Trykk på en fylt stjerne for å fjerne en favoritt.">Tap the star on the board to save this stop and direction. Open <b>Favorite locations</b> on the map to return. You can save nine stops in this browser. Tap a filled star to remove a favorite.</p>
 <p data-nb="En kartnål ved linjenummeret viser at kjøretøyet nylig har meldt inn posisjonen sin. Trykk på raden for å se kjøretøyet på kartet. <b>Tilbake til avganger</b> åpner samme stopp og retning. Rader uten kartnål har ingen bekreftet posisjon.">A map pin beside a line number means the vehicle has a recent position. Tap anywhere on that row to open its map details. Choose <b>Back to departures</b> to return to the same stop and direction. Rows without a pin have no confirmed vehicle match.</p>
 <p data-nb="Tavlen viser de ni neste avgangene i én retning, sortert etter forventet avgangstid. Velg <b>Bytt retning</b> for å se motsatt vei. Flere ruter kan dele retning ved et knutepunkt. Sjekk endestasjon og stopp underveis før du går om bord.">The board shows the next nine departures in one direction, earliest expected first. Use <b>Change direction</b> to see the other way. At a junction, several routes can share a direction. Check the destination and via stops before boarding.</p>
-<p data-nb="Nedtellingen viser også timer fra én time og oppover. Gult betyr forsinkelse. En stjerne ved klokkeslettet betyr at bare rutetiden er kjent. Alle tider vises i norsk tid. Velg <b>Kart</b> eller trykk på Escape for å gå tilbake.">The countdown includes hours for waits of an hour or more. Yellow times indicate a delay. An asterisk marks a timetable time without a live prediction. All times follow the local clock in Norway. Choose <b>Map</b> or press Escape to return.</p></details>
+<p data-nb="Nedtellingen viser også timer fra én time og oppover. Den blir rød ved null og vises til og med −01:00. Gult betyr forsinkelse. En stjerne ved klokkeslettet betyr at bare rutetiden er kjent. Alle tider vises i norsk tid. Velg <b>Kart</b> eller trykk på Escape for å gå tilbake.">The countdown includes hours for waits of an hour or more. It turns red at zero and stays visible through −01:00. Yellow times indicate a delay. An asterisk marks a timetable time without a live prediction. All times follow the local clock in Norway. Choose <b>Map</b> or press Escape to return.</p></details>
 <details><summary data-nb="Opplysninger om kjøretøyet">Reading the vehicle details</summary>
 <p data-nb="<b>Mot</b> viser innmeldt retning. <b>Fra</b> og <b>Til</b> viser første og siste planlagte stopp når de er kjent. Mens appen henter dem, vises innmeldte navn. En ringrute kan ende der den startet."><b>Towards</b> is the reported direction. <b>From</b> and <b>To</b> show the first and last scheduled stops when available. The app uses reported names while it looks them up. A loop service can end where it started.</p>
 <p data-nb="<b>Forrige stopp</b> er siste innmeldte stopp underveis. <b>På</b> betyr at kjøretøyet var der da posisjonen ble sendt. Hvis Entur mangler denne opplysningen, vises <b>Rapportert stopp</b>. <b>Neste planlagte stopp</b> kan bli kjørt forbi og sier ingenting om noen har trykket på stoppknappen. Appen utelater usikre nabostopp. Ved start og slutt kan det være bare ett nabostopp. Meldingen kan være nyere enn posisjonen i forsinket avspilling. Du ser også kilde, kjøretøy-ID og GPS-tid i norsk tid."><b>Previous stop</b> is the last stop reported while travelling. <b>At</b> means the vehicle was there when it reported. If Entur omits the at-stop flag, you’ll see <b>Reported stop</b>. <b>Next scheduled</b> is the following stop on the planned journey. It can be skipped and does not indicate a passenger stop request. The app matches the live report to the stop list and omits uncertain neighbours. At the start or end of a trip only one neighbour may exist. The report can be newer than the position in buffered playback. The card also shows the source, vehicle ID and GPS time in Norway.</p>
@@ -949,7 +950,7 @@ aside header{gap:8px;padding-inline:14px}aside header>div{flex:1;min-width:0}#su
  <div id="favoriteList"></div>
  <div id="storageNote" hidden>Storage unavailable. Favorites last only while this page is open.</div>
 </dialog>
-<button id="infoBtn" aria-haspopup="dialog" aria-controls="guide"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10" cy="10" r="8.3"/><path d="M10 9v5m0-9v2"/></svg>App info <span aria-hidden="true">v18</span></button><button id="backroute" hidden>Back to vehicle</button><button id="fit"><svg width="19" height="19" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/><circle cx="12" cy="12" r="3"/></svg>Fit vehicles</button>
+<button id="infoBtn" aria-haspopup="dialog" aria-controls="guide"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10" cy="10" r="8.3"/><path d="M10 9v5m0-9v2"/></svg>App info <span aria-hidden="true">v19</span></button><button id="backroute" hidden>Back to vehicle</button><button id="fit"><svg width="19" height="19" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/><circle cx="12" cy="12" r="3"/></svg>Fit vehicles</button>
 <aside>
 <div id="boardReturn" hidden>
  <button id="backBoard"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>Back to departures</button>
@@ -1151,7 +1152,7 @@ const bokmal={
  "Journey Planner":"Reiseplanlegger",
  "Map and borders":"Kart og grenser",
  "OpenStreetMap contributors":"Bidragsytere til OpenStreetMap",
- "Norway Live Transit · Revision 18":"Kollektivtrafikk i Norge · Versjon 18"
+ "Norway Live Transit · Revision 19":"Kollektivtrafikk i Norge · Versjon 19"
 };
 function translate(en){return norwegianUI&&Object.hasOwn(bokmal,en)?bokmal[en]:en}
 // Capture only the original UI, before Leaflet and the transit feeds add place names.
@@ -1175,7 +1176,7 @@ for(const el of document.querySelectorAll('body *:not(script,style)')){
 function translatePage(){
  document.documentElement.lang=norwegianUI?'nb':'en';
  $('language').value=document.documentElement.lang;
- document.title=norwegianUI?'Kollektivtrafikk i Norge · v18':'Norway Live Transit · v18';
+ document.title=norwegianUI?'Kollektivtrafikk i Norge · v19':'Norway Live Transit · v19';
  for(const apply of translateUI)apply()
 }
 translatePage();
@@ -2029,11 +2030,11 @@ const stopQuery=`query MapStops($s:Float!,$w:Float!,$n:Float!,$e:Float!){
   id name latitude longitude transportMode parent{id name}
  }
 }`;
-const departureQuery=`query Board($id:String!,$modes:[TransportModes!]!,$limit:Int!){
+const departureQuery=`query Board($id:String!,$modes:[TransportModes!]!,$limit:Int!,$start:DateTime!){
  stopPlace(id:$id){
-  estimatedCalls(numberOfDepartures:$limit,numberOfDeparturesPerLineAndDestinationDisplay:24,
+  estimatedCalls(startTime:$start,numberOfDepartures:$limit,numberOfDeparturesPerLineAndDestinationDisplay:24,
                  timeRange:604800,arrivalDeparture:departures,
-                 includeCancelledTrips:false,filters:[{select:[{transportModes:$modes}]}]){
+                 includeCancelledTrips:true,filters:[{select:[{transportModes:$modes}]}]){
    aimedDepartureTime expectedDepartureTime actualDepartureTime realtime forBoarding cancellation
    destinationDisplay{frontText via} quay{id publicCode}
    date datedServiceJourney{id}
@@ -2135,12 +2136,17 @@ function viaStops(stops,displayVia,origin,lines){
  }
  return picks.sort((a,b)=>a.index-b.index).map(s=>s.name)
 }
-function departureRows(calls,place,now){
- const rows=[],lines=new Map();
+const graceSeconds=60;
+function secondsLeft(expected,now){return Math.ceil((expected-now)/1000)}
+function onBoard(expected,now){return secondsLeft(expected,now)>=-graceSeconds}
+function departureRows(calls,place,now,previous=[]){
+ const rows=[],lines=new Map(),reported=new Set();
  for(const c of calls){
   const scheduled=Date.parse(c.aimedDepartureTime),expected=Date.parse(c.expectedDepartureTime||c.aimedDepartureTime);
-  if(c.cancellation||c.forBoarding===false||c.actualDepartureTime||!(expected>now))continue;
   const journey=c.serviceJourney||{},line=journey.line||{},display=c.destinationDisplay||{};
+  const key=JSON.stringify([journey.id||c.datedServiceJourney?.id||line.publicCode,scheduled]);
+  reported.add(key);
+  if(c.cancellation||c.forBoarding===false||(c.actualDepartureTime&&expected>now)||!onBoard(expected,now))continue;
   const onward=(c.serviceJourneyEstimatedCalls?.next||[]).filter(n=>!n.cancellation&&n.forAlighting!==false&&n.quay?.name).map(n=>n.quay);
   for(const {name} of onward){
    if(!lines.has(name))lines.set(name,new Set());
@@ -2149,13 +2155,18 @@ function departureRows(calls,place,now){
   const next=onward.find(q=>q.name!==place.name) || onward[0];
   const dx=(next?.longitude-place.longitude)*Math.cos(place.latitude*Math.PI/180),dy=next?.latitude-place.latitude;
   const length=Math.hypot(dx,dy);
-  rows.push({scheduled,expected,live:!!(c.realtime&&c.expectedDepartureTime),track:c.quay?.publicCode||'—',
+  rows.push({key,scheduled,expected,live:!!(c.realtime&&c.expectedDepartureTime),track:c.quay?.publicCode||'—',
    journey:journey.id,datedJourney:c.datedServiceJourney?.id,date:c.date,
    line:line.publicCode||journey.publicCode||line.name||'—',provider:journey.operator?.name||line.authority?.name||'—',
    end:onward.at(-1)?.name||display.frontText||'—',onward,displayVia:display.via||[],
    direction:journey.directionType,quay:c.quay?.id,next:next?.name,x:length?dx/length:0,y:length?dy/length:0})
  }
  for(const row of rows)row.via=viaStops(row.onward,row.displayVia,place.name,lines);
+ // A feed can drop a departure at zero. Keep its last estimate for the
+ // remaining minute unless a newer call (including a cancellation) supersedes it.
+ for(const row of previous){
+  if(row.expected<=now&&onBoard(row.expected,now)&&!reported.has(row.key))rows.push(row)
+ }
  return rows.sort((a,b)=>a.expected-b.expected||a.scheduled-b.scheduled)
 }
 // A route's inbound label can point the other way on a different line.
@@ -2187,16 +2198,16 @@ function directionText(rows,axis,side){
  return (label?translate(label)+' · ':'')+translate('Towards')+' '+towards
 }
 function countdown(expected,now){
- const seconds=Math.max(0,Math.ceil((expected-now)/1000));
+ const remaining=secondsLeft(expected,now),seconds=Math.abs(remaining);
  const hours=Math.floor(seconds/3600);
  const mm=String(Math.floor(seconds/60)%60).padStart(2,'0');
- return (hours?hours+':':'')+mm+':'+String(seconds%60).padStart(2,'0')
+ return (remaining<0?'-':'')+(hours?hours+':':'')+mm+':'+String(seconds%60).padStart(2,'0')
 }
 // The same scheduled trip ID can repeat on other service days. Dated IDs
 // already identify the day. Never guess from the public line number.
 const serviceDay=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Oslo'});
 function matchDeparture(row,vehicles,now){
- if(row.expected<=now||(!row.journey&&!row.datedJourney))return null;
+ if(!onBoard(row.expected,now)||(!row.journey&&!row.datedJourney))return null;
  let match=null;
  for(const b of vehicles){
   if(!b.journey||(b.journey!==row.journey&&b.journey!==row.datedJourney)||!fresh(b,now))continue;
@@ -2228,7 +2239,7 @@ function boardRow(row,now,rail){
  return '<tr><td>'+timeCell(row.scheduled,now)+'</td><td><button class="locate" disabled>'+
   '<span class="service'+(row.line.length>4?' longCode':'')+'">'+esc(row.line)+'</span><svg class="pinSymbol" aria-hidden="true"><use href="#locationPin"/></svg></button></td>'+
   '<td>'+esc(row.end)+'</td><td class="'+style+'">'+timeCell(row.expected,now,row.live)+'</td>'+
-  '<td>'+countdown(row.expected,now)+'</td><td>'+esc(row.track)+'</td>'+
+  '<td class="'+(row.expected<=now?'elapsed':'')+'">'+countdown(row.expected,now)+'</td><td>'+esc(row.track)+'</td>'+
   '<td>'+esc(via.join(' · ')||'—')+'</td><td>'+esc(row.provider)+'</td></tr>'
 }
 function sizeBoard(){
@@ -2252,8 +2263,8 @@ function updateLocations(state,now){
  $('pinKey').hidden=!available
 }
 function paintBoard(state,now){
- const rows=state.groups[state.side].filter(r=>r.expected>now).slice(0,9);
- const canReverse=state.groups[1-state.side].some(r=>r.expected>now);
+ const rows=state.groups[state.side].filter(r=>onBoard(r.expected,now)).slice(0,9);
+ const canReverse=state.groups[1-state.side].some(r=>onBoard(r.expected,now));
  const focused=state.visible?.[document.activeElement.closest('#departures tr')?.sectionRowIndex];
  state.visible=rows;
  state.day=osloDay(now);
@@ -2272,9 +2283,14 @@ function tickBoard(state){
  const now=Date.now();
  $('boardClock').textContent=clock(now);
  if(state.visible){
-  if(state.visible[0]?.expected<=now||state.day!==osloDay(now))paintBoard(state,now);
+  if((state.visible.length&&!onBoard(state.visible[0].expected,now))||state.day!==osloDay(now))paintBoard(state,now);
   else{
-   state.visible.forEach((r,i)=>departures.rows[i].cells[4].textContent=countdown(r.expected,now));
+   state.visible.forEach((r,i)=>{
+    const cell=departures.rows[i].cells[4];
+    cell.textContent=countdown(r.expected,now);
+    cell.classList.toggle('elapsed',r.expected<=now)
+   });
+   $('reverse').disabled=!state.groups[1-state.side].some(r=>onBoard(r.expected,now));
    updateLocations(state,now)
   }
  }
@@ -2288,12 +2304,16 @@ async function refreshBoard(state){
  state.pending=new AbortController();
  let wait=refreshMs;
  try{
-  const {stopPlace}=await journeyQuery(departureQuery,{id,modes,limit:state.limit},state.pending);
+  const start=new Date(Date.now()-(graceSeconds+1)*1000).toISOString();
+  const {stopPlace}=await journeyQuery(departureQuery,{id,modes,limit:state.limit,start},state.pending);
   if(state!==activeBoard)return;
   const calls=stopPlace.estimatedCalls,now=Date.now();
-  const rows=departureRows(calls,place,now);
+  const rows=departureRows(calls,place,now,state.groups?.flat());
   const {axis,groups}=splitDirections(rows,rail,state.axis);
-  if(!state.axis&&rows.length)state.side=groups[0][0]===rows[0]?0:1;
+  if(!state.axis&&rows.length){
+   const next=rows.find(r=>r.expected>=now)||rows[0];
+   state.side=groups[0].includes(next)?0:1
+  }
   state.axis=axis;state.groups=groups;state.side??=0;
   paintBoard(state,now);
   $('boardStatus').className='';

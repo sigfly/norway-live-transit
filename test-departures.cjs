@@ -22,7 +22,7 @@ function call(seconds,lat=61){
  }
 }
 const delayed={...call(-60),expectedDepartureTime:at(330)};
-const rows=departureRows([delayed,call(250),call(0),call(-1),
+const rows=departureRows([delayed,call(250),call(-61),
  {...call(80),forBoarding:false},{...call(70),cancellation:true},{...call(60),actualDepartureTime:at(-2)},
  {...call(500,59),expectedDepartureTime:null,realtime:false}],place,now);
 assert.deepEqual(rows.map(r=>r.expected-now),[250000,330000,500000]);
@@ -50,7 +50,7 @@ const terminal=buses.map((r,i)=>({...r,quay:String(i),direction:i?'outbound':'in
 assert.deepEqual(splitDirections(terminal,false).groups.map(g=>g.length),[1,2]);
 assert.deepEqual(splitDirections([],false).groups,[[],[]]);
 
-for(const [seconds,text] of [[-1,'00:00'],[0.1,'00:01'],[65,'01:05'],[3599,'59:59'],
+for(const [seconds,text] of [[-60,'-01:00'],[-59,'-00:59'],[-1,'-00:01'],[0,'00:00'],[0.1,'00:01'],[65,'01:05'],[3599,'59:59'],
  [3600,'1:00:00'],[3661,'1:01:01'],[90000,'25:00:00']]){
  assert.equal(countdown(now+seconds*1000,now),text)
 }
@@ -70,6 +70,15 @@ assert.equal(matchDeparture(row,[other],now),null);
 assert.equal(matchDeparture(row,[train,{...gtfs,id:'duplicate'}],now),null);
 assert.equal(matchDeparture(row,[{...train,time:now-120000}],now),null);
 assert.equal(matchDeparture(row,[{...train,until:now-1}],now),null);
-assert.equal(matchDeparture({...row,expected:now},[train],now),null);
+assert.equal(matchDeparture({...row,expected:now},[train],now),train);
+assert.equal(matchDeparture({...row,expected:now-61000},[train],now),null);
 assert.equal(matchDeparture(rows[0],[train],now),null);
+const recent=departureRows([call(-61),call(-60),{...call(-1),actualDepartureTime:at(-1)},call(0)],place,now);
+assert.deepEqual(recent.map(r=>r.expected-now),[-60000,-1000,0]);
+const held=departureRows([],place,now+15000,recent);
+assert.deepEqual(held,recent.slice(1));
+assert.equal(departureRows([],place,now+60999,held).length,1);
+assert.equal(departureRows([],place,now+61000,held).length,0);
+const updated=departureRows([{...call(-1),cancellation:true},{...call(0),expectedDepartureTime:at(90)}],place,now+15000,held);
+assert.deepEqual(updated.map(r=>r.expected-now),[90000]);
 console.log('Departure checks passed');
