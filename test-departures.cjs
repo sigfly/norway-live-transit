@@ -1,8 +1,9 @@
 const assert=require('node:assert/strict');
 const source=require('node:fs').readFileSync('index.html','utf8');
 const logic=source.slice(source.indexOf('function viaStops('),source.indexOf("const board=$('board')"));
-const {departureRows,splitDirections,directionText,countdown}=new Function(logic+
- ';return {departureRows,splitDirections,directionText,countdown}')();
+const fresh=source.slice(source.indexOf('function fresh('),source.indexOf('function merge('));
+const {departureRows,splitDirections,directionText,countdown,matchDeparture}=new Function(fresh+logic+
+ ';return {departureRows,splitDirections,directionText,countdown,matchDeparture}')();
 
 const now=Date.parse('2026-01-01T23:55:00+01:00');
 const at=seconds=>new Date(now+seconds*1000).toISOString();
@@ -50,4 +51,22 @@ for(const [seconds,text] of [[-1,'00:00'],[0.1,'00:01'],[65,'01:05'],[3599,'59:5
  [3600,'1:00:00'],[3661,'1:01:01'],[90000,'25:00:00']]){
  assert.equal(countdown(now+seconds*1000,now),text)
 }
+const trip=call(500);
+trip.date='2026-01-01';
+trip.serviceJourney.id='VYG:ServiceJourney:123';
+trip.datedServiceJourney={id:'VYG:DatedServiceJourney:123_26-01-01'};
+const [row]=departureRows([trip],place,now);
+const train={id:'train',time:now-5000,journey:trip.datedServiceJourney.id,line:'L1'};
+const other={...train,id:'other',journey:'VYG:ServiceJourney:456'};
+const gtfs={...train,journey:trip.serviceJourney.id,serviceDate:'20260101'};
+assert.equal(matchDeparture(row,[other,train],now),train);
+assert.equal(matchDeparture(row,[gtfs],now),gtfs);
+assert.equal(matchDeparture(row,[{...gtfs,serviceDate:'2026-01-02'}],now),null);
+assert.equal(matchDeparture(row,[{...gtfs,serviceDate:''}],now).id,'train');
+assert.equal(matchDeparture(row,[other],now),null);
+assert.equal(matchDeparture(row,[train,{...gtfs,id:'duplicate'}],now),null);
+assert.equal(matchDeparture(row,[{...train,time:now-120000}],now),null);
+assert.equal(matchDeparture(row,[{...train,until:now-1}],now),null);
+assert.equal(matchDeparture({...row,expected:now},[train],now),null);
+assert.equal(matchDeparture(rows[0],[train],now),null);
 console.log('Departure checks passed');

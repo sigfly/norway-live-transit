@@ -21,13 +21,15 @@ Zoom in to level 14 or closer and select a round bus or train sign. The map load
 
 The board opens in the direction of the next expected departure. **Change direction** switches to the other side when service is available. **Map** or Escape returns to the same view.
 
+- A small blue pin beside the line number marks a clickable departure. Select any part of that row, or focus its line number and press Enter, to see the vehicle on the map. **Back to departures** restores the station, direction and original map view. Your vehicle filters stay in place.
+- A pin requires a single recent vehicle position matching the dated journey or the scheduled journey and service day. When the feed omits the service day, the app uses the Norwegian date of the report. Rows without a pin stay on the board. A live departure estimate can be available even when a vehicle position is missing.
 - Each direction shows up to nine boardable departures in expected time order. Yellow highlights delays and blue highlights early departures. An asterisk marks timetable times without a live prediction. A dash indicates missing information or no intermediate stops.
 - The clock uses Norwegian local time. The countdown uses minutes and seconds below one hour and hours, minutes and seconds from one hour onward. The board checks for new estimates every 15 seconds while visible.
 - The board shows the current track or bus platform when available. Via stops follow the journey order. Selection favors advertised via points, priority interchanges and stops served by several lines.
 - At two-sided bus stops the boarding quay determines the direction. At larger bus terminals the board uses route directions where available. For trains and services with unknown directions, it groups departures by the main north–south or east–west direction of onward travel. Several branches can share a direction at junctions.
 - The board looks up to seven days ahead. It starts with 48 calls and can request up to 144 at busy stops with uneven service, with a limit of 24 per line and destination display. Infrequent services and one-way stops can have fewer than nine departures.
 
-Run `node test-departures.cjs` to check ordering, direction grouping, via stops and countdowns.
+Run `node test-departures.cjs` to check ordering, direction grouping, via stops, countdowns and vehicle matching.
 
 ## Data and limitations
 
